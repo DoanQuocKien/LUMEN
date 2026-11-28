@@ -14,6 +14,7 @@ Source: `lumen_crawl_cache.zip` from Kiên (ctsv `data/raw/html`, daa `data/raw/
 | Corpus build without OCR | 857 docs, 6 duplicates, 7,935 passages; PDF text only for 54 docs |
 | Docs with MSSV-like 8-digit ids | 31 (mask before any report/slide) |
 | Tesseract `vie` (tessdata_best), 15 scanned first pages, 300 dpi | 7.6 s/page, mean conf ~89 (84-94) -> ~5.3 h for 2,534 pages on 1 process |
+| Bake-off, 15 scanned first pages, 3 with hand references (CER also counts reading-order differences, equal for all engines) | tessdata_best: CER 0.102, WER 0.173, 8.1 s/page; tessdata_fast: CER 0.101, WER 0.161, 5.6 s/page; Paddle/VietOCR not run |
 | Tesseract tessdata_fast vs best (rough, text-layer pages rendered and compared with their layer, n=8) | 4.1 vs 5.9 s/page, median CER 0.299 vs 0.300 (noisy: layers differ from the page) |
 | Metadata coverage (regex, not yet hand-checked; 857 docs, no OCR yet) | doc_type != "khac" 663; doc_number 340; notice_seq 3 (only "Thông báo số N" titles); batch_seq 155 ("đợt/lần N"); academic_year 284; semester 245; doc_date 39 (issue date from document text only; web posts use the post date) |
 | doc_date vs post date (38 docs with both, 30-day window) | 74%: small sample, rises once scanned PDFs are OCRed; the real check is the 50 hand-checked docs |
