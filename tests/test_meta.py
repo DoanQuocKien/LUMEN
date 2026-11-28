@@ -34,3 +34,38 @@ def test_dates_and_pii():
     assert parse_date("hạn 05/11/2025") == "2025-11-05" and parse_date("31/02/2025") is None
     assert has_mssv("SV Nguyen A 21520001") and not has_mssv("so 2152000123")
     assert mask_mssv("21520001 va 21520002") == "******** va ********"
+
+
+def test_issue_date_prefers_place_line_over_cited_regulations():
+    from lumen.meta.extract import issue_date
+
+    text = "Căn cứ Quyết định số 12/QĐ ngày 01/02/2020 của ĐHQG;\nTP. Hồ Chí Minh, ngày 25 tháng 10 năm 2025\n"
+    assert issue_date(text) == "2025-10-25"
+    assert issue_date("Căn cứ ngày 01/02/2020\nHạn nộp 05/06/2025") == "2025-06-05"  # cited line skipped
+    assert issue_date("Thành phố Hồ Chí Minh, ngày 7/3/2026") == "2026-03-07"
+    assert issue_date("") is None
+
+
+def test_batch_seq_is_not_notice_seq():
+    m = extract_meta("Thông báo gia hạn học phí Học kỳ 2 - Đợt 2")
+    assert m["notice_seq"] is None and m["batch_seq"] == 2
+    m = extract_meta("Thông báo số 3 về học bổng")
+    assert m["notice_seq"] == 3 and m["batch_seq"] is None
+
+
+def test_mssv_ignores_amounts_and_phones():
+    from lumen.text.pii import scrub_student_rows
+
+    assert mask_mssv("21520001, 19521234") == "********, ********"
+    for ok in ("10000000", "50000000", "20500000", "0912345678", "1.000.000", "123456789"):
+        assert mask_mssv(ok) == ok and not has_mssv(ok)
+
+
+def test_scrub_student_rows_removes_names_but_keeps_other_lines():
+    from lumen.text.pii import scrub_student_rows
+
+    out = scrub_student_rows("1 21520001 Nguyễn Văn An KHMT2021 8.5\n2 TRẦN THỊ BÌNH 22520002 9.0\n"
+                             "Hạn nộp trước 05/06/2025 tại Phòng Công tác Sinh viên")
+    assert "Nguyễn" not in out and "TRẦN" not in out and "21520001" not in out and "22520002" not in out
+    assert "KHMT2021" in out and "8.5" in out
+    assert out.splitlines()[-1] == "Hạn nộp trước 05/06/2025 tại Phòng Công tác Sinh viên"

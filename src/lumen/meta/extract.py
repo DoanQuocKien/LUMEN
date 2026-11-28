@@ -19,7 +19,12 @@ DOC_TYPES = [
     ("to_trinh", "to trinh"), ("bien_ban", "bien ban"), ("ket_qua", "ket qua"),
 ]
 _DOC_NUMBER = re.compile(r"\b[Ss]ố\s*[:：]?\s*(\d{1,5}(?:\s*/\s*[0-9A-ZĐ][0-9A-ZĐa-z\-\.]*){1,3})")
-_NOTICE_SEQ = re.compile(r"thong bao\s*(?:so\s*)?(\d{1,3})(?![\d/])|\blan\s*(?:thu\s*)?(\d{1,2})\b|\bdot\s*(\d{1,2})\b")
+# 'Thông báo số N' (a numbered notice in a series) is kept apart from 'đợt N' / 'lần N' (a batch/round): a query for
+# "đợt 2" must not penalise a doc that is merely "thông báo số 1" (and vice versa).
+_NOTICE_SEQ = re.compile(r"thong bao\s*(?:so\s*)?(\d{1,3})(?![\d/])")
+_BATCH_SEQ = re.compile(r"\blan\s*(?:thu\s*)?(\d{1,2})\b|\bdot\s*(\d{1,2})\b")
+_PLACE_DATE = re.compile(r"(?:ho chi minh|thu duc|di an|tp\.?|thanh pho)[^\n\d]{0,20}?,?\s*(ngay\s*\d{1,2}\s*thang\s*\d{1,2}\s*nam\s*\d{4}|ngay\s*\d{1,2}\s*[/\-.]\s*\d{1,2}\s*[/\-.]\s*\d{4})")
+_CITED = re.compile(r"^\s*(?:[-+*•]\s*)?(?:can cu|theo|xet|thuc hien|thay the|sua doi)\b")
 _ACAD_YEAR = re.compile(r"(?<!\d)(20\d{2})\s*[-–—/]\s*(20\d{2})(?!\d)")
 _SEMESTER = re.compile(r"\bhk\s*([123])\b|\bhoc\s*k[yi]\s*(1|2|3|i{1,2}\b|he\b)")
 
@@ -41,7 +46,33 @@ def _doc_type(title_f: str, body_f: str) -> str:
 
 def _notice_seq(text_f: str) -> int | None:
     m = _NOTICE_SEQ.search(text_f)
+    return int(m.group(1)) if m else None
+
+
+def _batch_seq(text_f: str) -> int | None:
+    m = _BATCH_SEQ.search(text_f)
     return int(next(g for g in m.groups() if g)) if m else None
+
+
+def issue_date(text: str) -> str | None:
+    """Issue date of a document, not a cited one.
+
+    1. the date after the place line ('TP. Hồ Chí Minh, ngày 5 tháng 11 năm 2025');
+    2. else the first date on a line that does not start with 'Căn cứ / Theo / Xét ...' (cited regulations)."""
+    if not text:
+        return None
+    m = _PLACE_DATE.search(fold(text))
+    if m:
+        d = parse_date(m.group(1))  # parse_date accepts the folded 'ngay .. thang .. nam ..' form
+        if d:
+            return d
+    for line in text.splitlines():
+        if _CITED.match(fold(line)):
+            continue
+        d = parse_date(line)
+        if d:
+            return d
+    return None
 
 
 def _academic_year(text_f: str) -> str | None:
@@ -79,10 +110,11 @@ def extract_meta(title: str, body: str = "", pdf_text: str = "") -> dict:
         "doc_number": doc_number,
         "doc_year": doc_year,
         "notice_seq": _notice_seq(title_f) or _notice_seq(head_f[:600]),
+        "batch_seq": _batch_seq(title_f) or _batch_seq(head_f[:600]),
         "academic_year": _academic_year(title_f) or _academic_year(head_f),
         "semester": sems[0] if sems else None,
         "semesters": sems,
-        "doc_date": parse_date(pdf_text[:2500]) or parse_date(body[:1500]),
+        "doc_date": issue_date(pdf_text[:2500]) or issue_date(body[:1500]),
     }
 
 
