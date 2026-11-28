@@ -18,7 +18,7 @@ args = ap.parse_args()
 allp = []
 for c in args.config:
     p = load_config(c)["paths"]
-    posts, missing = parse_cached_posts(resolve(p["listing_index"]), resolve(p["raw_html"]))
+    posts, missing = parse_cached_posts(resolve(p.get("listing_index", "data/raw/posts_index.csv")), resolve(p["raw_html"]))
     print(f"{c}: parsed {len(posts)} posts ({missing} listed but not fetched / non-200)")
     allp += posts
 write_posts(allp, resolve(args.out))
