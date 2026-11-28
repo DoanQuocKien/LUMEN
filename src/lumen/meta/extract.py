@@ -24,6 +24,8 @@ _DOC_NUMBER = re.compile(r"\b[Ss]ố\s*[:：]?\s*(\d{1,5}(?:\s*/\s*[0-9A-ZĐ][0-
 _NOTICE_SEQ = re.compile(r"thong bao\s*(?:so\s*)?(\d{1,3})(?![\d/])")
 _BATCH_SEQ = re.compile(r"\blan\s*(?:thu\s*)?(\d{1,2})\b|\bdot\s*(\d{1,2})\b")
 _PLACE_DATE = re.compile(r"(?:ho chi minh|thu duc|di an|tp\.?|thanh pho)[^\n\d]{0,20}?,?\s*(ngay\s*\d{1,2}\s*thang\s*\d{1,2}\s*nam\s*\d{4}|ngay\s*\d{1,2}\s*[/\-.]\s*\d{1,2}\s*[/\-.]\s*\d{4})")
+# a date that belongs to another document: "số 130/QĐ-… ngày 10/4/2012", "ngày 06/11/2025 của Đại học …"
+_CITED_INLINE = re.compile(r"\bso\s+[\w/\-&.]+\s*,?\s*ngay\b|\bngay\b[^\n]{0,30}?\d{4}\s+(?:cua|ve viec|ban hanh)\b")
 _CITED = re.compile(r"^\s*(?:[-+*•]\s*)?(?:can cu|theo|xet|thuc hien|thay the|sua doi)\b")
 _ACAD_YEAR = re.compile(r"(?<!\d)(20\d{2})\s*[-–—/]\s*(20\d{2})(?!\d)")
 _SEMESTER = re.compile(r"\bhk\s*([123])\b|\bhoc\s*k[yi]\s*(1|2|3|i{1,2}\b|he\b)")
@@ -54,11 +56,12 @@ def _batch_seq(text_f: str) -> int | None:
     return int(next(g for g in m.groups() if g)) if m else None
 
 
-def issue_date(text: str) -> str | None:
+def issue_date(text: str, scan_lines: bool = True) -> str | None:
     """Issue date of a document, not a cited one.
 
     1. the date after the place line ('TP. Hồ Chí Minh, ngày 5 tháng 11 năm 2025');
-    2. else the first date on a line that does not start with 'Căn cứ / Theo / Xét ...' (cited regulations)."""
+    2. if `scan_lines`: else the first date on a line that is not a citation ('Căn cứ ...', 'số X ngày ...').
+       Web posts pass scan_lines=False: their body dates are deadlines/events, the post's own date is the issue date."""
     if not text:
         return None
     m = _PLACE_DATE.search(fold(text))
@@ -66,8 +69,11 @@ def issue_date(text: str) -> str | None:
         d = parse_date(m.group(1))  # parse_date accepts the folded 'ngay .. thang .. nam ..' form
         if d:
             return d
+    if not scan_lines:
+        return None
     for line in text.splitlines():
-        if _CITED.match(fold(line)):
+        lf = fold(line)
+        if _CITED.match(lf) or _CITED_INLINE.search(lf):
             continue
         d = parse_date(line)
         if d:
@@ -114,7 +120,7 @@ def extract_meta(title: str, body: str = "", pdf_text: str = "") -> dict:
         "academic_year": _academic_year(title_f) or _academic_year(head_f),
         "semester": sems[0] if sems else None,
         "semesters": sems,
-        "doc_date": issue_date(pdf_text[:2500]) or issue_date(body[:1500]),
+        "doc_date": issue_date(pdf_text[:2500]) or issue_date(body[:1500], scan_lines=False),
     }
 
 

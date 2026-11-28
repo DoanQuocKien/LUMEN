@@ -69,3 +69,12 @@ def test_scrub_student_rows_removes_names_but_keeps_other_lines():
     assert "Nguyễn" not in out and "TRẦN" not in out and "21520001" not in out and "22520002" not in out
     assert "KHMT2021" in out and "8.5" in out
     assert out.splitlines()[-1] == "Hạn nộp trước 05/06/2025 tại Phòng Công tác Sinh viên"
+
+
+def test_issue_date_skips_inline_citations_and_web_body_deadlines():
+    from lumen.meta.extract import issue_date
+
+    assert issue_date("Công văn số 2523/ĐHQG-ĐN ngày 06/11/2025 của Đại học\nTP.HCM, ngày 2 tháng 1 năm 2026") == "2026-01-02"
+    assert issue_date("Công văn số 2523/ĐHQG ngày 06/11/2025 của Đại học Quốc gia") is None
+    m = extract_meta("Kết quả gia hạn", body="hạn cuối cùng là ngày 25/10/2025")  # a deadline, not the issue date
+    assert m["doc_date"] is None
