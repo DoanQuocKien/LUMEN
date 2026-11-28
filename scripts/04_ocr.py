@@ -16,18 +16,23 @@ ap.add_argument("--posts", default="data/interim/posts.jsonl")
 ap.add_argument("--engine", default=None, help="default: ocr.engine from the first config (decide after W1-A4)")
 ap.add_argument("--limit", type=int, default=None)
 ap.add_argument("--retry-failed", action="store_true")
+ap.add_argument("--shard", default="0/1", help="i/n: process every n-th PDF starting at i (run n processes in parallel)")
 args = ap.parse_args()
 cfgs = [load_config(c) for c in args.config]
 cfg = cfgs[0]
 o = cfg["ocr"]
 fetch_path = lookup([resolve(c["paths"]["raw_html"]) for c in cfgs])
 engine = make_engine(args.engine or o["engine"], o["lang"])
-seen, n = set(), 0
+shard_i, shard_n = (int(x) for x in args.shard.split("/"))
+seen, n, k = set(), 0, -1
 for ln in resolve(args.posts).read_text(encoding="utf-8").splitlines():
     for a in json.loads(ln)["attachments"]:
         if a["ext"] != "pdf" or a["url"] in seen:
             continue
         seen.add(a["url"])
+        k += 1
+        if k % shard_n != shard_i:
+            continue
         f = fetch_path(a["url"])
         if f is None:
             continue
