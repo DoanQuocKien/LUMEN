@@ -37,3 +37,26 @@ def test_build_corpus_end_to_end(tmp_path, text_pdf):
     assert not any(p["doc_id"] == docs["p3"]["doc_id"] for p in passages)
     assert sum(1 for p in passages if p["field"] == "title" and p["doc_id"] == docs["p1"]["doc_id"]) == 1
     assert any(p["source"] == "pdf" for p in passages)
+
+
+def test_dup_map_scrubbing_and_atomic_write(tmp_path):
+    import pytest
+
+    body = "Danh sách\n1 21520001 Nguyễn Văn An KHMT2021 8.5\n" + "Nội dung " * 50
+    posts = [{"url": f"https://ctsv.uit.edu.vn/bai-viet/q{i}", "title": "Kết quả", "date": "2025-03-14",
+              "body_text": body, "attachments": [], "related": [], "external_links": []} for i in (1, 2)]
+    pj = tmp_path / "posts.jsonl"
+    pj.write_text("\n".join(json.dumps(p, ensure_ascii=False) for p in posts), encoding="utf-8")
+    docs, passages = tmp_path / "docs.jsonl", tmp_path / "pass.jsonl"
+    res = build_corpus(pj, tmp_path, tmp_path / "ocr", docs, passages, lambda u: None)
+    rows = [json.loads(line) for line in docs.read_text(encoding="utf-8").splitlines()]
+    text = docs.read_text(encoding="utf-8") + passages.read_text(encoding="utf-8")
+    assert "Nguyễn" not in text and "21520001" not in text and "KHMT2021" in text
+    dup_map = json.loads((tmp_path / "dup_map.json").read_text(encoding="utf-8"))
+    assert res["duplicates"] == 1 and dup_map == {rows[1]["doc_id"]: rows[0]["doc_id"]}
+    # a crash in the middle must leave the previous good corpus untouched and no half-written final file
+    before = docs.read_text(encoding="utf-8")
+    pj.write_text(json.dumps(posts[0], ensure_ascii=False) + "\n{not json", encoding="utf-8")
+    with pytest.raises(ValueError):
+        build_corpus(pj, tmp_path, tmp_path / "ocr", docs, passages, lambda u: None)
+    assert docs.read_text(encoding="utf-8") == before

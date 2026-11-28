@@ -41,7 +41,7 @@ def test_parse_cached_posts(tmp_path):
         w.writerow({"url": URL, "title": "t", "date": "2025-03-01", "sections": "/thong-bao;/quyet-dinh"})
         w.writerow({"url": URL + "-bad", "title": "t2", "date": "", "sections": ""})
     posts, missing = parse_cached_posts(csv_p, cache)
-    assert missing == 1 and len(posts) == 1
+    assert missing == [URL + "-bad"] and len(posts) == 1
     p = posts[0]
     assert p["title"] == "Tiêu đề" and p["date"] == "2025-03-01" and p["sections"] == ["/thong-bao", "/quyet-dinh"]
     assert "Nội dung" in p["body_text"]

@@ -13,14 +13,15 @@ from lumen.corpus.cache import cached_body
 from lumen.parse.html import parse_post
 
 
-def parse_cached_posts(listing_csv: str | Path, cache_dir: str | Path) -> tuple[list[dict], int]:
-    posts, missing = [], 0
+def parse_cached_posts(listing_csv: str | Path, cache_dir: str | Path) -> tuple[list[dict], list[str]]:
+    """Returns (posts, urls of listed posts with no usable cache entry); the caller records or rejects the latter."""
+    posts, missing = [], []
     with open(listing_csv, encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
     for r in rows:
         body = cached_body(cache_dir, r["url"])
         if body is None:
-            missing += 1
+            missing.append(r["url"])
             continue
         post = parse_post(body.read_text(encoding="utf-8", errors="replace"), r["url"])
         post["date"] = post["date"] or (r.get("date") or None)  # page date wins; listing date is the fallback

@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from lumen.meta.extract import body_fingerprint, extract_meta, series_key
 from lumen.ocr.engines import ocr_pdf
 from lumen.text.normalize import normalize
+from lumen.text.pii import scrub_student_rows
 
 
 def split_passages(text: str, size: int = 200, overlap: int = 30) -> list[str]:
@@ -54,14 +56,14 @@ def build_doc(post: dict, attach_dir: Path, ocr_dir: Path, engine_name: str, lan
                 "has_text_layer": any(p["source"] == "text_layer" for p in pages),
                 "ocr_engine": engine_name if used_ocr else None,
                 "ocr_conf": round(sum(confs) / len(confs), 1) if confs else None,
-                "text": "\n".join(p["text"] for p in pages if p["status"] == "ok").strip(),
+                "text": scrub_student_rows("\n".join(p["text"] for p in pages if p["status"] == "ok").strip()),
             })
             bad = [p for p in pages if p["status"] != "ok"]
             rec["status"] = "ok" if not bad else ("failed" if len(bad) == len(pages) else "partial")
             rec["pages_missing_or_failed"] = [p["page"] + 1 for p in bad]
             pdf_texts.append(rec["text"])
         atts.append(rec)
-    body = post.get("body_text", "")
+    body = scrub_student_rows(post.get("body_text", ""))  # student-list rows: MSSV masked, names removed
     has_pdf = any(t for t in pdf_texts)
     meta = extract_meta(post.get("title", ""), body, "\n".join(pdf_texts))
     return {
@@ -110,14 +112,22 @@ def make_passages(doc: dict, size: int, overlap: int) -> list[dict]:
 
 def build_corpus(posts_jsonl: str | Path, attach_dir: str | Path, ocr_dir: str | Path, docs_out: str | Path,
                  passages_out: str | Path, fetch_path, engine_name: str = "tesseract", lang: str = "vie",
-                 min_chars: int = 50, size: int = 200, overlap: int = 30) -> dict:
+                 min_chars: int = 50, size: int = 200, overlap: int = 30, dup_map_out: str | Path | None = None) -> dict:
+    """Write docs.jsonl, passages.jsonl and dup_map.json. Outputs go to temp files and replace the old ones only
+    after the whole build succeeded, so a crash never truncates a good corpus.
+
+    dup_map.json = {duplicate doc_id: canonical doc_id}. Duplicates stay in docs.jsonl but are not indexed: map
+    retrieved ids (and qrels judged on a duplicate) through it before scoring."""
     posts = [json.loads(ln) for ln in Path(posts_jsonl).read_text(encoding="utf-8").splitlines() if ln.strip()]
     posts.sort(key=lambda p: p["url"])
     docs = [build_doc(p, Path(attach_dir), Path(ocr_dir), engine_name, lang, min_chars, fetch_path) for p in posts]
     mark_duplicates(docs)
-    Path(docs_out).parent.mkdir(parents=True, exist_ok=True)
+    docs_out, passages_out = Path(docs_out), Path(passages_out)
+    dup_map_out = Path(dup_map_out) if dup_map_out else docs_out.with_name("dup_map.json")
+    docs_out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = {p: p.with_name(p.name + ".tmp") for p in (docs_out, passages_out, dup_map_out)}
     n_pass = 0
-    with open(docs_out, "w", encoding="utf-8") as fd, open(passages_out, "w", encoding="utf-8") as fp:
+    with open(tmp[docs_out], "w", encoding="utf-8") as fd, open(tmp[passages_out], "w", encoding="utf-8") as fp:
         for d in docs:
             fd.write(json.dumps(d, ensure_ascii=False) + "\n")
             if d["duplicate_of"]:
@@ -125,4 +135,8 @@ def build_corpus(posts_jsonl: str | Path, attach_dir: str | Path, ocr_dir: str |
             for p in make_passages(d, size, overlap):
                 fp.write(json.dumps(p, ensure_ascii=False) + "\n")
                 n_pass += 1
-    return {"docs": len(docs), "duplicates": sum(1 for d in docs if d["duplicate_of"]), "passages": n_pass}
+    dup_map = {d["doc_id"]: d["duplicate_of"] for d in docs if d["duplicate_of"]}
+    tmp[dup_map_out].write_text(json.dumps(dup_map, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+    for final, t in tmp.items():
+        os.replace(t, final)
+    return {"docs": len(docs), "duplicates": len(dup_map), "passages": n_pass}
