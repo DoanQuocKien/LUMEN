@@ -1,0 +1,45 @@
+import numpy as np
+
+from lumen.index.dense import Dense, passages_of
+from lumen.index.lsi import LSI
+from lumen.retrieve.fusion import rrf, weighted
+
+DOCS = [
+    {"doc_id": "a", "title": "Học bổng khuyến khích học tập", "body": "xét học bổng học kỳ 1 cho sinh viên"},
+    {"doc_id": "b", "title": "Bảo hiểm y tế", "body": "đăng ký bảo hiểm y tế sinh viên năm học mới"},
+    {"doc_id": "c", "title": "Thông báo nghỉ lễ", "body": "lịch nghỉ lễ quốc khánh toàn trường"},
+]
+
+
+def test_lsi_ranks_matching_doc_first_and_is_deterministic():
+    r1 = LSI(DOCS, k=2).search("học bổng", 3)
+    assert r1[0][0] == "a" and r1 == LSI(DOCS, k=2).search("học bổng", 3)
+    assert LSI(DOCS, k=2).search("zzzz", 3) == []                  # unknown terms: no ranking
+    assert LSI(DOCS, k=500).k <= 2                                  # k is capped by the corpus
+
+
+def test_rrf_and_weighted_fusion():
+    a, b = [("x", 3), ("y", 2), ("z", 1)], [("y", 9), ("x", 8), ("w", 1)]
+    out = dict(rrf([a, b], k=60))
+    assert out["x"] == out["y"] and out["x"] > out["z"] and out["z"] == out["w"] * (61 / 63) * (63 / 61)
+    assert rrf([a, b], weights=[1, 0])[0][0] == "x"
+    assert weighted([a, b], [0, 1])[0][0] == "y"
+
+
+def test_dense_maxp_and_cache(tmp_path):
+    vocab = {"học": 0, "bổng": 1, "bảo": 2, "hiểm": 3}
+
+    def enc(texts, bs):                                             # bag of 4 words, unit length
+        m = np.zeros((len(texts), 4), dtype=np.float32)
+        for i, t in enumerate(texts):
+            for w in t.lower().split():
+                if w in vocab:
+                    m[i, vocab[w]] += 1
+        return m / np.maximum(np.linalg.norm(m, axis=1, keepdims=True), 1e-9)
+
+    d = Dense(DOCS, cache_dir=tmp_path, encoder=enc)
+    assert d.search("học bổng", 3)[0][0] == "a" and d.search("bảo hiểm", 3)[0][0] == "b"
+    calls = []
+    Dense(DOCS, cache_dir=tmp_path, encoder=lambda t, b: calls.append(1) or enc(t, b))
+    assert not calls                                                # second build reads the cache
+    assert len(passages_of({"title": "t", "body": "x " * 450}, 200, 30)) == 1 + 3
