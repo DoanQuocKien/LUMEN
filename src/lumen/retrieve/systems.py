@@ -50,7 +50,8 @@ def build(system: str, docs, cfg):
     elif system == "S2":
         idx = BM25F(docs, c["field_boost"], c["k1"], c["b"])
     elif system == "S3":
-        idx = LSI(docs, cfg["lsi"]["n_components"])
+        c3 = cfg["lsi"]
+        idx = LSI(docs, c3["n_components"], title_weight=c3.get("title_weight", 1), attachment=c3.get("attachment", True))
     elif system == "S4":
         c4 = cfg["dense"]
         idx = Dense(docs, c4["model"], c4["batch_size"], title_prefix=c4.get("title_prefix", False))

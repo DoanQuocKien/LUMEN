@@ -11,16 +11,19 @@ from sklearn.preprocessing import normalize
 from lumen.text.normalize import tokens
 
 
-def doc_text(d: dict) -> str:
-    return " ".join(d.get(f) or "" for f in ("title", "body", "attachment"))
+def doc_text(d: dict, title_weight: int = 1, attachment: bool = True) -> str:
+    """Title repeated title_weight times, then body, then (optionally) attachment text."""
+    parts = [d.get("title") or ""] * title_weight + [d.get("body") or ""]
+    return " ".join(parts + ([d.get("attachment") or ""] if attachment else []))
 
 
 class LSI:
-    def __init__(self, docs, k: int = 200, seed: int = 0, stop: bool = False):
+    def __init__(self, docs, k: int = 200, seed: int = 0, stop: bool = False, title_weight: int = 1,
+                 attachment: bool = True):
         self.ids = [d["doc_id"] for d in docs]
         self.vec = TfidfVectorizer(tokenizer=lambda s: tokens(s, stop=stop), lowercase=False,
                                    token_pattern=None, sublinear_tf=True)
-        x = self.vec.fit_transform(doc_text(d) for d in docs)
+        x = self.vec.fit_transform(doc_text(d, title_weight, attachment) for d in docs)
         self.k = max(1, min(k, x.shape[0] - 1, x.shape[1] - 1))
         self.svd = TruncatedSVD(self.k, random_state=seed)      # seed fixes the randomized solver
         self.z = normalize(self.svd.fit_transform(x))
