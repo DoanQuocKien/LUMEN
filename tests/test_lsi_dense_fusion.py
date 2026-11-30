@@ -43,3 +43,12 @@ def test_dense_maxp_and_cache(tmp_path):
     Dense(DOCS, cache_dir=tmp_path, encoder=lambda t, b: calls.append(1) or enc(t, b))
     assert not calls                                                # second build reads the cache
     assert len(passages_of({"title": "t", "body": "x " * 450}, 200, 30)) == 1 + 3
+
+
+def test_pool_is_blind_deterministic_and_masks_ids():
+    from lumen.eval.pool import build_pool, snippet
+    runs = {"S0": {"q": ["a", "b", "c"]}, "S2": {"q": ["b", "d", "e"]}}
+    p1, p2 = build_pool(runs, n=2), build_pool(runs, n=2)
+    assert list(p1["q"]) == list(p2["q"]) and set(p1["q"]) == {"a", "b", "d"}      # top-2 of each, unioned
+    assert p1["q"]["b"] == ["S0", "S2"]
+    assert snippet({"body": "SV 21520001 và 215200012 nhận"}) == "SV [MSSV] và 215200012 nhận"
