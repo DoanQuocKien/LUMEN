@@ -15,14 +15,16 @@ import numpy as np
 PREFIX = {"e5": ("query: ", "passage: ")}
 
 
-def passages_of(doc: dict, size: int = 200, overlap: int = 30) -> list[str]:
+def passages_of(doc: dict, size: int = 200, overlap: int = 30, title_prefix: bool = False) -> list[str]:
+    """With title_prefix, every body/attachment window starts with the post title (context for the encoder)."""
     out = [doc["title"]] if doc.get("title") else []
+    head = doc["title"] + ". " if title_prefix and doc.get("title") else ""
     for text in (doc.get("body"), doc.get("attachment")):
         toks = (text or "").split()
         step = max(1, size - overlap)
         for s in range(0, max(len(toks), 1), step):
             if toks[s:s + size]:
-                out.append(" ".join(toks[s:s + size]))
+                out.append(head + " ".join(toks[s:s + size]))
             if s + size >= len(toks):
                 break
     return out
@@ -30,14 +32,14 @@ def passages_of(doc: dict, size: int = 200, overlap: int = 30) -> list[str]:
 
 class Dense:
     def __init__(self, docs, model: str = "BAAI/bge-m3", batch: int = 32, cache_dir="data/interim/dense",
-                 size: int = 200, overlap: int = 30, encoder=None, max_len: int = 512):
+                 size: int = 200, overlap: int = 30, encoder=None, max_len: int = 512, title_prefix: bool = False):
         self.model_name = model
         self.q_pre, self.p_pre = next((v for k, v in PREFIX.items() if k in model.lower()), ("", ""))
         self.enc = encoder or self._load(model, max_len)
         self.batch = batch
         self.ids, texts = [], []
         for d in docs:
-            for p in passages_of(d, size, overlap):
+            for p in passages_of(d, size, overlap, title_prefix):
                 self.ids.append(d["doc_id"])
                 texts.append(p)
         self.emb = self._embed(texts, Path(cache_dir), self.p_pre)

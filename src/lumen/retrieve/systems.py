@@ -17,6 +17,7 @@ from lumen.index.boolean import BooleanIndex
 from lumen.index.dense import Dense
 from lumen.index.lsi import LSI
 from lumen.retrieve.fusion import rrf
+from lumen.text import abbrev
 
 
 def load_docs(cfg) -> list[dict]:
@@ -52,7 +53,7 @@ def build(system: str, docs, cfg):
         idx = LSI(docs, cfg["lsi"]["n_components"])
     elif system == "S4":
         c4 = cfg["dense"]
-        idx = Dense(docs, c4["model"], c4["batch_size"])
+        idx = Dense(docs, c4["model"], c4["batch_size"], title_prefix=c4.get("title_prefix", False))
     elif system == "S5":
         s2, s4 = build("S2", docs, cfg), build("S4", docs, cfg)
         f = cfg["fusion"]
@@ -75,15 +76,28 @@ def main(argv=None) -> None:
     ap.add_argument("--queries", default="data/eval/queries_pilot.tsv")
     ap.add_argument("--config", default="configs/default.yaml")
     ap.add_argument("-k", type=int, default=100)
+    ap.add_argument("--set", action="append", default=[], metavar="a.b=value",
+                    help="override a config value, e.g. dense.model=BAAI/bge-m3 (YAML syntax for the value)")
+    ap.add_argument("--tag", default="", help="suffix for the run id, e.g. S4_title")
+    ap.add_argument("--expand-abbrev", action="store_true", help="append corpus-learned abbreviation expansions to queries")
     a = ap.parse_args(argv)
     cfg = yaml.safe_load(open(a.config, encoding="utf-8"))
-    search = build(a.system, load_docs(cfg), cfg)
-    run_id = f"{a.system}_{time.strftime('%Y%m%d-%H%M')}"
+    for kv in a.set:
+        key, _, val = kv.partition("=")
+        node = cfg
+        for part in key.split(".")[:-1]:
+            node = node[part]
+        node[key.split(".")[-1]] = yaml.safe_load(val)
+    docs = load_docs(cfg)
+    search = build(a.system, docs, cfg)
+    table = abbrev.learn(docs) if a.expand_abbrev else {}
+    run_id = f"{a.system}{'-' + a.tag if a.tag else ''}_{time.strftime('%Y%m%d-%H%M')}"
     out = Path(cfg["paths"]["runs"]) / f"{run_id}.trec"
     out.parent.mkdir(parents=True, exist_ok=True)
-    write_trec(out, {qid: search(q, a.k) for qid, q in load_queries(a.queries)}, run_id)
+    write_trec(out, {qid: search(abbrev.expand(q, table) if table else q, a.k) for qid, q in load_queries(a.queries)}, run_id)
     out.with_suffix(".json").write_text(json.dumps({"system": a.system, "queries": a.queries,
-                                                    "bm25": cfg["bm25"], "lsi": cfg["lsi"], "dense": cfg["dense"], "fusion": cfg["fusion"]}, indent=1), encoding="utf-8")
+                                                    "bm25": cfg["bm25"], "lsi": cfg["lsi"], "dense": cfg["dense"], "fusion": cfg["fusion"],
+                                                    "tag": a.tag, "overrides": a.set, "expand_abbrev": a.expand_abbrev}, indent=1), encoding="utf-8")
     print(out)
 
 

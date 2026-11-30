@@ -52,3 +52,18 @@ def test_pool_is_blind_deterministic_and_masks_ids():
     assert list(p1["q"]) == list(p2["q"]) and set(p1["q"]) == {"a", "b", "d"}      # top-2 of each, unioned
     assert p1["q"]["b"] == ["S0", "S2"]
     assert snippet({"body": "SV 21520001 và 215200012 nhận"}) == "SV [MSSV] và 215200012 nhận"
+
+
+def test_abbreviation_learning_and_expansion():
+    from lumen.text.abbrev import expand, learn
+    docs = [{"title": "Đăng ký bảo hiểm y tế (BHYT)", "body": "Mua bảo hiểm y tế (BHYT) năm 2026; nhân viên (NV) khác"}]
+    table = learn(docs)
+    assert table == {"bhyt": "bảo hiểm y tế"}                   # "(NV)" does not match the words before it
+    assert expand("mua BHYT 2026", table) == "mua BHYT 2026 bảo hiểm y tế"
+    assert expand("bảo hiểm y tế BHYT", table) == "bảo hiểm y tế BHYT"   # already spelled out
+
+
+def test_title_prefix_goes_on_body_windows_only():
+    p = passages_of({"title": "T", "body": "a b c"}, 200, 30, title_prefix=True)
+    assert p == ["T", "T. a b c"]
+    assert passages_of({"title": "T", "body": "a b c"}) == ["T", "a b c"]
