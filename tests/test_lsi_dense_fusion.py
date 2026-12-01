@@ -67,3 +67,12 @@ def test_title_prefix_goes_on_body_windows_only():
     p = passages_of({"title": "T", "body": "a b c"}, 200, 30, title_prefix=True)
     assert p == ["T", "T. a b c"]
     assert passages_of({"title": "T", "body": "a b c"}) == ["T", "a b c"]
+
+
+def test_rerank_reorders_head_keeps_tail_below():
+    from lumen.retrieve.rerank import Reranker
+    docs = [{"doc_id": c, "title": c, "body": ""} for c in "abcd"]
+    rr = Reranker(docs, depth=2, scorer=lambda pairs: [1.0 if p[1].startswith("b") else 0.0 for p in pairs])
+    out = rr.rerank("q", [("a", 3.0), ("b", 2.0), ("c", 1.0), ("d", 0.5)])
+    assert [d for d, _ in out] == ["b", "a", "c", "d"]
+    assert out[1][1] > out[2][1]
