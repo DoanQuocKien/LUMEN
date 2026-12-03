@@ -9,3 +9,4 @@ The course allows GenAI but forbids copying its output verbatim. Record every su
 | 2026-11-27 | Huy (A) | Claude | W1-A5 text-layer detector (PyMuPDF) + offline tests | Reviewed and run locally; thresholds to be checked on real PDFs |
 | 2026-11-27 | Huy (A) | Claude | W1-A3 HTML parser tuned to real ctsv post DOM, offline tests | Selectors checked by hand against one live post; reviewed and run locally |
 | 2026-11-29 | bdgbao | Codex | Reviewed 90 pilot candidates; retained 60 and audited A/X evidence | Retained community and draft provenance, documented missing OCR. |
+| 2026-11-29 | bdgbao | Codex | Proposed relevance grades for the pooled S0/S1 results and evaluated both runs on the 795-post snapshot. | Human review completed for all 44 proposed grades (P11: 12, P13: 19, P40: 13). Documents outside the pool remain unjudged. |
