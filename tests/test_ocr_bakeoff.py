@@ -40,3 +40,15 @@ def test_skew_estimate_is_zero_for_straight_text(scanned_pdf):
     from lumen.ocr.engines import render_page
     with pymupdf.open(str(scanned_pdf)) as d:
         assert abs(estimate_skew(render_page(d, 0, 100))) <= 1.0
+
+
+def test_sample_scanned_from_name_path_pairs(scanned_pdf, text_pdf, tmp_path):
+    import json
+
+    from lumen.ocr.bakeoff import sample_scanned
+
+    # the crawler cache stores files as <sha1>.body, so names come from the post attachments
+    r = sample_scanned([("a scan.pdf", scanned_pdf), ("b text.pdf", text_pdf)], tmp_path, n_pdfs=5, n_ref_pages=1)
+    assert r["n_scanned_found"] == 1 and r["items"][0]["name"] == "a scan.pdf"
+    assert (tmp_path / "refs" / "a scan_p1.txt").exists()
+    assert json.loads((tmp_path / "sample.json").read_text(encoding="utf-8"))["items"][0]["name"] == "a scan.pdf"

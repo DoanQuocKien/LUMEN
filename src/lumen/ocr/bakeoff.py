@@ -46,21 +46,24 @@ def wer(ref: str, hyp: str) -> float:
     return edit_distance(r, h) / max(1, len(r))
 
 
-def sample_scanned(pdf_dir: str | Path, out_dir: str | Path, n_pdfs: int = 15, n_ref_pages: int = 3,
+def sample_scanned(pdfs, out_dir: str | Path, n_pdfs: int = 15, n_ref_pages: int = 3,
                    seed: int = 0, min_chars: int = 50) -> dict:
+    """`pdfs`: a directory of *.pdf, or a list of (name, path) pairs (the crawler cache stores files as <sha1>.body)."""
+    pairs = ([(p.name, p) for p in sorted(Path(pdfs).rglob("*.pdf"))] if isinstance(pdfs, (str, Path))
+             else sorted(pdfs, key=lambda x: x[0]))
     scanned = []
-    for p in sorted(Path(pdf_dir).rglob("*.pdf")):
+    for name, p in pairs:
         info = analyze_pdf(p, min_chars)
         if info["route"] == "ocr":
-            scanned.append((p, info["n_pages"]))
+            scanned.append((name, p))
     rng = random.Random(seed)
     pick = rng.sample(scanned, min(n_pdfs, len(scanned)))
-    items = [{"pdf": str(p), "page": 0} for p, _ in pick]  # first page of each: the one with stamps/tables
+    items = [{"name": name, "pdf": str(p), "page": 0} for name, p in pick]  # first page: stamps/tables
     ref_items = items[:n_ref_pages]
     out = Path(out_dir)
     (out / "refs").mkdir(parents=True, exist_ok=True)
     for it in ref_items:
-        ref = out / "refs" / f"{Path(it['pdf']).stem}_p{it['page'] + 1}.txt"
+        ref = out / "refs" / f"{Path(it['name']).stem}_p{it['page'] + 1}.txt"
         it["ref"] = str(ref)
         ref.touch(exist_ok=True)
     (out / "sample.json").write_text(json.dumps({"n_scanned_found": len(scanned), "items": items},
@@ -84,7 +87,7 @@ def run_bakeoff(items: list[dict], engines: dict, out_dir: str | Path, dpi: int 
             except Exception as e:
                 text, conf, err = "", None, f"{type(e).__name__}: {e}"
             sec = time.perf_counter() - t0
-            rows.append({"pdf": Path(it["pdf"]).name, "page": it["page"] + 1, "engine": name,
+            rows.append({"pdf": it.get("name") or Path(it["pdf"]).name, "page": it["page"] + 1, "engine": name,
                          "seconds": round(sec, 2), "conf": conf, "chars": len(text),
                          "cer": round(cer(ref, text), 4) if ref else "",
                          "wer": round(wer(ref, text), 4) if ref else "", "error": err})

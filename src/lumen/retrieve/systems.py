@@ -1,3 +1,106 @@
-"""Registry that builds S0..S7 from configs/default.yaml and writes TREC runs."""
+"""Builds S0, S0s, S1 (more later) from the corpus and writes TREC runs.
 
-# TODO: implement. See docs/IMPLEMENTATION_PLAN.md.
+Usage: python -m lumen.retrieve.systems --system S1 --queries data/eval/queries_pilot.tsv
+Corpus: data/processed/docs.jsonl if it exists, else the title-only listing index (W1 fallback).
+"""
+import argparse
+import csv
+import json
+import time
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import yaml
+
+from lumen.index.bm25 import BM25F
+from lumen.index.boolean import BooleanIndex
+from lumen.index.dense import Dense
+from lumen.index.lsi import LSI
+from lumen.retrieve.fusion import rrf
+from lumen.text import abbrev
+
+
+def load_docs(cfg) -> list[dict]:
+    p = cfg["paths"]
+    if Path(p["docs"]).exists():
+        with open(p["docs"], encoding="utf-8") as f:
+            docs = [json.loads(line) for line in f]
+        for d in docs:
+            d["attachment"] = " ".join(a.get("text") or "" for a in d.get("attachments", []))
+        return docs
+    with open(p["listing_index"], encoding="utf-8", newline="") as f:
+        return [{"doc_id": urlsplit(r["url"]).path.strip("/"), "title": r["title"],
+                 "date": r["date"], "body": ""} for r in csv.DictReader(f)]
+
+
+def load_queries(path) -> list[tuple[str, str]]:
+    with open(path, encoding="utf-8", newline="") as f:
+        return [(r["qid"], r["query"]) for r in csv.DictReader(f, delimiter="\t")]
+
+
+def build(system: str, docs, cfg):
+    """Return search(query, k) -> list of (doc_id, score)."""
+    if system in ("S0", "S0s"):
+        idx = BooleanIndex(docs)
+        stop = system == "S0s"
+        return lambda q, k: [(d, float(k - i)) for i, d in enumerate(idx.search(q, stop=stop, k=k))]
+    c = cfg["bm25"]
+    if system == "S1":
+        idx = BM25F(docs, {"title": 1.0, "body": 1.0}, c["k1"], c["b"])
+    elif system == "S2":
+        idx = BM25F(docs, c["field_boost"], c["k1"], c["b"])
+    elif system == "S3":
+        c3 = cfg["lsi"]
+        idx = LSI(docs, c3["n_components"], title_weight=c3.get("title_weight", 1), attachment=c3.get("attachment", True))
+    elif system == "S4":
+        c4 = cfg["dense"]
+        idx = Dense(docs, c4["model"], c4["batch_size"], title_prefix=c4.get("title_prefix", False))
+    elif system == "S5":
+        s2, s4 = build("S2", docs, cfg), build("S4", docs, cfg)
+        f = cfg["fusion"]
+        return lambda q, k: rrf([s2(q, 100), s4(q, 100)], f["rrf_k"], top=k)
+    else:
+        raise ValueError(f"{system} is not implemented yet")
+    return idx.search
+
+
+def write_trec(path, results: dict[str, list[tuple[str, float]]], run_id: str) -> None:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        for qid, hits in results.items():
+            for rank, (doc, score) in enumerate(hits, start=1):
+                f.write(f"{qid} Q0 {doc} {rank} {score:.6f} {run_id}\n")
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--system", required=True, choices=["S0", "S0s", "S1", "S2", "S3", "S4", "S5"])
+    ap.add_argument("--queries", default="data/eval/queries_pilot.tsv")
+    ap.add_argument("--config", default="configs/default.yaml")
+    ap.add_argument("-k", type=int, default=100)
+    ap.add_argument("--set", action="append", default=[], metavar="a.b=value",
+                    help="override a config value, e.g. dense.model=BAAI/bge-m3 (YAML syntax for the value)")
+    ap.add_argument("--tag", default="", help="suffix for the run id, e.g. S4_title")
+    ap.add_argument("--expand-abbrev", action="store_true", help="append corpus-learned abbreviation expansions to queries")
+    a = ap.parse_args(argv)
+    cfg = yaml.safe_load(open(a.config, encoding="utf-8"))
+    for kv in a.set:
+        key, _, val = kv.partition("=")
+        node = cfg
+        for part in key.split(".")[:-1]:
+            node = node[part]
+        node[key.split(".")[-1]] = yaml.safe_load(val)
+    docs = load_docs(cfg)
+    search = build(a.system, docs, cfg)
+    table = abbrev.learn(docs) if a.expand_abbrev else {}
+    run_id = f"{a.system}{'-' + a.tag if a.tag else ''}_{time.strftime('%Y%m%d-%H%M')}"
+    out = Path(cfg["paths"]["runs"]) / f"{run_id}.trec"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    write_trec(out, {qid: search(abbrev.expand(q, table) if table else q, a.k) for qid, q in load_queries(a.queries)}, run_id)
+    out.with_suffix(".json").write_text(json.dumps({"system": a.system, "queries": a.queries,
+                                                    "bm25": cfg["bm25"], "lsi": cfg["lsi"], "dense": cfg["dense"], "fusion": cfg["fusion"],
+                                                    "tag": a.tag, "overrides": a.set, "expand_abbrev": a.expand_abbrev}, indent=1), encoding="utf-8")
+    print(out)
+
+
+if __name__ == "__main__":
+    main()
