@@ -59,6 +59,10 @@ def build(system: str, docs, cfg):
         s2, s4 = build("S2", docs, cfg), build("S4", docs, cfg)
         f = cfg["fusion"]
         return lambda q, k: rrf([s2(q, 100), s4(q, 100)], f["rrf_k"], top=k)
+    elif system == "S7":  # S6 + metadata boost; the intent boost (W3-B1) is not wired yet
+        from lumen.retrieve.boost import apply_metadata_boost
+        s6, by_id = build("S6", docs, cfg), {d["doc_id"]: d for d in docs}
+        return lambda q, k: apply_metadata_boost(s6(q, max(k, 100)), by_id, q, **cfg.get("boost", {}))[:k]
     else:
         raise ValueError(f"{system} is not implemented yet")
     return idx.search
