@@ -65,7 +65,7 @@ def build_doc(post: dict, attach_dir: Path, ocr_dir: Path, engine_name: str, lan
         atts.append(rec)
     body = scrub_student_rows(post.get("body_text", ""))  # student-list rows: MSSV masked, names removed
     has_pdf = any(t for t in pdf_texts)
-    meta = extract_meta(post.get("title", ""), body, "\n".join(pdf_texts))
+    meta = extract_meta(post.get("title", ""), body, "\n".join(pdf_texts), post_date=post.get("date"))
     return {
         "doc_id": doc_id_for(post["url"]),
         "url": post["url"],

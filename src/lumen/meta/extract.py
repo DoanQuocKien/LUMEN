@@ -81,6 +81,15 @@ def issue_date(text: str, scan_lines: bool = True) -> str | None:
     return None
 
 
+_PLACE_YEAR = re.compile(r"(?:ho chi minh|thu duc|di an|tp\.?|thanh pho)[^\n]{0,25}?ngay[^\n]{0,30}?nam\s*(20\d{2})")
+
+
+def _place_line_year(text: str) -> int | None:
+    """Year on the place-date line even when OCR garbled the day/month ('ngày 3u thang ` năm 2025')."""
+    m = _PLACE_YEAR.search(fold(text))
+    return int(m.group(1)) if m else None
+
+
 def _academic_year(text_f: str) -> str | None:
     for m in _ACAD_YEAR.finditer(text_f):
         a, b = int(m.group(1)), int(m.group(2))
@@ -99,8 +108,11 @@ def _semesters(text_f: str) -> list[str]:
     return out
 
 
-def extract_meta(title: str, body: str = "", pdf_text: str = "") -> dict:
-    """Metadata for one document. Title evidence is tried first, then the start of the body/PDF."""
+def extract_meta(title: str, body: str = "", pdf_text: str = "", post_date: str | None = None) -> dict:
+    """Metadata for one document. Title evidence is tried first, then the start of the body/PDF.
+
+    `doc_date` comes from the document text (date_source="text"). When the text has none, or OCR garbled the day/month,
+    the web post date is used (date_source="post_date") unless the document's own year contradicts it; else None."""
     title_f = fold(title)
     head = (body[:3000] + "\n" + pdf_text[:3000])
     head_f = fold(head)
@@ -111,6 +123,12 @@ def extract_meta(title: str, body: str = "", pdf_text: str = "") -> dict:
         y = next((p for p in doc_number.split("/") if re.fullmatch(r"(19|20)\d{2}", p)), None)
         doc_year = int(y) if y else None
     sems = _semesters(title_f) or _semesters(head_f)
+    doc_date = issue_date(pdf_text[:2500]) or issue_date(body[:1500], scan_lines=False)
+    date_source = "text" if doc_date else None
+    if not doc_date and post_date:
+        y = _place_line_year(pdf_text[:3000])
+        if y is None or str(y) == post_date[:4]:
+            doc_date, date_source = post_date, "post_date"
     return {
         "doc_type": _doc_type(title_f, fold(body)),
         "doc_number": doc_number,
@@ -120,7 +138,8 @@ def extract_meta(title: str, body: str = "", pdf_text: str = "") -> dict:
         "academic_year": _academic_year(title_f) or _academic_year(head_f),
         "semester": sems[0] if sems else None,
         "semesters": sems,
-        "doc_date": issue_date(pdf_text[:2500]) or issue_date(body[:1500], scan_lines=False),
+        "doc_date": doc_date,
+        "date_source": date_source,
     }
 
 
