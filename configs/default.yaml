@@ -90,3 +90,4 @@ boost:                          # W3-A1 metadata boost; tune on dev only
   w_seq: 0.30
   w_year: 0.30
   half_life_days: 365
+  date_field: date              # date | doc_date (meta.doc_date, falls back to date); compare both on dev qrels
