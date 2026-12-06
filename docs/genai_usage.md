@@ -10,3 +10,4 @@ The course allows GenAI but forbids copying its output verbatim. Record every su
 | 2026-11-27 | Huy (A) | Claude | W1-A3 HTML parser tuned to real ctsv post DOM, offline tests | Selectors checked by hand against one live post; reviewed and run locally |
 | 2026-11-30 | Kiên | Claude | Implemented S3/S4/S5, pooling tool, abbreviation expansion; graded 5 pilot queries by title for a smoke check (`experiments/results/w2_smoke.md`) | Smoke grades are not qrels and are not used for the report; the real judging is human |
 | 2026-11-27 | Huy (A) | Claude | W2-A2 metadata regexes, PII masking; also W2-A3 corpus builder and W3-A1 metadata boost (separate PRs) | Regexes checked against sample titles only; to be re-checked on 50 real docs |
+| 2026-12-01 | Kiên (C) | Claude | PR reviews and fixes (#29, #30–#33), S6 cross-encoder reranker code and test, decisions and plan status | Reviewed and run locally; reranker not scored yet |

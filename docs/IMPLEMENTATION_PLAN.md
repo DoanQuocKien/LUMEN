@@ -226,12 +226,14 @@ Daily async updates in the group chat: done / doing / blocked.
 | ID | Status | Evidence / what is left |
 |---|---|---|
 | W1-A1 | Done, #3 merged; daa second source #4 | Crawl ran: 622 ctsv posts and 235 daa docs in the quick corpus. |
-| W1-A2 | Crawled; PRs #19, #24 wait for a re-approval | Corpus window and attachments cached (530 unique PDFs). |
+| W1-A2 | Done, #19 and #24 merged; hardening in #35 | Corpus window and attachments cached (530 unique PDFs). |
 | W1-A3, A5 | Done (#27, #28 merged) | Parser and detector run on the real cache: 79% of PDFs need OCR. |
-| W1-A4 | #29 open, comments posted | No bake-off numbers yet: needs Tesseract installed and 3 hand-transcribed pages. |
-| W1-B1, B2 | Pilot queries and harness merged (#2); #33 open | Pilot qrels still only 44 judgments on 3 queries. |
-| W1-C1, C2, C3 | Done (#2 merged); #20 (quick corpus), #23 (site-search experiments) pending Bảo | S0 reproduces the site on 11 of 12 assessable queries. |
+| W1-A4 | #29 open, review fixes pushed 1/12 | No bake-off numbers yet: needs Tesseract installed and 3 hand-transcribed pages. |
+| W1-B1, B2 | Pilot queries and harness merged (#2); #33 approved, stacked | Pilot qrels still only 44 judgments on 3 queries. |
+| W1-C1, C2, C3 | Done (#2 merged); #20, #22, #23 pending Bảo | S0 reproduces the site on 11 of 12 assessable queries. |
 | W1-ALL | Not done | Scope paragraph to the lecturer. |
+
+Update 1/12: #27, #28, #30, #31, #32, #34 merged too (metadata, boost, corpus builder, S3/S4/S5). S6 reranker code exists but is unscored (needs dev qrels).
 
 **W1 milestone:** about 500+ posts parsed, OCR engine chosen, S0 and S1 running, eval harness
 working on the pilot queries.

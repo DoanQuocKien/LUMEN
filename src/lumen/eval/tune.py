@@ -1,7 +1,7 @@
 """Grid search on DEV qrels only (plan §10): S2 (k1, b, title boost) and the metadata-boost weights.
 
   python -m lumen.eval.tune --what s2    --queries data/eval/queries_dev.tsv --qrels data/eval/qrels_dev.txt
-  python -m lumen.eval.tune --what boost --queries ... --qrels ...        (base list = S5)
+  python -m lumen.eval.tune --what boost --queries ... --qrels ...        (base list = S6 by default, as S7 uses; --base S5 is faster)
 
 Prints every grid point (mean nDCG@10) best first, and writes them to --out. It only chooses; copy the winner
 into configs/default.yaml by hand, then freeze it. Never point --qrels at the test qrels.
@@ -17,7 +17,7 @@ from pathlib import Path
 import yaml
 
 from lumen.eval.run import METRICS, mean, read_qrels
-from lumen.retrieve.systems import build, load_docs, load_queries
+from lumen.retrieve.systems import boost_params, build, load_docs, load_queries
 
 
 def grid(space: dict[str, list], score) -> list[tuple[float, dict]]:
@@ -40,6 +40,7 @@ def main(argv=None) -> None:
     ap.add_argument("--queries", required=True)
     ap.add_argument("--qrels", required=True)
     ap.add_argument("--config", default="configs/default.yaml")
+    ap.add_argument("--base", default="S6", choices=["S5", "S6"], help="first-stage list the boost is tuned on")
     ap.add_argument("--out", default="experiments/results/tune.json")
     a = ap.parse_args(argv)
     if "test" in Path(a.qrels).name:
@@ -56,13 +57,14 @@ def main(argv=None) -> None:
             return mean_ndcg(build("S2", docs, c), queries, qrels)
     else:
         from lumen.retrieve.boost import apply_metadata_boost
-        by_id, s5 = {d["doc_id"]: d for d in docs}, build("S5", docs, cfg)
+        by_id, s5 = {d["doc_id"]: d for d in docs}, build(a.base, docs, cfg)
+        today = {k: v for k, v in boost_params(cfg).items() if k == "today"}
         base = {qid: (q, s5(q, 100)) for qid, q in queries if qid in qrels}  # searched once, boost re-applied
         space = {"w_recency": [0, 0.05, 0.1, 0.2], "w_seq": [0, 0.15, 0.3], "w_year": [0, 0.15, 0.3],
                  "half_life_days": [180, 365, 730]}
 
         def score(p):
-            return mean([METRICS["ndcg@10"]([d for d, _ in apply_metadata_boost(r, by_id, q, **p)], qrels[qid])
+            return mean([METRICS["ndcg@10"]([d for d, _ in apply_metadata_boost(r, by_id, q, **{**today, **p})], qrels[qid])
                          for qid, (q, r) in base.items()])
     res = grid(space, score)
     for s, p in res[:15]:
