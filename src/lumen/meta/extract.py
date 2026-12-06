@@ -31,7 +31,17 @@ _PLACE_DATE = re.compile(r"(?:ho chi minh|thu duc|di an|(?<![a-z])tp\.?|thanh ph
 _CITED_INLINE = re.compile(r"\bso\s+[\w/\-&.]+\s*,?\s*ngay\b|\bngay\b[^\n]{0,30}?\d{4}\s+(?:cua|ve viec|ban hanh)\b")
 _CITED = re.compile(r"^\s*(?:[-+*•]\s*)?(?:can cu|theo|xet|thuc hien|thay the|sua doi)\b")
 _ACAD_YEAR = re.compile(r"(?<!\d)(20\d{2})\s*[-–—/]\s*(20\d{2})(?!\d)")
-_SEMESTER = re.compile(r"\bhk\s*([123])\b|\bhoc\s*k[yi]\s*(1|2|3|i{1,2}\b|he\b)")
+# OCR writes the letter I for the digit 1: 'HKI', 'HK I', 'học kỳ I'
+_SEMESTER = re.compile(r"\bhk\s*(1|2|3|i{1,2})\b|\bhoc\s*k[yi]\s*(1|2|3|i{1,2}\b|he\b)")
+# 'học kỳ 1 của năm nhất': a semester of a student's study year, not of an academic year ('năm học' would follow)
+_SEM_OF_STUDY_YEAR = re.compile(r"\s*cua\s+nam\s+(?!hoc\b)")
+# a sentence that cites or implements another document: its years and semesters are not this document's
+# 'Căn cứ ...' runs to the next ';' or to the 'QUYẾT ĐỊNH:' / 'Điều 1' operative part (OCR puts stray full stops inside it); 'thực hiện' / 'theo' end at a full stop too
+_CITING_SENTENCE = re.compile(r"\bcan cu\b(?:(?!quyet\s*dinh\s*:|\bdieu\s*1\b)[^;]){0,600}|\b(?:thuc hien|theo(?!\s+hoc\b))\b(?:(?!\.\s)[^;\n]){0,200}")
+
+
+def drop_citing_sentences(text_f: str) -> str:
+    return _CITING_SENTENCE.sub(" ", text_f)
 
 
 def _doc_type(title_f: str, body_f: str) -> str:
@@ -117,6 +127,8 @@ def _academic_year(text_f: str, anywhere: bool = True) -> str | None:
 def _semesters(text_f: str) -> list[str]:
     out: list[str] = []
     for m in _SEMESTER.finditer(text_f):
+        if _SEM_OF_STUDY_YEAR.match(text_f, m.end()):
+            continue
         v = (m.group(1) or m.group(2)).lower()
         label = {"1": "HK1", "i": "HK1", "2": "HK2", "ii": "HK2", "3": "HK3", "he": "HKH"}[v]
         if label not in out:
@@ -126,7 +138,7 @@ def _semesters(text_f: str) -> list[str]:
 
 _NUM_BODY = re.compile(r"\b[Ss]ố\s*([:：])?\s*(\d{1,5}(?:\s*/\s*[0-9A-ZĐ][0-9A-ZĐa-z\-\.]*){1,3})")
 _NUM_TITLE = re.compile(r"(?:quyết định|kế hoạch|thông báo|công văn|hướng dẫn|nghị quyết|tờ trình|quy định|quy chế)"
-                        r"\s*(?:số)?\s*[:：]?\s*(\d{1,5}\s*/\s*[0-9A-ZĐ][0-9A-ZĐa-z\-\.]*(?:\s*/\s*[0-9A-ZĐ][0-9A-ZĐa-z\-\.]*){0,2})", re.I)
+                        r"\s*(?:s[ốôóo])?\s*[:：]?\s*(\d{1,5}\s*/\s*[0-9A-ZĐ][0-9A-ZĐa-z\-\.]*(?:\s*/\s*[0-9A-ZĐ][0-9A-ZĐa-z\-\.]*){0,2})", re.I)
 # a number that follows a document-type word or a citing verb belongs to ANOTHER document
 _CITED_TYPE = re.compile(r"(?:quyet dinh|ke hoach|nghi dinh|nghi quyet|thong tu|cong van|thong bao|chi thi|huong dan|luat|"
                          r"quy dinh|quy che|phuong an|de an|van ban)\W*$")
@@ -186,6 +198,10 @@ def _doc_number(title: str, body: str, pdf_text: str, file_names: list[str], ocr
         (fnum, m), = files.items()
         hdr = _GARBLED_HEADER.search(pdf_text[:3000])  # the header "Số: ... /QĐ-ĐHCNTT" with unreadable digits
         ftype = _FILE_TYPE.get(m.group(2)) or (_HDR_TYPE.get(hdr.group(1)) if hdr else None)
+        if ftype == "KH" and num is not None and not _near(num.split("/")[0], str(fnum)):
+            # for a plan (KH) the file-name prefix is a portal index, not its number; a readable header number
+            # wins (the name only repairs an unreadable or one-character-off number). QĐ/TB prefixes are numbers.
+            return num
         composed = f"{fnum}/{ftype}-{'CTSV' if m.group(3) == 'ctsv' else 'ĐHCNTT'}" if ftype else None
         if composed is None:
             return num
@@ -255,7 +271,18 @@ def extract_meta(title: str, body: str = "", pdf_text: str = "", post_date: str 
     if doc_number:
         y = next((p for p in doc_number.split("/") if re.fullmatch(r"(19|20)\d{2}", p)), None)
         doc_year = int(y) if y else None
-    sems = _semesters(title_f) or _semesters(head_f)
+    own_f = drop_citing_sentences(head_f)  # years/semesters of cited or implemented documents are not ours
+    sems = _semesters(title_f)
+    sem_single = bool(sems)
+    if not sems:
+        sems = _semesters(own_f)
+        sem_single = len(sems) == 1  # a text spanning several semesters has no single one; `semesters` keeps them all
+    ay = _academic_year(title_f)
+    if not ay:
+        ay = _academic_year(own_f, anywhere=False)
+        if ay and post_date:  # an academic year that ended over a year before the post is a cited, older one
+            if dt.date(int(ay[-4:]), 8, 31) < dt.date.fromisoformat(post_date[:10]) - dt.timedelta(days=365):
+                ay = None
     # only the issuing-place line ("TP.HCM, ngày D tháng M năm Y") counts: other dates are events, periods, citations
     cand = issue_date(pdf_text[:2500], scan_lines=False) or issue_date(body[:1500], scan_lines=False)
     doc_date = _plausible(cand, post_date)
@@ -276,8 +303,8 @@ def extract_meta(title: str, body: str = "", pdf_text: str = "", post_date: str 
         "doc_year": doc_year,
         "notice_seq": _notice_seq(title_f) or _notice_seq(head_f[:600], need_so=True),
         "batch_seq": _batch_seq(title_f) or _batch_seq(head_f[:600]),
-        "academic_year": _academic_year(title_f) or _academic_year(head_f, anywhere=False),
-        "semester": sems[0] if sems else None,
+        "academic_year": ay,
+        "semester": sems[0] if sems and sem_single else None,
         "semesters": sems,
         "doc_date": doc_date,
         "date_source": date_source,

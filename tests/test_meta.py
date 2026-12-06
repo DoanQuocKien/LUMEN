@@ -240,3 +240,49 @@ def test_v4_regressions():
     m = extract_meta("Kế hoạch tổ chức Lễ tốt nghiệp đợt 1 năm 2025", pdf_text=pdf, post_date="2025-04-25",
                      file_names=["441_dhcntt_ctsv25_04_2025_scan.pdf"], ocr_used=True)
     assert (m["doc_number"], m["doc_date"], m["date_source"]) == ("441/KH-ĐHCNTT", "2025-04-25", "file_name")
+
+
+def test_v5_regressions():
+    # (a) typo "sô" in a title still gives the number
+    assert extract_meta("Quyết định sô 936/2025 - Thành lập Ban tổ chức Lễ khai giảng năm học 2025-2026")["doc_number"] == "936/2025"
+    assert extract_meta("Quyết định so 12/2025 - Học bổng")["doc_number"] == "12/2025"
+    # (b) a readable KH header number beats the file-name prefix; an unreadable one is still repaired from it (v4 #41)
+    f = ["1276_kh_dhcntt30_10_2025_scan.pdf"]
+    m = extract_meta("Kế hoạch tổ chức Lễ tốt nghiệp đợt 2 năm 2025", pdf_text="Số: 479 /KH-ĐHCNTT Tp. Hồ Chí Minh, ngày 20 tháng 10 năm 2025",
+                     post_date="2025-10-31", file_names=f, ocr_used=True)
+    assert m["doc_number"] == "479/KH-ĐHCNTT"
+    # a decision keeps the file-name repair
+    m = extract_meta("Quyết định cấp học bổng", pdf_text="Số: 4J2/QĐ-ĐHCNTT Tp. Hồ Chí Minh, ngày 12 tháng 11 năm 2025",
+                     post_date="2025-11-20", file_names=["1422_qd_dhcntt12_11_2025_scan.pdf"], ocr_used=True)
+    assert m["doc_number"] == "1422/QĐ-ĐHCNTT"
+    # (c) year/semester of a cited document ("Căn cứ ... từ học kỳ 1 năm học 2023-2024") is not this document's
+    pdf = ("QUYẾT ĐỊNH Về việc trao học bổng UIT Global tháng 2, 3 năm 2025 Căn cứ Thông báo số 93/TB-ĐHCNTT về việc triển /© leo.\nkhai "
+           "học bổng UIT Global từ học kỳ 1 năm học 2023-2024; Căn cứ Biên bản số 11/BB-HĐ")
+    m = extract_meta("Quyết định số 507/2025 - Trao học bổng UIT Global tháng 02, 03 năm 2025", pdf_text=pdf, post_date="2025-06-10")
+    assert m["academic_year"] is None and m["semester"] is None and m["semesters"] == []
+    # an academic year that ended over a year before the post, found only in the text, is dropped; in the title it stays
+    assert extract_meta("Thông báo", body="Kết quả năm học 2022-2023", post_date="2025-06-10")["academic_year"] is None
+    assert extract_meta("Thông báo năm học 2022-2023", post_date="2025-06-10")["academic_year"] == "2022-2023"
+    # the document's own year in its text is still read (Điều 1 of a decision)
+    m = extract_meta("Quyết định cấp học bổng", pdf_text="Điều 1. Xét và cấp học bổng học kỳ 2 năm học 2024-2025 cho học viên", post_date="2025-04-25")
+    assert (m["academic_year"], m["semester"]) == ("2024-2025", "HK2")
+    # (d) OCR "HKI"/"HK I"/"học kỳ I" is HK1; "học kỳ 1 của năm nhất" is no semester
+    assert extract_meta("Thông báo HKI năm học 2025-2026")["semester"] == "HK1"
+    assert extract_meta("Thông báo HK I năm học 2025-2026")["semester"] == "HK1"
+    assert extract_meta("Thông báo học kỳ I năm học 2025-2026")["semester"] == "HK1"
+    pdf = "Quyết định có hiệu lực từ năm học 2026-2027. Đối với học kỳ 1 của năm nhất, học bổng được cấp ngay sau khi nhập học."
+    m = extract_meta("Quy định xét cấp học bổng sinh viên Đông Nam Á", pdf_text=pdf, post_date="2026-04-17")
+    assert (m["academic_year"], m["semester"], m["semesters"]) == ("2026-2027", None, [])
+    # a text that spans HK1 and HK2 (Olympic notice): both listed, no single semester
+    pdf = ("Quyền lợi môn Toán đang theo học ở HKI năm học 2025-2026 ... đang theo học ở HK2 năm học 2025-2026. "
+           "Kế hoạch chọn đội tuyển năm học 2025-2026")
+    m = extract_meta("Thông báo Kỳ thi Olympic Toán học sinh viên năm học 2025-2026", pdf_text=pdf, post_date="2025-09-29")
+    assert m["semesters"] == ["HK1", "HK2"] and m["semester"] is None and m["academic_year"] == "2025-2026"
+
+
+def test_citing_sentence_stops_at_operative_part():
+    # no ';' between the last "Căn cứ" and "QUYẾT ĐỊNH: Điều 1": the year/semester of Điều 1 is the document's own
+    pdf = ("Căn cứ Quyết định số 18/QĐ-ĐHCNTT của Hiệu trưởng; Căn cứ Thông báo số 9/TB-ĐHCNTT về việc xét học bổng "
+           "Theo đề nghị của Trưởng phòng Công tác Sinh viên. QUYẾT ĐỊNH: Điều 1. Cấp học bổng học kỳ 2 năm học 2024-2025 cho học viên")
+    m = extract_meta("Quyết định 502/2025 - Cấp học bổng khuyến khích", pdf_text=pdf, post_date="2025-04-25")
+    assert (m["academic_year"], m["semester"]) == ("2024-2025", "HK2")
