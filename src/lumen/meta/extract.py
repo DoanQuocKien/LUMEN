@@ -25,7 +25,7 @@ _NOTICE_SEQ = re.compile(r"thong bao\s*(?:so\s*)?(\d{1,3})(?![\d/])")
 _BATCH_SEQ = re.compile(r"\blan\s*(?:thu\s*)?(\d{1,2})\b|\bdot\s*(\d{1,2})\b")
 # "lần N" counts as a batch only beside an application/award word; "lần thứ 2" of a contest or congress is not one
 _LAN_CONTEXT = re.compile(r"\b(?:xet|cap|nop|ho so|tuyen|dang ky|nhan|gia han|bo sung)\b")
-_PLACE_DATE = re.compile(r"(?:ho chi minh|thu duc|di an|tp\.?|thanh pho)[^\n\d]{0,20}?,?\s*(ngay\s*\d{1,2}\s*thang\s*\d{1,2}\s*nam\s*\d{4}|ngay\s*\d{1,2}\s*[/\-.]\s*\d{1,2}\s*[/\-.]\s*\d{4})")
+_PLACE_DATE = re.compile(r"(?:ho chi minh|thu duc|di an|(?<![a-z])tp\.?|thanh pho)[^\n\d]{0,20}?,?\s*(ngay\s*\d{1,2}\s*thang\s*\d{1,2}\s*nam\s*\d{4}|ngay\s*\d{1,2}\s*[/\-.]\s*\d{1,2}\s*[/\-.]\s*\d{4})")
 # a date that belongs to another document: "số 130/QĐ-… ngày 10/4/2012", "ngày 06/11/2025 của Đại học …"
 _CITED_INLINE = re.compile(r"\bso\s+[\w/\-&.]+\s*,?\s*ngay\b|\bngay\b[^\n]{0,30}?\d{4}\s+(?:cua|ve viec|ban hanh)\b")
 _CITED = re.compile(r"^\s*(?:[-+*•]\s*)?(?:can cu|theo|xet|thuc hien|thay the|sua doi)\b")
@@ -138,7 +138,7 @@ _FILE_TYPE = {"qd": "QĐ", "tb": "TB", "kh": "KH", "cv": "CV", "hd": "HD"}
 
 def _near(ocr: str, name: str) -> bool:
     """OCR digits differ from the file-name digits by a dropped/added/changed single character (not just any other number)."""
-    if ocr == name:
+    if ocr == name or (ocr.isdigit() and name.isdigit() and int(ocr) == int(name)):
         return False
     if len(ocr) == len(name):
         return sum(x != y for x, y in zip(ocr, name)) == 1
@@ -163,25 +163,65 @@ def _own_number(text: str) -> str | None:
     return None
 
 
-def _doc_number(title: str, body: str, pdf_text: str, file_names: list[str]) -> str | None:
+def _doc_number(title: str, body: str, pdf_text: str, file_names: list[str], ocr_used: bool = False) -> str | None:
     t = _NUM_TITLE.search(title)
     if t:
         return _clean_num(t.group(1))
-    num = _own_number(pdf_text[:3000]) or _own_number(body[:3000])
+    chunks = [c for c in pdf_text.split("\f") if c.strip()]  # one chunk per attachment (build.py joins with form feeds)
+    if len(chunks) >= 3:  # a bundle of documents has no single number of its own
+        return None
+    own = [n for n in (_own_number(c[:3000]) for c in chunks) if n]
+    if len(set(own)) >= 2:
+        return None
+    num = own[0] if own else None
+    if num is None and not re.search(r"bieu mau|mau don|\bmau\b", fold(title)):
+        num = _own_number(body[:3000])  # web posts that quote their own number
     files = {int(m.group(1)): m for m in (_FILE_NUM.search(fold(n)) for n in file_names) if m}
-    if len(files) == 1:  # one numbered attachment: use its number to repair an OCR-damaged one
+    if len(files) >= 2:  # several numbered decisions attached
+        return None
+    if len(files) == 1:  # one numbered attachment: its name repairs an OCR-damaged number
         (fnum, m), = files.items()
         composed = f"{fnum}/{_FILE_TYPE[m.group(2)]}-{'CTSV' if m.group(3) == 'ctsv' else 'ĐHCNTT'}"
         if num is None:
             if _GARBLED_HEADER.search(pdf_text[:3000]):  # "Số: 24 J/QĐ-..." was printed, OCR could not read the digits
                 return composed
-        elif _near(num.split("/")[0], str(fnum)):
-            return composed
+        else:
+            lead = num.split("/")[0]
+            if lead.isdigit() and int(lead) != fnum and (ocr_used or len(lead) < len(str(fnum)) or _near(lead, str(fnum))):
+                return composed  # scanned header or dropped digit: the file name wins
     return num
 
 
+_FILE_DATE = re.compile(r"(?<!\d)(\d{1,2})[-_](\d{1,2})[-_]((?:19|20)\d{2})(?!\d)")
+_FILE_TYPE_TITLE = {"qd": "quyet_dinh", "tb": "thong_bao", "kh": "ke_hoach", "cv": "cong_van", "hd": "huong_dan"}
+
+
+def _file_date(file_names: list[str], post_date: str | None, doc_type: str) -> str | None:
+    """Issue date typed into the name of the one numbered attachment ('1629_qd_dhcntt26_12_2025_scan.pdf')."""
+    found = {}
+    for n in file_names:
+        f = fold(n)
+        m, d = _FILE_NUM.search(f), _FILE_DATE.search(f)
+        if m and d:
+            found[(m.group(1), m.group(2))] = (parse_date(f"{d.group(1)}/{d.group(2)}/{d.group(3)}"), m.group(2))
+    dates = {v[0] for v in found.values() if v[0]}
+    if len(found) != 1 or len(dates) != 1:
+        return None
+    (date, ftype), = ((v[0], v[1]) for v in found.values())
+    if not date or not _plausible(date, None):
+        return None
+    if post_date:
+        p = dt.date.fromisoformat(post_date[:10])
+        d = dt.date.fromisoformat(date)
+        if d > p + dt.timedelta(days=30):
+            return None
+        if d < p - dt.timedelta(days=365) and _FILE_TYPE_TITLE.get(ftype) != doc_type:
+            return None  # an old regulation attached to a newer notice of another kind
+    return date
+
+
 def _plausible(date: str | None, post_date: str | None) -> str | None:
-    """An issue date cannot be before 2005, after next year, long before the post, or after it was posted."""
+    """An issue date cannot be before 2005, after next year, more than a year before the post (a post attaching an old regulation is dated by the post), or after it was posted."""
     if not date:
         return None
     d = dt.date.fromisoformat(date)
@@ -189,13 +229,13 @@ def _plausible(date: str | None, post_date: str | None) -> str | None:
         return None
     if post_date:
         p = dt.date.fromisoformat(post_date[:10])
-        if d > p + dt.timedelta(days=30) or d < p - dt.timedelta(days=3 * 365):
+        if d > p + dt.timedelta(days=30) or d < p - dt.timedelta(days=365):
             return None
     return date
 
 
 def extract_meta(title: str, body: str = "", pdf_text: str = "", post_date: str | None = None,
-                 file_names: list[str] | None = None) -> dict:
+                 file_names: list[str] | None = None, ocr_used: bool = False) -> dict:
     """Metadata for one document. Title evidence is tried first, then the start of the body/PDF.
 
     `doc_date` comes from the document text (date_source="text"). When the text has none, or OCR garbled the day/month,
@@ -203,22 +243,28 @@ def extract_meta(title: str, body: str = "", pdf_text: str = "", post_date: str 
     title_f = fold(title)
     head = (body[:3000] + "\n" + pdf_text[:3000])
     head_f = fold(head)
-    doc_number = _doc_number(title, body, pdf_text, file_names or [])
+    doc_number = _doc_number(title, body, pdf_text, file_names or [], ocr_used)
     doc_year = None
     if doc_number:
         y = next((p for p in doc_number.split("/") if re.fullmatch(r"(19|20)\d{2}", p)), None)
         doc_year = int(y) if y else None
     sems = _semesters(title_f) or _semesters(head_f)
     # only the issuing-place line ("TP.HCM, ngày D tháng M năm Y") counts: other dates are events, periods, citations
-    doc_date = _plausible(issue_date(pdf_text[:2500], scan_lines=False) or issue_date(body[:1500], scan_lines=False),
-                          post_date)
+    cand = issue_date(pdf_text[:2500], scan_lines=False) or issue_date(body[:1500], scan_lines=False)
+    doc_date = _plausible(cand, post_date)
     date_source = "text" if doc_date else None
+    doc_type = _doc_type(title_f, fold(body))
+    if not doc_date:
+        doc_date = _file_date(file_names or [], post_date, doc_type)
+        date_source = "file_name" if doc_date else None
     if not doc_date and post_date:
         y = _place_line_year(pdf_text[:3000])
-        if y is None or str(y) == post_date[:4]:
+        # the attachment is an older regulation (valid date, year long before the post): date the post itself
+        old_attachment = bool(cand) and cand < post_date[:10] and int(post_date[:4]) - int(cand[:4]) >= 1
+        if y is None or str(y) == post_date[:4] or old_attachment:
             doc_date, date_source = post_date, "post_date"
     return {
-        "doc_type": _doc_type(title_f, fold(body)),
+        "doc_type": doc_type,
         "doc_number": doc_number,
         "doc_year": doc_year,
         "notice_seq": _notice_seq(title_f) or _notice_seq(head_f[:600]),

@@ -137,7 +137,7 @@ def test_doc_date_only_from_issue_line_and_plausible():
     # impossible dates are refused, then the post date takes over
     m = extract_meta("Thông báo", pdf_text="TP.HCM, ngày 1 tháng 1 năm 1945", post_date="2025-10-02")
     assert (m["doc_date"], m["date_source"]) == ("2025-10-02", "post_date")
-    m = extract_meta("Quy định", pdf_text="TP.HCM, ngày 4 tháng 10 năm 2022", post_date="2026-04-14")  # 3.5 years before the post
+    m = extract_meta("Quy định", pdf_text="TP.HCM, ngày 4 tháng 10 năm 2022", post_date="2026-04-14")  # years before the post
     assert m["doc_date"] is None or m["date_source"] == "post_date"
     m = extract_meta("Thông báo", pdf_text="TP.HCM, ngày 4 tháng 10 năm 2026", post_date="2026-03-01")  # after the post
     assert m["date_source"] != "text"
@@ -177,3 +177,49 @@ def test_correct_v2_cases_unchanged():
     assert (m["doc_number"], m["doc_date"], m["date_source"]) == ("77/KH-ĐHCNTT", "2026-03-05", "text")
     m = extract_meta("Thông báo", pdf_text="Số: 12/TB-ĐHCNTT\nTP.HCM, ngày 3 tháng 4 năm 2025", post_date="2025-04-03")
     assert m["doc_number"] == "12/TB-ĐHCNTT" and m["doc_year"] is None
+
+
+def test_round2_cases():
+    # a cited document number containing "tp" letters must not look like a place line (Công văn 295/TTPTCNTT ngày 22/5/2025)
+    pdf = "Căn cứ Công văn số 295/TTPTCNTT ngày 22 tháng 5 năm 2025 của Trung tâm\nTp. Hô Chí Min, ngày j tháng (2` năm 2025"
+    m = extract_meta("Quyết định số 608/2025 - Tặng giấy khen", pdf_text=pdf, post_date="2025-06-10")
+    assert (m["doc_date"], m["date_source"], m["doc_number"]) == ("2025-06-10", "post_date", "608/2025")
+    # a post that attaches a regulation issued years earlier is dated by the post, and takes no number from the attachment
+    old = "Số: ⁄2# QĐ-ĐHCNTT Tp. Hồ Chí Minh, ngày 04 tháng 10 năm 2022 QUYẾT ĐỊNH"
+    m = extract_meta("Cập nhật kết quả xét miễn anh văn", pdf_text=old, post_date="2025-02-17", file_names=["828_qd-dhcntt_04-10-2022_x.pdf"])
+    assert (m["doc_date"], m["date_source"]) == ("2025-02-17", "post_date")
+    # a bundle of several numbered decisions has no single number; "05" and "5" are the same number (no file repair)
+    pdf = "Số: 141/QĐ-ĐHCNTT TP.HCM"
+    assert extract_meta("Hướng dẫn", pdf_text=pdf, file_names=["141-qd-dhcntt_a.pdf", "108-qd-dhcntt_b.pdf"])["doc_number"] is None
+    assert extract_meta("Thông báo", pdf_text="Số: 05/TB-CTSV Tp.HCM", file_names=["5_tb_ctsv.pdf"])["doc_number"] == "05/TB-CTSV"
+
+
+def test_round3_file_name_evidence():
+    # v3 #26/#47: OCR could not read the day/month; the number and date typed in the file name are the issue date
+    ocr = "Số: 4ÍWf/QĐÐ-ĐHCNTT Tp.Hồ Chí Minh, ngày sÈÖ tháng ` năm 2024 QUYÉT ĐỊNH"
+    f = ["1097_qd_dhcntt23_09_2024_scan.pdf"]
+    m = extract_meta("Quyết định số 1097/2024 - Cấp học bổng", pdf_text=ocr, post_date="2024-11-19", file_names=f, ocr_used=True)
+    assert (m["doc_number"], m["doc_date"], m["date_source"]) == ("1097/2024", "2024-09-23", "file_name")
+    m = extract_meta("Thông báo", pdf_text="Số: 42^/TB-ĐHCNTT-CTSV Tp.Hồ Chí Minh, ngày Ù tháng + năm 2014",
+                     post_date="2017-03-31", file_names=["12_tb_dhcntt_ctsv_07_4_2014.pdf"], ocr_used=True)
+    assert (m["doc_number"], m["doc_date"], m["date_source"]) == ("12/TB-ĐHCNTT", "2014-04-07", "file_name")
+    # year garbled in the text and no file date: no invention
+    assert extract_meta("Thông báo", pdf_text="TP.HCM, ngày Ù tháng + năm 2014", post_date="2017-03-31")["doc_date"] is None
+    # an old regulation of another kind attached to a newer notice does not date the notice
+    m = extract_meta("Thông báo kết quả xét miễn", pdf_text="QUYẾT ĐỊNH", post_date="2025-02-17", file_names=["828_qd-dhcntt_04-10-2022_quy_dinh.pdf"])
+    assert (m["doc_date"], m["date_source"]) == ("2025-02-17", "post_date")
+    # scanned header "4042" vs file name 1012: the file name wins for scans, a clean text layer is kept
+    p = "Số: 4042/QĐ-ĐHCNTT TP. Hô Chí Minh, ngày ,9Ƒ tháng 8 năm 2025"
+    f = ["1012-qd-dhcntt-27-8-2025.pdf"]
+    assert extract_meta("Quy định", pdf_text=p, file_names=f, ocr_used=True)["doc_number"] == "1012/QĐ-ĐHCNTT"
+    assert extract_meta("Quy định", pdf_text="Số: 422/QĐ-ĐHCNTT TP.HCM", file_names=["451-qd-dhcntt_10-04-2025.pdf"])["doc_number"] == "422/QĐ-ĐHCNTT"
+    # dropped digit: "Số: 2 /TB-CTSV" with file 54_tb_ctsv
+    assert extract_meta("Thông báo", pdf_text="Số: 2 /TB-CTSV Tp.HCM", file_names=["54_tb_ctsv_11_05_2026.pdf"])["doc_number"] == "54/TB-CTSV"
+
+
+def test_bundles_and_forms_have_no_own_number():
+    pdf = "\f".join(f"Số: {n}/QĐ-ĐHCNTT TP.HCM" for n in (141, 108, 547))
+    assert extract_meta("Hướng dẫn quy định", pdf_text=pdf)["doc_number"] is None
+    pdf = "Số: 141/QĐ-ĐHCNTT TP.HCM\fSố: 108/QĐ-ĐHCNTT TP.HCM"
+    assert extract_meta("Hướng dẫn quy định", pdf_text=pdf)["doc_number"] is None
+    assert extract_meta("Biểu mẫu, mẫu đơn vay vốn", body="Mẫu 01. Số 01/TD")["doc_number"] is None
