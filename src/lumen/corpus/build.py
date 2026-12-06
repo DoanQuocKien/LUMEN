@@ -76,7 +76,8 @@ def build_doc(post: dict, attach_dir: Path, ocr_dir: Path, engine_name: str, lan
         atts.append(rec)
     body = scrub_student_rows(post.get("body_text", ""))  # student-list rows: MSSV masked, names removed
     has_pdf = any(t for t in pdf_texts)
-    meta = extract_meta(post.get("title", ""), body, "\n".join(pdf_texts), post_date=post.get("date"))
+    meta = extract_meta(post.get("title", ""), body, "\n".join(pdf_texts), post_date=post.get("date"),
+                        file_names=[a.get("name", "") for a in post.get("attachments", [])] + [a["url"].rsplit("/", 1)[-1] for a in post.get("attachments", [])])
     return {
         "doc_id": doc_id_for(post["url"]),
         "url": post["url"],

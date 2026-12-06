@@ -93,3 +93,87 @@ def test_doc_date_fallback_to_post_date_with_source():
     assert (m["doc_date"], m["date_source"]) == ("2025-11-05", "text")
     # no post date, no text date: stays empty
     assert extract_meta("Thông báo")["date_source"] is None
+
+
+# ---- regression tests from the 50-doc hand check v2 (W2-A2 fix); texts shortened, no personal data ----
+def test_doc_number_skips_cited_documents():
+    head = "ĐẠI HỌC QUỐC GIA TP.HCM\nSố: 851/QĐ-ĐHCNTT TP. Hồ Chí Minh, ngày 14 tháng 8 năm 2024\nQUYẾT ĐỊNH\n"
+    cited = "Căn cứ Quyết định số 134/2006/QĐ-TTg ngày 08/6/2006 của Thủ tướng Chính phủ;\n"
+    assert extract_meta("Quy định về liêm chính", pdf_text=head + cited)["doc_number"] == "851/QĐ-ĐHCNTT"
+    # only citations in the text: no number rather than a wrong one
+    assert extract_meta("Quy định đào tạo", pdf_text=cited)["doc_number"] is None
+    assert extract_meta("Thông báo lễ khai giảng", body="Thực hiện Kế hoạch số 859/KH-ĐHCNTT ngày 1/8/2025")["doc_number"] is None
+    assert extract_meta("Thông báo hoạt động", pdf_text="theo Nghị định số 238/2025/NĐ-CP ngày 3/9/2025")["doc_number"] is None
+    assert extract_meta("Hướng dẫn học bổng", pdf_text="Quy định ban hành kèm theo Quyết định số 804/QĐ-ĐHCNTT")["doc_number"] is None
+    # higher-authority numbers are never the document's own, even after "Số:"
+    assert extract_meta("Công văn", pdf_text="Số: 134/2006/QĐ-TTg")["doc_number"] is None
+
+
+def test_doc_number_from_title_even_without_so():
+    assert extract_meta("Quyết định 1183/2025 - Quyết định về việc cấp máy tính", pdf_text="Số: 02/NQ-HDTDHCNTT")["doc_number"] == "1183/2025"
+    assert extract_meta("Kế hoạch số 859/2025 - Lễ khai giảng")["doc_number"] == "859/2025"
+    assert extract_meta("Quyết định số 1196/2025 - Tặng giấy khen", pdf_text="134/2006/QĐ-TTs")["doc_number"] == "1196/2025"
+
+
+def test_event_series_number_is_not_a_document_number():
+    assert extract_meta("WeTalk Số 04/2026 – Chậm một nhịp", body="WeTalk Số 04/2026")["doc_number"] is None
+    assert extract_meta("Thông báo", pdf_text="Số: 04/2026")["doc_number"] == "04/2026"  # with a colon it is a header
+
+
+def test_doc_number_repaired_from_attachment_file_name():
+    ocr = "Số : 5 /QĐ-ĐHCNTT Tp. Hồ Chí Minh, ngày 19 tháng 2 năm 2019"
+    assert extract_meta("Quyết định", pdf_text=ocr, file_names=["53_qd_dhcntt_19_2_2019.pdf"])["doc_number"] == "53/QĐ-ĐHCNTT"
+    # digits unreadable ("24 J") but the header shows a number was printed: take the file name
+    assert extract_meta("Quy định", pdf_text="Số: 24 J/QĐ-ĐHCNTT Thành phố", file_names=["547-qd-dhcntt_1-6-23.pdf"])["doc_number"] == "547/QĐ-ĐHCNTT"
+    # a clean OCR number that merely differs from the file name is kept; a number is never invented
+    assert extract_meta("Quy định", pdf_text="Số: 422/QĐ-ĐHCNTT TP.HCM", file_names=["451-qd-dhcntt_10-04-2025.pdf"])["doc_number"] == "422/QĐ-ĐHCNTT"
+    assert extract_meta("Thông báo", pdf_text="không có số", file_names=["22_tb_ctsv_drl.pdf"])["doc_number"] is None
+
+
+def test_doc_date_only_from_issue_line_and_plausible():
+    # event / period dates are not issue dates
+    assert extract_meta("Dạy bù", pdf_text="Dạy bù vào ngày 02/01/2026", post_date="2025-12-26")["doc_date"] == "2025-12-26"
+    assert extract_meta("Điểm rèn luyện", pdf_text="tính từ ngày 01/08/2024 đến ngày 31/01/2025", post_date="2025-02-20")["date_source"] == "post_date"
+    # impossible dates are refused, then the post date takes over
+    m = extract_meta("Thông báo", pdf_text="TP.HCM, ngày 1 tháng 1 năm 1945", post_date="2025-10-02")
+    assert (m["doc_date"], m["date_source"]) == ("2025-10-02", "post_date")
+    m = extract_meta("Quy định", pdf_text="TP.HCM, ngày 4 tháng 10 năm 2022", post_date="2026-04-14")  # 3.5 years before the post
+    assert m["doc_date"] is None or m["date_source"] == "post_date"
+    m = extract_meta("Thông báo", pdf_text="TP.HCM, ngày 4 tháng 10 năm 2026", post_date="2026-03-01")  # after the post
+    assert m["date_source"] != "text"
+    # noisy day/month: never glued together, year agrees -> post date
+    m = extract_meta("Kế hoạch", pdf_text="TP.HCM, ngày 9( tháng 9 năm 2024", post_date="2024-12-30")
+    assert (m["doc_date"], m["date_source"]) == ("2024-12-30", "post_date")
+    assert extract_meta("Quy định", pdf_text="TP.HCM, ngày ÔÍ tháng Õ năm 2023")["doc_date"] is None
+    # a good place line still wins
+    assert extract_meta("QĐ", pdf_text="Số: 851/QĐ-ĐHCNTT TP. Hồ Chí Minh, ngày 14 tháng 8 năm 2024", post_date="2024-08-20")["doc_date"] == "2024-08-14"
+
+
+def test_academic_year_needs_context():
+    assert extract_meta("Cử nhân ngành Kỹ thuật Máy tính", body="chuẩn ABET 2021-2022 áp dụng")["academic_year"] is None
+    assert extract_meta("Học bổng", body="Học kỳ 1 năm học 2025-2026 sinh viên nộp")["academic_year"] == "2025-2026"
+    assert extract_meta("Học bổng", body="HK2 2024-2025 nộp hồ sơ")["academic_year"] == "2024-2025"
+    assert extract_meta("Thông báo năm học 2025-2026")["academic_year"] == "2025-2026"
+
+
+def test_batch_seq_not_contest_edition():
+    assert extract_meta("Tặng giấy khen thành tích Hội thi Olympic lần thứ 2")["batch_seq"] is None
+    assert extract_meta("Xét học bổng đợt 3")["batch_seq"] == 3
+    assert extract_meta("Nộp hồ sơ xét tốt nghiệp lần 2")["batch_seq"] == 2
+    assert extract_meta("Đại hội đại biểu lần thứ 5")["batch_seq"] is None
+
+
+def test_correct_v2_cases_unchanged():
+    m = extract_meta("Quyết định số 1410/2024 - Cấp hỗ trợ chi phí", pdf_text="Số: 1410/QĐ-ĐHCNTT TP.HCM, ngày 20 tháng 11 năm 2024", post_date="2024-11-22")
+    assert (m["doc_number"], m["doc_date"], m["date_source"], m["doc_type"]) == ("1410/2024", "2024-11-20", "text", "quyet_dinh")
+    m = extract_meta("Thông báo số 2 về học bổng HK1 năm học 2024-2025", post_date="2024-10-01")
+    assert (m["notice_seq"], m["semester"], m["academic_year"], m["doc_date"], m["date_source"]) == (2, "HK1", "2024-2025", "2024-10-01", "post_date")
+    assert extract_meta("Xét học bổng đợt 2 HK2")["batch_seq"] == 2
+    assert extract_meta("Công văn", body="Số: 2523/ĐHQG-ĐN ngày 6/11/2025")["doc_number"] is None
+    assert extract_meta("Thông báo", body="Số 45/2024/TB-CTSV")["doc_number"] == "45/2024/TB-CTSV"
+    assert extract_meta("Học phí học kỳ 2 năm học 2023 - 2024")["academic_year"] == "2023-2024"
+    assert extract_meta("Thông báo số 3 về việc")["notice_seq"] == 3
+    m = extract_meta("Kế hoạch tuần lễ", body="Số: 77/KH-ĐHCNTT\nTP.HCM, ngày 5 tháng 3 năm 2026", post_date="2026-03-06")
+    assert (m["doc_number"], m["doc_date"], m["date_source"]) == ("77/KH-ĐHCNTT", "2026-03-05", "text")
+    m = extract_meta("Thông báo", pdf_text="Số: 12/TB-ĐHCNTT\nTP.HCM, ngày 3 tháng 4 năm 2025", post_date="2025-04-03")
+    assert m["doc_number"] == "12/TB-ĐHCNTT" and m["doc_year"] is None

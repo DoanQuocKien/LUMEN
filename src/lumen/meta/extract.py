@@ -5,6 +5,7 @@ functions also parse queries typed without diacritics (used by retrieve/boost.py
 """
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import re
 
@@ -18,11 +19,12 @@ DOC_TYPES = [
     ("quy_dinh", "quy dinh"), ("cong_van", "cong van"), ("danh_sach", "danh sach"),
     ("to_trinh", "to trinh"), ("bien_ban", "bien ban"), ("ket_qua", "ket qua"),
 ]
-_DOC_NUMBER = re.compile(r"\b[Ss]ố\s*[:：]?\s*(\d{1,5}(?:\s*/\s*[0-9A-ZĐ][0-9A-ZĐa-z\-\.]*){1,3})")
 # 'Thông báo số N' (a numbered notice in a series) is kept apart from 'đợt N' / 'lần N' (a batch/round): a query for
 # "đợt 2" must not penalise a doc that is merely "thông báo số 1" (and vice versa).
 _NOTICE_SEQ = re.compile(r"thong bao\s*(?:so\s*)?(\d{1,3})(?![\d/])")
 _BATCH_SEQ = re.compile(r"\blan\s*(?:thu\s*)?(\d{1,2})\b|\bdot\s*(\d{1,2})\b")
+# "lần N" counts as a batch only beside an application/award word; "lần thứ 2" of a contest or congress is not one
+_LAN_CONTEXT = re.compile(r"\b(?:xet|cap|nop|ho so|tuyen|dang ky|nhan|gia han|bo sung)\b")
 _PLACE_DATE = re.compile(r"(?:ho chi minh|thu duc|di an|tp\.?|thanh pho)[^\n\d]{0,20}?,?\s*(ngay\s*\d{1,2}\s*thang\s*\d{1,2}\s*nam\s*\d{4}|ngay\s*\d{1,2}\s*[/\-.]\s*\d{1,2}\s*[/\-.]\s*\d{4})")
 # a date that belongs to another document: "số 130/QĐ-… ngày 10/4/2012", "ngày 06/11/2025 của Đại học …"
 _CITED_INLINE = re.compile(r"\bso\s+[\w/\-&.]+\s*,?\s*ngay\b|\bngay\b[^\n]{0,30}?\d{4}\s+(?:cua|ve viec|ban hanh)\b")
@@ -52,8 +54,10 @@ def _notice_seq(text_f: str) -> int | None:
 
 
 def _batch_seq(text_f: str) -> int | None:
-    m = _BATCH_SEQ.search(text_f)
-    return int(next(g for g in m.groups() if g)) if m else None
+    for m in _BATCH_SEQ.finditer(text_f):
+        if m.group(2) or _LAN_CONTEXT.search(text_f[max(0, m.start() - 25):m.end() + 25]):
+            return int(m.group(1) or m.group(2))
+    return None
 
 
 def issue_date(text: str, scan_lines: bool = True) -> str | None:
@@ -90,11 +94,21 @@ def _place_line_year(text: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
-def _academic_year(text_f: str) -> str | None:
+_AY_BEFORE = re.compile(r"(?:nam hoc|\bnh|\bhk\s*[123]|hoc k[yi]\s*\w*)\W{0,4}$")
+_AY_NOT = re.compile(r"(?:abet|chuan dau ra|khung|ctdt|chuong trinh)\W{0,6}$")
+
+
+def _academic_year(text_f: str, anywhere: bool = True) -> str | None:
+    """Consecutive-year span. `anywhere` (titles, queries): any such span; otherwise (document text) only after
+    'năm học' / NH / HKn, never after ABET / chuẩn đầu ra / khung."""
     for m in _ACAD_YEAR.finditer(text_f):
         a, b = int(m.group(1)), int(m.group(2))
-        if b == a + 1:
-            return f"{a}-{b}"
+        if b != a + 1:
+            continue
+        before = text_f[max(0, m.start() - 24):m.start()]
+        if _AY_NOT.search(before) or not (anywhere or _AY_BEFORE.search(before)):
+            continue
+        return f"{a}-{b}"
     return None
 
 
@@ -108,7 +122,80 @@ def _semesters(text_f: str) -> list[str]:
     return out
 
 
-def extract_meta(title: str, body: str = "", pdf_text: str = "", post_date: str | None = None) -> dict:
+_NUM_BODY = re.compile(r"\b[Ss]ố\s*([:：])?\s*(\d{1,5}(?:\s*/\s*[0-9A-ZĐ][0-9A-ZĐa-z\-\.]*){1,3})")
+_NUM_TITLE = re.compile(r"(?:quyết định|kế hoạch|thông báo|công văn|hướng dẫn|nghị quyết|tờ trình|quy định|quy chế)"
+                        r"\s*(?:số)?\s*[:：]?\s*(\d{1,5}\s*/\s*[0-9A-ZĐ][0-9A-ZĐa-z\-\.]*(?:\s*/\s*[0-9A-ZĐ][0-9A-ZĐa-z\-\.]*){0,2})", re.I)
+# a number that follows a document-type word or a citing verb belongs to ANOTHER document
+_CITED_TYPE = re.compile(r"(?:quyet dinh|ke hoach|nghi dinh|nghi quyet|thong tu|cong van|thong bao|chi thi|huong dan|luat|"
+                         r"quy dinh|quy che|phuong an|de an|van ban)\W*$")
+_CITING = re.compile(r"\b(?:can cu|thuc hien|theo|thay the|sua doi|ban hanh kem|quy dinh tai|bai bo)\b")
+# issued by a higher authority: only ever cited in a university document
+_HIGHER = re.compile(r"TT[GS]\b|NĐ-CP|NQ-CP|(?:^|[/-])CP\b|TT-|TTLT|BGD|BLĐ|BLD|UBND|UBDT|ĐHQG|DHQG|QH\d|BTC\b|BTP\b|BYT\b")
+_FILE_NUM = re.compile(r"(?<!\d)(\d{1,5})[-_ ](qd|tb|kh|cv|hd)[-_ ]?(dhcntt|ctsv|hdt)")
+_GARBLED_HEADER = re.compile(r"\bS[ốo]\s*[:：]?\s*[^/\n]{0,8}/\s*(?:QĐ|QD|TB|KH|CV)")
+_FILE_TYPE = {"qd": "QĐ", "tb": "TB", "kh": "KH", "cv": "CV", "hd": "HD"}
+
+
+def _near(ocr: str, name: str) -> bool:
+    """OCR digits differ from the file-name digits by a dropped/added/changed single character (not just any other number)."""
+    if ocr == name:
+        return False
+    if len(ocr) == len(name):
+        return sum(x != y for x, y in zip(ocr, name)) == 1
+    short, long_ = sorted((ocr, name), key=len)
+    return len(long_) - len(short) == 1 and any(long_[:i] + long_[i + 1:] == short for i in range(len(long_)))
+
+
+def _clean_num(raw: str) -> str:
+    return re.sub(r"\s*/\s*", "/", raw).strip()
+
+
+def _own_number(text: str) -> str | None:
+    """First 'Số: N/...' of the document header, skipping numbers it cites or that a higher authority issued."""
+    for m in _NUM_BODY.finditer(text):
+        num = _clean_num(m.group(2))
+        prev = fold(text[max(0, m.start() - 70):m.start()])
+        if _CITED_TYPE.search(prev) or _CITING.search(prev) or _HIGHER.search(num.upper()):
+            continue
+        if re.fullmatch(r"\d+/(?:19|20)\d{2}", num) and not m.group(1):
+            continue  # "Số 04/2026" of a talk series, not a document number
+        return num
+    return None
+
+
+def _doc_number(title: str, body: str, pdf_text: str, file_names: list[str]) -> str | None:
+    t = _NUM_TITLE.search(title)
+    if t:
+        return _clean_num(t.group(1))
+    num = _own_number(pdf_text[:3000]) or _own_number(body[:3000])
+    files = {int(m.group(1)): m for m in (_FILE_NUM.search(fold(n)) for n in file_names) if m}
+    if len(files) == 1:  # one numbered attachment: use its number to repair an OCR-damaged one
+        (fnum, m), = files.items()
+        composed = f"{fnum}/{_FILE_TYPE[m.group(2)]}-{'CTSV' if m.group(3) == 'ctsv' else 'ĐHCNTT'}"
+        if num is None:
+            if _GARBLED_HEADER.search(pdf_text[:3000]):  # "Số: 24 J/QĐ-..." was printed, OCR could not read the digits
+                return composed
+        elif _near(num.split("/")[0], str(fnum)):
+            return composed
+    return num
+
+
+def _plausible(date: str | None, post_date: str | None) -> str | None:
+    """An issue date cannot be before 2005, after next year, long before the post, or after it was posted."""
+    if not date:
+        return None
+    d = dt.date.fromisoformat(date)
+    if not 2005 <= d.year <= dt.date.today().year + 1:
+        return None
+    if post_date:
+        p = dt.date.fromisoformat(post_date[:10])
+        if d > p + dt.timedelta(days=30) or d < p - dt.timedelta(days=3 * 365):
+            return None
+    return date
+
+
+def extract_meta(title: str, body: str = "", pdf_text: str = "", post_date: str | None = None,
+                 file_names: list[str] | None = None) -> dict:
     """Metadata for one document. Title evidence is tried first, then the start of the body/PDF.
 
     `doc_date` comes from the document text (date_source="text"). When the text has none, or OCR garbled the day/month,
@@ -116,14 +203,15 @@ def extract_meta(title: str, body: str = "", pdf_text: str = "", post_date: str 
     title_f = fold(title)
     head = (body[:3000] + "\n" + pdf_text[:3000])
     head_f = fold(head)
-    dn = _DOC_NUMBER.search(title) or _DOC_NUMBER.search(head)
-    doc_number = re.sub(r"\s*/\s*", "/", dn.group(1)).strip() if dn else None
+    doc_number = _doc_number(title, body, pdf_text, file_names or [])
     doc_year = None
     if doc_number:
         y = next((p for p in doc_number.split("/") if re.fullmatch(r"(19|20)\d{2}", p)), None)
         doc_year = int(y) if y else None
     sems = _semesters(title_f) or _semesters(head_f)
-    doc_date = issue_date(pdf_text[:2500]) or issue_date(body[:1500], scan_lines=False)
+    # only the issuing-place line ("TP.HCM, ngày D tháng M năm Y") counts: other dates are events, periods, citations
+    doc_date = _plausible(issue_date(pdf_text[:2500], scan_lines=False) or issue_date(body[:1500], scan_lines=False),
+                          post_date)
     date_source = "text" if doc_date else None
     if not doc_date and post_date:
         y = _place_line_year(pdf_text[:3000])
@@ -135,7 +223,7 @@ def extract_meta(title: str, body: str = "", pdf_text: str = "", post_date: str 
         "doc_year": doc_year,
         "notice_seq": _notice_seq(title_f) or _notice_seq(head_f[:600]),
         "batch_seq": _batch_seq(title_f) or _batch_seq(head_f[:600]),
-        "academic_year": _academic_year(title_f) or _academic_year(head_f),
+        "academic_year": _academic_year(title_f) or _academic_year(head_f, anywhere=False),
         "semester": sems[0] if sems else None,
         "semesters": sems,
         "doc_date": doc_date,
