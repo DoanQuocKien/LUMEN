@@ -18,18 +18,27 @@ Source: `lumen_crawl_cache.zip` from Kiên (ctsv `data/raw/html`, daa `data/raw/
 | Passages | **14,154** (duplicate docs are not indexed) |
 | Docs with an MSSV-like id | **0** (31 before `scrub_student_rows`: ID masked, names removed) |
 
-## Metadata coverage (regex, not yet hand-checked; 857 docs)
+## Metadata coverage (regex, 857 docs; after the W2-A2 fix)
 
 | Field | Docs | Note |
 |---|---|---|
 | doc_type != "khac" | 663 | |
-| doc_number | 421 | |
-| academic_year | 312 | |
+| doc_number | 328 (was 421) | fewer, on purpose: numbers cited by the document ("Căn cứ Quyết định số 134/2006/QĐ-TTg"), higher-authority numbers, event-series numbers, form codes and bundles of decisions no longer count |
+| academic_year | 306 | only after "năm học" / NH / HKn or in the title; "ABET 2021-2022" no longer counts |
 | semester | 264 | |
-| batch_seq / notice_seq | 155 / 4 | notice_seq only for titles "Thông báo số N" |
-| doc_date | **763** (was 130) | `date_source`: text 139, post_date 624, empty 94 |
+| batch_seq / notice_seq | 143 / 3 | "lần thứ N" of a contest is no longer a batch; a bare "thông báo 3." in a body is not a notice number |
+| doc_date | **792** | `date_source`: file_name 306, post_date 457, text 29, empty 65 |
 
-`doc_date` found in the document text covers only 139 docs: OCR garbles the day and month of the signature line ("ngày 3u tháng ` năm 2025") in 204 of the 266 PDF docs that had none, while the year stays readable. Fallback: the post date, labelled `date_source = "post_date"`, used only when the year printed on the document agrees with it. Many post dates are a bulk upload date (31 posts share 2025-10-28), so `post_date` is an approximation of the issue date. The earlier check (38 docs, 74% within 30 days) predates OCR and is superseded; the real check is the 50 hand-checked docs.
+`doc_date` rules: only the issuing-place line of the document counts ("TP.HCM, ngày D tháng M năm Y"), and only if plausible (2005 to next year, not after the post date + 30 days, not more than a year before it). When OCR garbled the day or month, the date typed in the attachment file name ("1097_qd_dhcntt23_09_2024_scan.pdf") is used (`file_name`), else the post date (`post_date`, an approximation: many post dates are bulk upload dates). A post that attaches an older regulation of another kind is dated by the post.
+
+### Hand check of metadata (50 docs per round, graded by Claude against title, body and PDF text; the user spot-checks)
+| Sample | Code state | Correct | By date_source | Errors by field |
+|---|---|---|---|---|
+| v2 (earlier) | before the fix | 32/50 (64%) | text 7/17, post_date 22/29, none 3/4 | doc_number 13, doc_date 8, academic_year 1, batch_seq 1 |
+| v3 (new, seed 20261207) | first round of fixes | 27/50 (54%) | text 10/17, post_date 17/29, none 0/4 | doc_date 16, doc_number 7 |
+| **v4 (new, seed 20261208)** | after the second round | **48/50 (96%)** | text 9/9, file_name 9/9, post_date 26/28, none 4/4 | doc_number 1, notice_seq 1 |
+
+v4 is the sample the target is claimed on (v3 was used to fix, v4 excludes v2 and v3). Both v4 errors were fixed afterwards (tests added) and not re-measured. Two v4 docs count as correct with an empty `doc_number` because the number is unreadable in the scan; counted as errors the score is 46/50 (92%). Grading is by one reader on 50 docs (about +-5 points), `academic_year`/`semester` were checked against the title and visible body only. Sheets: `data/interim/meta_check_50_v3_graded.csv`, `meta_check_50_v4_graded.csv` (local).
 
 ## Attachments other than PDF
 
@@ -57,7 +66,7 @@ CER also counts reading-order differences, equal for all engines. References wer
 - `stsvkhoa2018_0.pdf` (190 pages): MuPDF warns about the page tree, all pages are readable. Page 189 is A0 size and failed at 200/300 dpi ("Overly large image"); OCR at 40 dpi gave a low-confidence page (conf 52.7, a promotional poster).
 - 28 cached binary `.doc` files have no text (no LibreOffice/Word on this machine).
 - 13 low-confidence image OCRs dropped; posters and photos need a vision model if their text matters.
-- `doc_date` is an approximation for 624 docs (post date). 94 docs have none (no post date, or the document's year contradicts it).
+- `doc_date` is an approximation for 457 docs (post date). 65 docs have none (no post date, or the document's year contradicts it).
 - Tesseract is the only engine with a long run; PaddleOCR and VietOCR were measured on 3 reference pages only.
 - Posts listed by the crawler but missing from the cache are in `data/interim/posts_missing.txt` (2,879: outside the narrow crawl window or non-200).
 
