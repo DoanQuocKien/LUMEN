@@ -190,7 +190,7 @@ def test_round2_cases():
     assert (m["doc_date"], m["date_source"]) == ("2025-02-17", "post_date")
     # a bundle of several numbered decisions has no single number; "05" and "5" are the same number (no file repair)
     pdf = "Số: 141/QĐ-ĐHCNTT TP.HCM"
-    assert extract_meta("Hướng dẫn", pdf_text=pdf, file_names=["141-qd-dhcntt_a.pdf", "108-qd-dhcntt_b.pdf"])["doc_number"] is None
+    assert extract_meta("Hướng dẫn", pdf_text=pdf, file_names=["141-qd-dhcntt_a.pdf", "108-qd-dhcntt_b.pdf"], ocr_used=True)["doc_number"] is None
     assert extract_meta("Thông báo", pdf_text="Số: 05/TB-CTSV Tp.HCM", file_names=["5_tb_ctsv.pdf"])["doc_number"] == "05/TB-CTSV"
 
 

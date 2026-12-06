@@ -177,8 +177,8 @@ def _doc_number(title: str, body: str, pdf_text: str, file_names: list[str], ocr
     if num is None and not re.search(r"bieu mau|mau don|\bmau\b", fold(title)):
         num = _own_number(body[:3000])  # web posts that quote their own number
     files = {int(m.group(1)): m for m in (_FILE_NUM.search(fold(n)) for n in file_names) if m}
-    if len(files) >= 2:  # several numbered decisions attached
-        return None
+    if len(files) >= 2:  # several numbered decisions attached: keep only a clean text-layer header number
+        return None if (num is None or ocr_used) else num
     if len(files) == 1:  # one numbered attachment: its name repairs an OCR-damaged number
         (fnum, m), = files.items()
         composed = f"{fnum}/{_FILE_TYPE[m.group(2)]}-{'CTSV' if m.group(3) == 'ctsv' else 'ĐHCNTT'}"
