@@ -60,3 +60,30 @@ def test_dup_map_scrubbing_and_atomic_write(tmp_path):
     with pytest.raises(ValueError):
         build_corpus(pj, tmp_path, tmp_path / "ocr", docs, passages, lambda u: None)
     assert docs.read_text(encoding="utf-8") == before
+
+
+def test_attachment_text_docx_xlsx_image_and_unsupported(tmp_path):
+    import docx
+    import openpyxl
+    from PIL import Image, ImageDraw
+
+    from lumen.ocr.attachments import attachment_text
+
+    d = docx.Document()
+    d.add_paragraph("Hạn nộp hồ sơ học bổng")
+    t = d.add_table(rows=1, cols=2)
+    t.rows[0].cells[0].text, t.rows[0].cells[1].text = "Mức", "5 triệu"
+    d.save(tmp_path / "a.docx")
+    r = attachment_text(tmp_path / "a.docx", "docx", "tesseract", tmp_path)
+    assert r["status"] == "ok" and "Hạn nộp" in r["text"] and "Mức | 5 triệu" in r["text"]
+    wb = openpyxl.Workbook()
+    wb.active.append(["STT", "Nội dung"])
+    wb.active.append([1, "Khen thưởng"])
+    wb.save(tmp_path / "b.xlsx")
+    assert "1 | Khen thưởng" in attachment_text(tmp_path / "b.xlsx", "xlsx", "tesseract", tmp_path)["text"]
+    assert attachment_text(tmp_path / "b.xlsx", "xlsx", "tesseract", tmp_path)["status"] == "ok"
+    assert attachment_text(tmp_path / "c.doc", "doc", "tesseract", tmp_path)["status"] == "unsupported"
+    assert attachment_text(None, "png", "tesseract", tmp_path)["status"] == "not_downloaded"
+    # image: read-only engine name and nothing cached -> "missing", never invents text
+    Image.new("RGB", (50, 50), "white").save(tmp_path / "i.png")
+    assert attachment_text(tmp_path / "i.png", "png", "tesseract", tmp_path)["status"] == "missing"

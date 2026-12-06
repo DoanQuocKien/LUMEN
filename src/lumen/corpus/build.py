@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 
+from lumen.ocr.attachments import IMAGE_EXT, LEGACY_EXT, OFFICE_EXT, attachment_text
 from lumen.meta.extract import body_fingerprint, extract_meta, series_key
 from lumen.ocr.engines import ocr_pdf
 from lumen.text.normalize import normalize
@@ -44,6 +45,16 @@ def build_doc(post: dict, attach_dir: Path, ocr_dir: Path, engine_name: str, lan
     for a in post.get("attachments", []):
         rec = {"url": a["url"], "name": a["name"], "ext": a["ext"], "has_text_layer": None,
                "ocr_engine": None, "ocr_conf": None, "n_pages": None, "status": "not_pdf", "text": ""}
+        if a["ext"] in IMAGE_EXT | OFFICE_EXT | LEGACY_EXT:  # images (cached OCR), docx, xlsx; doc -> unsupported
+            r = attachment_text(fetch_path(a["url"]), a["ext"], engine_name, ocr_dir, lang)
+            text = scrub_student_rows(r["text"].strip())
+            rec.update({"ocr_engine": r["engine"] if a["ext"] in IMAGE_EXT and text else None,
+                        "ocr_conf": round(r["conf"], 1) if r.get("conf") is not None else None,
+                        "status": r["status"], "text": text})
+            if text:
+                pdf_texts.append(text)
+            atts.append(rec)
+            continue
         local = fetch_path(a["url"]) if a["ext"] == "pdf" else None
         if a["ext"] == "pdf" and local is None:
             rec["status"] = "not_downloaded"
@@ -65,7 +76,7 @@ def build_doc(post: dict, attach_dir: Path, ocr_dir: Path, engine_name: str, lan
         atts.append(rec)
     body = scrub_student_rows(post.get("body_text", ""))  # student-list rows: MSSV masked, names removed
     has_pdf = any(t for t in pdf_texts)
-    meta = extract_meta(post.get("title", ""), body, "\n".join(pdf_texts))
+    meta = extract_meta(post.get("title", ""), body, "\n".join(pdf_texts), post_date=post.get("date"))
     return {
         "doc_id": doc_id_for(post["url"]),
         "url": post["url"],
@@ -104,7 +115,7 @@ def make_passages(doc: dict, size: int, overlap: int) -> list[dict]:
         add("body", t, "html")
     for i, a in enumerate(doc["attachments"]):
         for t in split_passages(a["text"], size, overlap):
-            add("attachment", t, "pdf", i)
+            add("attachment", t, "pdf" if a["ext"] == "pdf" else "attachment", i)
     for n, p in enumerate(out):
         p["passage_id"] = f"{doc['doc_id']}-{n:03d}"
     return out

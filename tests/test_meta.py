@@ -78,3 +78,18 @@ def test_issue_date_skips_inline_citations_and_web_body_deadlines():
     assert issue_date("Công văn số 2523/ĐHQG ngày 06/11/2025 của Đại học Quốc gia") is None
     m = extract_meta("Kết quả gia hạn", body="hạn cuối cùng là ngày 25/10/2025")  # a deadline, not the issue date
     assert m["doc_date"] is None
+
+
+def test_doc_date_fallback_to_post_date_with_source():
+    # OCR garbled day/month but the year is readable and agrees with the post date -> post date, labelled
+    garbled = "TP.Hồ Chí Minh, ngày 3u tháng ` năm 2025\nQUYẾT ĐỊNH về việc"
+    m = extract_meta("Quyết định", pdf_text=garbled, post_date="2025-10-28")
+    assert (m["doc_date"], m["date_source"]) == ("2025-10-28", "post_date")
+    # the document's own year contradicts the post date -> do not invent one
+    m = extract_meta("Quyết định", pdf_text=garbled, post_date="2019-03-20")
+    assert (m["doc_date"], m["date_source"]) == (None, None)
+    # a readable date in the text always wins
+    m = extract_meta("Quyết định", pdf_text="TP.HCM, ngày 5 tháng 11 năm 2025", post_date="2025-12-01")
+    assert (m["doc_date"], m["date_source"]) == ("2025-11-05", "text")
+    # no post date, no text date: stays empty
+    assert extract_meta("Thông báo")["date_source"] is None
