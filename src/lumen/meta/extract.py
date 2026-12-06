@@ -21,6 +21,7 @@ DOC_TYPES = [
 ]
 # 'Thông báo số N' (a numbered notice in a series) is kept apart from 'đợt N' / 'lần N' (a batch/round): a query for
 # "đợt 2" must not penalise a doc that is merely "thông báo số 1" (and vice versa).
+_NOTICE_SEQ_SO = re.compile(r"thong bao\s*so\s*(\d{1,3})(?![\d/])")
 _NOTICE_SEQ = re.compile(r"thong bao\s*(?:so\s*)?(\d{1,3})(?![\d/])")
 _BATCH_SEQ = re.compile(r"\blan\s*(?:thu\s*)?(\d{1,2})\b|\bdot\s*(\d{1,2})\b")
 # "lần N" counts as a batch only beside an application/award word; "lần thứ 2" of a contest or congress is not one
@@ -48,8 +49,9 @@ def _doc_type(title_f: str, body_f: str) -> str:
     return "khac"
 
 
-def _notice_seq(text_f: str) -> int | None:
-    m = _NOTICE_SEQ.search(text_f)
+def _notice_seq(text_f: str, need_so: bool = False) -> int | None:
+    """'thông báo số N' (title: also 'thông báo N'). In body text a bare 'thông báo 3.' is a list marker."""
+    m = _NOTICE_SEQ_SO.search(text_f) if need_so else _NOTICE_SEQ.search(text_f)
     return int(m.group(1)) if m else None
 
 
@@ -130,10 +132,11 @@ _CITED_TYPE = re.compile(r"(?:quyet dinh|ke hoach|nghi dinh|nghi quyet|thong tu|
                          r"quy dinh|quy che|phuong an|de an|van ban)\W*$")
 _CITING = re.compile(r"\b(?:can cu|thuc hien|theo|thay the|sua doi|ban hanh kem|quy dinh tai|bai bo)\b")
 # issued by a higher authority: only ever cited in a university document
-_HIGHER = re.compile(r"TT[GS]\b|NĐ-CP|NQ-CP|(?:^|[/-])CP\b|TT-|TTLT|BGD|BLĐ|BLD|UBND|UBDT|ĐHQG|DHQG|QH\d|BTC\b|BTP\b|BYT\b")
-_FILE_NUM = re.compile(r"(?<!\d)(\d{1,5})[-_ ](qd|tb|kh|cv|hd)[-_ ]?(dhcntt|ctsv|hdt)")
-_GARBLED_HEADER = re.compile(r"\bS[ốo]\s*[:：]?\s*[^/\n]{0,8}/\s*(?:QĐ|QD|TB|KH|CV)")
+_HIGHER = re.compile(r"TT[GS]\b|NĐ-CP|NQ-CP|(?:^|[/-])CP\b|TTLT|BGD|BLĐ|BLD|UBND|UBDT|ĐHQG|DHQG|QH\d|BTC\b|BTP\b|BYT\b")
+_FILE_NUM = re.compile(r"(?<!\d)(\d{1,5})[-_ ](?:(qd|tb|kh|cv|hd)[-_ ]?)?(dhcntt|ctsv|hdt)")
+_GARBLED_HEADER = re.compile(r"\bS[ốo]\s*[:：]?[^\n]{0,14}?(QĐ|QD|TB|KH|CV)\s*[-–]\s*(?:ĐHCNTT|DHCNTT|CTSV|BM)")
 _FILE_TYPE = {"qd": "QĐ", "tb": "TB", "kh": "KH", "cv": "CV", "hd": "HD"}
+_HDR_TYPE = {"QĐ": "QĐ", "QD": "QĐ", "TB": "TB", "KH": "KH", "CV": "CV"}
 
 
 def _near(ocr: str, name: str) -> bool:
@@ -181,9 +184,13 @@ def _doc_number(title: str, body: str, pdf_text: str, file_names: list[str], ocr
         return None if (num is None or ocr_used) else num
     if len(files) == 1:  # one numbered attachment: its name repairs an OCR-damaged number
         (fnum, m), = files.items()
-        composed = f"{fnum}/{_FILE_TYPE[m.group(2)]}-{'CTSV' if m.group(3) == 'ctsv' else 'ĐHCNTT'}"
+        hdr = _GARBLED_HEADER.search(pdf_text[:3000])  # the header "Số: ... /QĐ-ĐHCNTT" with unreadable digits
+        ftype = _FILE_TYPE.get(m.group(2)) or (_HDR_TYPE.get(hdr.group(1)) if hdr else None)
+        composed = f"{fnum}/{ftype}-{'CTSV' if m.group(3) == 'ctsv' else 'ĐHCNTT'}" if ftype else None
+        if composed is None:
+            return num
         if num is None:
-            if _GARBLED_HEADER.search(pdf_text[:3000]):  # "Số: 24 J/QĐ-..." was printed, OCR could not read the digits
+            if hdr:
                 return composed
         else:
             lead = num.split("/")[0]
@@ -267,7 +274,7 @@ def extract_meta(title: str, body: str = "", pdf_text: str = "", post_date: str 
         "doc_type": doc_type,
         "doc_number": doc_number,
         "doc_year": doc_year,
-        "notice_seq": _notice_seq(title_f) or _notice_seq(head_f[:600]),
+        "notice_seq": _notice_seq(title_f) or _notice_seq(head_f[:600], need_so=True),
         "batch_seq": _batch_seq(title_f) or _batch_seq(head_f[:600]),
         "academic_year": _academic_year(title_f) or _academic_year(head_f, anywhere=False),
         "semester": sems[0] if sems else None,

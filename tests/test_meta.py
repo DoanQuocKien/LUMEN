@@ -223,3 +223,20 @@ def test_bundles_and_forms_have_no_own_number():
     pdf = "Số: 141/QĐ-ĐHCNTT TP.HCM\fSố: 108/QĐ-ĐHCNTT TP.HCM"
     assert extract_meta("Hướng dẫn quy định", pdf_text=pdf)["doc_number"] is None
     assert extract_meta("Biểu mẫu, mẫu đơn vay vốn", body="Mẫu 01. Số 01/TD")["doc_number"] is None
+
+
+def test_internal_number_with_tt_in_suffix_is_kept():
+    assert extract_meta("Thông báo khảo sát", pdf_text="PHÒNG TT – PC - ĐBCL\nSố: 10/TB-TT-PC-ĐBCL\nTP. Hồ Chí Minh")["doc_number"] == "10/TB-TT-PC-ĐBCL"
+    assert extract_meta("Thông tư", pdf_text="Số: 10/2016/TT-BGDĐT Hà Nội")["doc_number"] is None
+
+
+def test_v4_regressions():
+    # list marker "thông báo 3." in a body is not "thông báo số 3"
+    assert extract_meta("Cách vay vốn", body="năm học 2025-2026 chưa có thông báo 3. Chương trình vay")["notice_seq"] is None
+    assert extract_meta("Thông báo số 3 học bổng")["notice_seq"] == 3
+    assert extract_meta("Học bổng", body="Thông báo số 2 về việc")["notice_seq"] == 2
+    # file name without a type word ("441_dhcntt_ctsv25_04_2025_scan.pdf"): type read from the garbled header
+    pdf = "Số:/J.‡ KH-ĐHCNTT Tp. Hồ Chí Minh, ngàw¿§ tháng } năm 2025"
+    m = extract_meta("Kế hoạch tổ chức Lễ tốt nghiệp đợt 1 năm 2025", pdf_text=pdf, post_date="2025-04-25",
+                     file_names=["441_dhcntt_ctsv25_04_2025_scan.pdf"], ocr_used=True)
+    assert (m["doc_number"], m["doc_date"], m["date_source"]) == ("441/KH-ĐHCNTT", "2025-04-25", "file_name")
