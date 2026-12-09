@@ -73,7 +73,12 @@ def build(system: str, docs, cfg):
     elif system == "S6":
         from lumen.retrieve.rerank import Reranker
         s5, r = build("S5", docs, cfg), cfg["rerank"]
-        rr = Reranker(docs, r["model"], r["depth"])
+        rr = Reranker(docs, r["model"], r["depth"], chars=r.get("chars", 1500))
+        if r.get("mode", "replace") == "rrf":  # keep the first-stage rank in the vote: a weak reranker cannot demote it alone
+            def search(q, k):
+                base = s5(q, max(k, r["depth"]))
+                return rrf([base, rr.rerank(q, base)], cfg["fusion"]["rrf_k"], top=k)
+            return search
         return lambda q, k: rr.rerank(q, s5(q, max(k, r["depth"])))[:k]
     elif system == "S7":  # S6 + metadata boost; the intent boost (W3-B1) is not wired yet
         from lumen.retrieve.boost import apply_metadata_boost

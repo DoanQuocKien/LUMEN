@@ -9,6 +9,7 @@ into configs/default.yaml by hand, then freeze it. Never point --qrels at the te
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import itertools
 import json
@@ -51,7 +52,7 @@ def main(argv=None) -> None:
         space = {"k1": [0.9, 1.2, 1.5, 2.0], "b": [0.5, 0.75, 0.9], "title": [1.0, 2.0, 3.0, 5.0]}
 
         def score(p):
-            c = json.loads(json.dumps(cfg))
+            c = copy.deepcopy(cfg)
             c["bm25"].update(k1=p["k1"], b=p["b"])
             c["bm25"]["field_boost"]["title"] = p["title"]
             return mean_ndcg(build("S2", docs, c), queries, qrels)
