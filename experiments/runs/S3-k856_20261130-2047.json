@@ -1,0 +1,30 @@
+{
+ "system": "S3",
+ "queries": "data/eval/queries_pilot.tsv",
+ "bm25": {
+  "k1": 1.2,
+  "b": 0.75,
+  "field_boost": {
+   "title": 3.0,
+   "body": 1.0,
+   "attachment": 1.0
+  }
+ },
+ "lsi": {
+  "n_components": 856
+ },
+ "dense": {
+  "model": "BAAI/bge-m3",
+  "batch_size": 32,
+  "top_k": 100
+ },
+ "fusion": {
+  "method": "rrf",
+  "rrf_k": 60
+ },
+ "tag": "k856",
+ "overrides": [
+  "lsi.n_components=856"
+ ],
+ "expand_abbrev": false
+}
