@@ -1,0 +1,1142 @@
+{
+ "meta": {
+  "command": "python -m lumen.eval.term_ablation",
+  "n_queries": 50,
+  "n_judged": 50,
+  "n_with_rel": 39,
+  "seed": 20261209,
+  "n_boot": 10000,
+  "missing_qrels_urls": 0,
+  "data": {
+   "docs.jsonl": "857 docs, sha256[:16]=4c30bd38009fef59",
+   "qrels_dev.txt": "756 rows, sha256[:16]=293a6d1abbf8988e",
+   "queries_dev.tsv": "sha256[:16]=38f7a8aef53790bc",
+   "code commit (base)": "c8b3202",
+   "pyvi": "0.1.1",
+   "qrels urls not found in corpus": 0
+  },
+  "conclusion": "- Mặc định hiện tại (A: âm tiết + bỏ dấu) cao hơn B (giữ dấu) ở mọi metric của cả S1 và S2 (nDCG@10 +0,069 và +0,053), nhưng với stop=False khoảng tin cậy 95% đều chứa 0 trên 39 truy vấn: **không có chênh lệch có ý nghĩa**. Chỉ S1 với stop=True cho A hơn B có ý nghĩa (nDCG@10 +0,117, CI [+0,045, +0,197]); đó là 1 trong nhiều phép so sánh không hiệu chỉnh đa so sánh, chỉ là gợi ý.\n- A so với C (từ ghép pyvi giữ dấu): **không có chênh lệch có ý nghĩa** (S1 nDCG@10 +0,077, CI [−0,028, +0,187]; S2 −0,0002). C lại đắt hơn: từ điển lớn hơn (S1 11.807 so với 7.272; S2 47.965 so với 35.397) và build chậm hơn nhiều (S1 11,6 s so với 0,7 s; S2 614,6 s so với 4,7 s; thời gian máy dao động giữa các lần chạy, do pyvi tách cả đính kèm).\n- D (từ ghép + bỏ dấu) không phân biệt được với A (S1 −0,005, S2 +0,043 nghiêng về D nhưng CI chứa 0). Với từ ghép, bỏ dấu (D) tốt hơn giữ dấu (C) có ý nghĩa ở S1 (+0,082, CI [+0,024, +0,152]) nhưng không ở S2.\n- Phân nhóm cho thấy lợi thế của A so với B đến gần như hoàn toàn từ 9 truy vấn gõ không dấu (A − B = +0,380 ở S1, CI [+0,250, +0,522]; +0,337 ở S2), vì B không thể khớp truy vấn không dấu với văn bản có dấu. Trên 30 truy vấn có dấu, A hơi kém B (−0,024 ở S1, −0,033 ở S2) và CI chứa 0: bỏ dấu không cải thiện, cũng không làm hại có ý nghĩa, khi người dùng gõ đủ dấu (ví dụ 2 là cơ chế khớp nhầm có thể gây hại).\n- Vì vậy bằng chứng ủng hộ giữ bỏ dấu như một biện pháp an toàn cho truy vấn thiếu dấu, nhưng không đủ để khẳng định tách âm tiết tốt hơn tách từ ghép; lý do chọn âm tiết vững hơn là chi phí và độ ổn định (pyvi có lỗi tách như `học_phần_nào`, chạy chậm, từ điển lớn hơn), không phải độ chính xác.\n- Giới hạn: chỉ 39 truy vấn có tài liệu liên quan; qrels là nhãn nháp từ pooling top 10 của S0/S1/S2 trên snapshot cũ nên thiên lệch có lợi cho các hệ từ vựng và chưa được gán nhãn kép; không hiệu chỉnh đa so sánh; ví dụ 2 và 3 chọn từ per-query sau khi xem kết quả (minh họa cơ chế, không phải bằng chứng thống kê); không có truy vấn test được dùng.\n"
+ },
+ "table": [
+  {
+   "system": "S1",
+   "config": "A",
+   "term": "fold",
+   "MAP": 0.4440100357268641,
+   "nDCG@10": 0.5091263954501564,
+   "P@10": 0.27692307692307694,
+   "R@10": 0.6225552225552226,
+   "vocab": 7272,
+   "avg_terms_per_doc": 651.6161026837806,
+   "build_s": 0.7852042999584228
+  },
+  {
+   "system": "S1",
+   "config": "B",
+   "term": "accent",
+   "MAP": 0.4083422208760007,
+   "nDCG@10": 0.4401564907440015,
+   "P@10": 0.22820512820512823,
+   "R@10": 0.5005466755466755,
+   "vocab": 8909,
+   "avg_terms_per_doc": 651.6161026837806,
+   "build_s": 0.5943504001479596
+  },
+  {
+   "system": "S1",
+   "config": "C",
+   "term": "word",
+   "MAP": 0.40127264532868934,
+   "nDCG@10": 0.43172244011818806,
+   "P@10": 0.23076923076923078,
+   "R@10": 0.512004662004662,
+   "vocab": 11807,
+   "avg_terms_per_doc": 488.76896149358225,
+   "build_s": 11.638018900062889
+  },
+  {
+   "system": "S1",
+   "config": "D",
+   "term": "word_fold",
+   "MAP": 0.46791790771215713,
+   "nDCG@10": 0.5139604965458328,
+   "P@10": 0.24615384615384614,
+   "R@10": 0.586974136974137,
+   "vocab": 10532,
+   "avg_terms_per_doc": 488.76896149358225,
+   "build_s": 1.4747840000782162
+  },
+  {
+   "system": "S2",
+   "config": "A",
+   "term": "fold",
+   "MAP": 0.45776755223379684,
+   "nDCG@10": 0.5078884505247471,
+   "P@10": 0.2153846153846154,
+   "R@10": 0.5777666777666778,
+   "vocab": 35397,
+   "avg_terms_per_doc": 2459.6476079346558,
+   "build_s": 6.758099199971184
+  },
+  {
+   "system": "S2",
+   "config": "B",
+   "term": "accent",
+   "MAP": 0.41952661885995224,
+   "nDCG@10": 0.4552172174550428,
+   "P@10": 0.2153846153846154,
+   "R@10": 0.5274003774003774,
+   "vocab": 41653,
+   "avg_terms_per_doc": 2459.6476079346558,
+   "build_s": 3.7793962999712676
+  },
+  {
+   "system": "S2",
+   "config": "C",
+   "term": "word",
+   "MAP": 0.474551140618473,
+   "nDCG@10": 0.5080842369668059,
+   "P@10": 0.22564102564102567,
+   "R@10": 0.5549034299034299,
+   "vocab": 47965,
+   "avg_terms_per_doc": 1898.1260210035007,
+   "build_s": 614.5783053000923
+  },
+  {
+   "system": "S2",
+   "config": "D",
+   "term": "word_fold",
+   "MAP": 0.4956935249886568,
+   "nDCG@10": 0.5509299265739882,
+   "P@10": 0.2512820512820513,
+   "R@10": 0.6527056277056277,
+   "vocab": 41642,
+   "avg_terms_per_doc": 1898.1260210035007,
+   "build_s": 3.4094956000335515
+  }
+ ],
+ "table_stop": [
+  {
+   "system": "S1",
+   "config": "A",
+   "term": "fold",
+   "MAP": 0.4465723860590006,
+   "nDCG@10": 0.4953126255402591,
+   "P@10": 0.2564102564102564,
+   "R@10": 0.594044844044844,
+   "vocab": 7202,
+   "avg_terms_per_doc": 536.8518086347725,
+   "build_s": 0.877414699876681
+  },
+  {
+   "system": "S1",
+   "config": "B",
+   "term": "accent",
+   "MAP": 0.36855726436835495,
+   "nDCG@10": 0.3780018020148438,
+   "P@10": 0.2153846153846154,
+   "R@10": 0.44706682206682213,
+   "vocab": 8839,
+   "avg_terms_per_doc": 576.0280046674445,
+   "build_s": 0.6754065998829901
+  },
+  {
+   "system": "S1",
+   "config": "C",
+   "term": "word",
+   "MAP": 0.3883987883745885,
+   "nDCG@10": 0.4118036873900181,
+   "P@10": 0.22307692307692306,
+   "R@10": 0.48819513819513816,
+   "vocab": 11738,
+   "avg_terms_per_doc": 419.17736289381565,
+   "build_s": 0.12506189988926053
+  },
+  {
+   "system": "S1",
+   "config": "D",
+   "term": "word_fold",
+   "MAP": 0.439434491871159,
+   "nDCG@10": 0.4913499919582247,
+   "P@10": 0.2487179487179487,
+   "R@10": 0.6044344544344544,
+   "vocab": 10462,
+   "avg_terms_per_doc": 407.4830805134189,
+   "build_s": 1.1451598000712693
+  },
+  {
+   "system": "S2",
+   "config": "A",
+   "term": "fold",
+   "MAP": 0.4527208856132079,
+   "nDCG@10": 0.4801877303544123,
+   "P@10": 0.2153846153846154,
+   "R@10": 0.5455100455100454,
+   "vocab": 35324,
+   "avg_terms_per_doc": 2040.2357059509918,
+   "build_s": 5.200043900171295
+  },
+  {
+   "system": "S2",
+   "config": "B",
+   "term": "accent",
+   "MAP": 0.4136035925364652,
+   "nDCG@10": 0.43876591398144893,
+   "P@10": 0.21794871794871795,
+   "R@10": 0.5040792540792541,
+   "vocab": 41579,
+   "avg_terms_per_doc": 2193.6487747957995,
+   "build_s": 3.1581661999225616
+  },
+  {
+   "system": "S2",
+   "config": "C",
+   "term": "word",
+   "MAP": 0.47372491485620405,
+   "nDCG@10": 0.5168459485534102,
+   "P@10": 0.24615384615384614,
+   "R@10": 0.6157703407703408,
+   "vocab": 47891,
+   "avg_terms_per_doc": 1649.4352392065343,
+   "build_s": 0.5044221999123693
+  },
+  {
+   "system": "S2",
+   "config": "D",
+   "term": "word_fold",
+   "MAP": 0.5153528488797032,
+   "nDCG@10": 0.5761717884094135,
+   "P@10": 0.2641025641025641,
+   "R@10": 0.6826201576201577,
+   "vocab": 41569,
+   "avg_terms_per_doc": 1590.7829638273045,
+   "build_s": 3.58159780013375
+  }
+ ],
+ "stats": {
+  "S1 A-B nDCG@10": {
+   "mean_diff": 0.06896990470615492,
+   "ci95": [
+    -0.008671413965293353,
+    0.14930860660431872
+   ],
+   "p_randomization": 0.09659034096590341,
+   "p_wilcoxon": 0.12065461277961731,
+   "n_better": 18,
+   "n_worse": 11,
+   "n_tie": 10
+  },
+  "S1 A-B MAP": {
+   "mean_diff": 0.035667814850863365,
+   "ci95": [
+    -0.02757456872171474,
+    0.10032781619953268
+   ],
+   "p_randomization": 0.282971702829717,
+   "p_wilcoxon": 0.36215775615217416,
+   "n_better": 16,
+   "n_worse": 15,
+   "n_tie": 8
+  },
+  "S1 A-C nDCG@10": {
+   "mean_diff": 0.07740395533196834,
+   "ci95": [
+    -0.027554767427955717,
+    0.18649650707936585
+   ],
+   "p_randomization": 0.16648335166483352,
+   "p_wilcoxon": 0.3081742124632001,
+   "n_better": 15,
+   "n_worse": 16,
+   "n_tie": 8
+  },
+  "S1 A-C MAP": {
+   "mean_diff": 0.042737390398174736,
+   "ci95": [
+    -0.042514191912570255,
+    0.13071715742119006
+   ],
+   "p_randomization": 0.34006599340065996,
+   "p_wilcoxon": 0.4317502264139629,
+   "n_better": 16,
+   "n_worse": 17,
+   "n_tie": 6
+  },
+  "S1 A-D nDCG@10": {
+   "mean_diff": -0.004834101095676379,
+   "ci95": [
+    -0.10244330674522782,
+    0.09718301312497041
+   ],
+   "p_randomization": 0.9282071792820717,
+   "p_wilcoxon": 0.5814498504623771,
+   "n_better": 13,
+   "n_worse": 18,
+   "n_tie": 8
+  },
+  "S1 A-D MAP": {
+   "mean_diff": -0.023907871985293056,
+   "ci95": [
+    -0.10642799547195406,
+    0.06026739346258656
+   ],
+   "p_randomization": 0.5828417158284172,
+   "p_wilcoxon": 0.3390985398809766,
+   "n_better": 12,
+   "n_worse": 21,
+   "n_tie": 6
+  },
+  "S1 C-D nDCG@10": {
+   "mean_diff": -0.08223805642764472,
+   "ci95": [
+    -0.15209418188105028,
+    -0.023618571988439148
+   ],
+   "p_randomization": 0.013498650134986502,
+   "p_wilcoxon": 0.01806640625,
+   "n_better": 4,
+   "n_worse": 11,
+   "n_tie": 24
+  },
+  "S1 C-D MAP": {
+   "mean_diff": -0.06664526238346778,
+   "ci95": [
+    -0.12781085467930714,
+    -0.013645047564980204
+   ],
+   "p_randomization": 0.024897510248975102,
+   "p_wilcoxon": 0.12067747116088867,
+   "n_better": 10,
+   "n_worse": 12,
+   "n_tie": 17
+  },
+  "S2 A-B nDCG@10": {
+   "mean_diff": 0.052671233069704324,
+   "ci95": [
+    -0.02517936204511723,
+    0.13453647256019524
+   ],
+   "p_randomization": 0.21977802219778023,
+   "p_wilcoxon": 0.3011907488107681,
+   "n_better": 15,
+   "n_worse": 12,
+   "n_tie": 12
+  },
+  "S2 A-B MAP": {
+   "mean_diff": 0.03824093337384465,
+   "ci95": [
+    -0.026741762552210717,
+    0.10817438112241777
+   ],
+   "p_randomization": 0.29857014298570145,
+   "p_wilcoxon": 0.43647122976835817,
+   "n_better": 17,
+   "n_worse": 17,
+   "n_tie": 5
+  },
+  "S2 A-C nDCG@10": {
+   "mean_diff": -0.00019578644205887362,
+   "ci95": [
+    -0.10017638531656621,
+    0.10234900547290568
+   ],
+   "p_randomization": 0.997000299970003,
+   "p_wilcoxon": 0.7921590935438871,
+   "n_better": 14,
+   "n_worse": 16,
+   "n_tie": 9
+  },
+  "S2 A-C MAP": {
+   "mean_diff": -0.016783588384676102,
+   "ci95": [
+    -0.10444458573346285,
+    0.07143759289161578
+   ],
+   "p_randomization": 0.7246275372462754,
+   "p_wilcoxon": 0.7229567064205185,
+   "n_better": 17,
+   "n_worse": 17,
+   "n_tie": 5
+  },
+  "S2 A-D nDCG@10": {
+   "mean_diff": -0.043041476049241134,
+   "ci95": [
+    -0.13207982887200584,
+    0.03924217765600876
+   ],
+   "p_randomization": 0.35126487351264873,
+   "p_wilcoxon": 0.3777303956449032,
+   "n_better": 14,
+   "n_worse": 17,
+   "n_tie": 8
+  },
+  "S2 A-D MAP": {
+   "mean_diff": -0.03792597275486,
+   "ci95": [
+    -0.12025562145787881,
+    0.041650307501624115
+   ],
+   "p_randomization": 0.3892610738926107,
+   "p_wilcoxon": 0.2932030075462535,
+   "n_better": 15,
+   "n_worse": 19,
+   "n_tie": 5
+  },
+  "S2 C-D nDCG@10": {
+   "mean_diff": -0.042845689607182255,
+   "ci95": [
+    -0.10821747223353487,
+    0.014031792586603142
+   ],
+   "p_randomization": 0.18838116188381163,
+   "p_wilcoxon": 0.352874755859375,
+   "n_better": 7,
+   "n_worse": 10,
+   "n_tie": 22
+  },
+  "S2 C-D MAP": {
+   "mean_diff": -0.021142384370183905,
+   "ci95": [
+    -0.057815534984882365,
+    0.015580804188627164
+   ],
+   "p_randomization": 0.28087191280871915,
+   "p_wilcoxon": 0.12084019184112549,
+   "n_better": 9,
+   "n_worse": 15,
+   "n_tie": 15
+  }
+ },
+ "stats_stop": {
+  "S1 A-B nDCG@10": {
+   "mean_diff": 0.11731082352541532,
+   "ci95": [
+    0.045399954964495455,
+    0.19710855801096205
+   ],
+   "p_randomization": 0.0020997900209979003,
+   "p_wilcoxon": 0.004106286913156509,
+   "n_better": 20,
+   "n_worse": 9,
+   "n_tie": 10
+  },
+  "S1 A-B MAP": {
+   "mean_diff": 0.0780151216906457,
+   "ci95": [
+    0.014240391794562596,
+    0.14917621055042427
+   ],
+   "p_randomization": 0.0231976802319768,
+   "p_wilcoxon": 0.044907208532094955,
+   "n_better": 18,
+   "n_worse": 12,
+   "n_tie": 9
+  },
+  "S1 A-C nDCG@10": {
+   "mean_diff": 0.083508938150241,
+   "ci95": [
+    -0.016769147922330325,
+    0.18592158405138828
+   ],
+   "p_randomization": 0.11598840115988401,
+   "p_wilcoxon": 0.09794633889352813,
+   "n_better": 18,
+   "n_worse": 14,
+   "n_tie": 7
+  },
+  "S1 A-C MAP": {
+   "mean_diff": 0.05817359768441218,
+   "ci95": [
+    -0.02943598418329979,
+    0.1472981407081023
+   ],
+   "p_randomization": 0.20327967203279673,
+   "p_wilcoxon": 0.20108755165711045,
+   "n_better": 18,
+   "n_worse": 15,
+   "n_tie": 6
+  },
+  "S1 A-D nDCG@10": {
+   "mean_diff": 0.003962633582034471,
+   "ci95": [
+    -0.0524435565682859,
+    0.06721092976658154
+   ],
+   "p_randomization": 0.9053094690530947,
+   "p_wilcoxon": 0.6239256113767624,
+   "n_better": 12,
+   "n_worse": 17,
+   "n_tie": 10
+  },
+  "S1 A-D MAP": {
+   "mean_diff": 0.007137894187841616,
+   "ci95": [
+    -0.0424373789450246,
+    0.060816395152030335
+   ],
+   "p_randomization": 0.7924207579242076,
+   "p_wilcoxon": 0.691920786164701,
+   "n_better": 12,
+   "n_worse": 19,
+   "n_tie": 8
+  },
+  "S1 C-D nDCG@10": {
+   "mean_diff": -0.07954630456820652,
+   "ci95": [
+    -0.14848304756308622,
+    -0.014765699004586352
+   ],
+   "p_randomization": 0.025797420257974202,
+   "p_wilcoxon": 0.021484375,
+   "n_better": 6,
+   "n_worse": 14,
+   "n_tie": 19
+  },
+  "S1 C-D MAP": {
+   "mean_diff": -0.05103570349657056,
+   "ci95": [
+    -0.12054834182528437,
+    0.01146201042137578
+   ],
+   "p_randomization": 0.15028497150284972,
+   "p_wilcoxon": 0.1854744255542755,
+   "n_better": 11,
+   "n_worse": 16,
+   "n_tie": 12
+  },
+  "S2 A-B nDCG@10": {
+   "mean_diff": 0.0414218163729635,
+   "ci95": [
+    -0.04995162894711807,
+    0.12771721869653574
+   ],
+   "p_randomization": 0.3892610738926107,
+   "p_wilcoxon": 0.3666093051433563,
+   "n_better": 14,
+   "n_worse": 12,
+   "n_tie": 13
+  },
+  "S2 A-B MAP": {
+   "mean_diff": 0.039117293076742644,
+   "ci95": [
+    -0.04281203639980139,
+    0.11839511618421697
+   ],
+   "p_randomization": 0.36806319368063195,
+   "p_wilcoxon": 0.4708104995661415,
+   "n_better": 19,
+   "n_worse": 16,
+   "n_tie": 4
+  },
+  "S2 A-C nDCG@10": {
+   "mean_diff": -0.03665821819899776,
+   "ci95": [
+    -0.15224492750437432,
+    0.07467350451771614
+   ],
+   "p_randomization": 0.5454454554544546,
+   "p_wilcoxon": 0.5721765686757863,
+   "n_better": 14,
+   "n_worse": 19,
+   "n_tie": 6
+  },
+  "S2 A-C MAP": {
+   "mean_diff": -0.021004029242996162,
+   "ci95": [
+    -0.12104112061433142,
+    0.0769912753541245
+   ],
+   "p_randomization": 0.6875312468753124,
+   "p_wilcoxon": 0.7978891460807063,
+   "n_better": 19,
+   "n_worse": 17,
+   "n_tie": 3
+  },
+  "S2 A-D nDCG@10": {
+   "mean_diff": -0.09598405805500121,
+   "ci95": [
+    -0.20353202180062024,
+    -0.0001984434686113752
+   ],
+   "p_randomization": 0.07379262073792621,
+   "p_wilcoxon": 0.16873044094851875,
+   "n_better": 14,
+   "n_worse": 20,
+   "n_tie": 5
+  },
+  "S2 A-D MAP": {
+   "mean_diff": -0.06263196326649532,
+   "ci95": [
+    -0.16251204807569325,
+    0.028688236047646223
+   ],
+   "p_randomization": 0.21437856214378562,
+   "p_wilcoxon": 0.6357367984892335,
+   "n_better": 17,
+   "n_worse": 19,
+   "n_tie": 3
+  },
+  "S2 C-D nDCG@10": {
+   "mean_diff": -0.05932583985600344,
+   "ci95": [
+    -0.12141061023723922,
+    -0.0032636037095160044
+   ],
+   "p_randomization": 0.062993700629937,
+   "p_wilcoxon": 0.25945234298706055,
+   "n_better": 10,
+   "n_worse": 13,
+   "n_tie": 16
+  },
+  "S2 C-D MAP": {
+   "mean_diff": -0.04162793402349916,
+   "ci95": [
+    -0.09652206828314737,
+    0.0067352955456955015
+   ],
+   "p_randomization": 0.14128587141285873,
+   "p_wilcoxon": 0.20980393886566162,
+   "n_better": 12,
+   "n_worse": 16,
+   "n_tie": 11
+  }
+ },
+ "subgroups": {
+  "S1 khong_dau": {
+   "n": 9,
+   "mean_A": 0.5155966344841607,
+   "mean_B": 0.1355554956925634,
+   "mean_diff": 0.38004113879159734,
+   "ci95": [
+    0.2495631988071477,
+    0.5214892304643439
+   ]
+  },
+  "S1 co_dau": {
+   "n": 30,
+   "mean_A": 0.5071853237399551,
+   "mean_B": 0.5315367892594328,
+   "mean_diff": -0.02435146551947779,
+   "ci95": [
+    -0.0855009521739622,
+    0.036811208289559035
+   ]
+  },
+  "S2 khong_dau": {
+   "n": 9,
+   "mean_A": 0.3912162340359346,
+   "mean_B": 0.05438896259770081,
+   "mean_diff": 0.33682727143823377,
+   "ci95": [
+    0.13804402046669265,
+    0.5291017160031303
+   ]
+  },
+  "S2 co_dau": {
+   "n": 30,
+   "mean_A": 0.5428901154713908,
+   "mean_B": 0.5754656939122454,
+   "mean_diff": -0.03257557844085451,
+   "ci95": [
+    -0.09558058479874317,
+    0.01797685812480936
+   ]
+  }
+ },
+ "examples": {
+  "fold_helps": {
+   "qid": "D023",
+   "query": "nop don phuc khao o dau v",
+   "system": "S1",
+   "tokens": {
+    "A": [
+     "nop",
+     "don",
+     "phuc",
+     "khao",
+     "o",
+     "dau",
+     "v"
+    ],
+    "B": [
+     "nop",
+     "don",
+     "phuc",
+     "khao",
+     "o",
+     "dau",
+     "v"
+    ],
+    "C": [
+     "nop",
+     "don",
+     "phuc",
+     "khao",
+     "o",
+     "dau",
+     "v"
+    ]
+   },
+   "relevant": [
+    {
+     "doc_id": "40cab4aacaf4",
+     "title": "07. Quyết định về việc ban hành Quy định tổ chức thi tập trung các môn học hệ ĐHCQ",
+     "url": "https://daa.uit.edu.vn/07-quyet-dinh-ve-viec-ban-hanh-quy-dinh-chuc-thi-tap-trung-cac-mon-hoc-he-dhcq",
+     "grade": 1,
+     "rank": {
+      "A": null,
+      "B": null,
+      "C": null,
+      "D": null
+     },
+     "snippets": []
+    },
+    {
+     "doc_id": "96cea7b64d65",
+     "title": "Một số quy trình dành cho sinh viên",
+     "url": "https://daa.uit.edu.vn/mot-so-quy-trinh-danh-cho-sinh-vien",
+     "grade": 2,
+     "rank": {
+      "A": 1,
+      "B": null,
+      "C": null,
+      "D": 8
+     },
+     "snippets": [
+      "thời gian đào tạo Phúc khảo điểm Cấp giấy",
+      "gian đào tạo Phúc khảo điểm Cấp giấy giới"
+     ]
+    }
+   ],
+   "first_rel_rank": {
+    "A": 1,
+    "B": null,
+    "C": null,
+    "D": 8
+   },
+   "top1_A": {
+    "doc_id": "96cea7b64d65",
+    "title": "Một số quy trình dành cho sinh viên",
+    "relevant": true
+   }
+  },
+  "fold_ambiguous": {
+   "qid": "D014",
+   "query": "Sinh viên có thể xin giấy xác nhận để tạm hoãn nghĩa vụ quân sự ở đâu?",
+   "system": "S1",
+   "tokens": {
+    "A": [
+     "sinh",
+     "vien",
+     "co",
+     "the",
+     "xin",
+     "giay",
+     "xac",
+     "nhan",
+     "de",
+     "tam",
+     "hoan",
+     "nghia",
+     "vu",
+     "quan",
+     "su",
+     "o",
+     "dau"
+    ],
+    "B": [
+     "sinh",
+     "viên",
+     "có",
+     "thể",
+     "xin",
+     "giấy",
+     "xác",
+     "nhận",
+     "để",
+     "tạm",
+     "hoãn",
+     "nghĩa",
+     "vụ",
+     "quân",
+     "sự",
+     "ở",
+     "đâu"
+    ],
+    "C": [
+     "sinh_viên",
+     "có_thể",
+     "xin",
+     "giấy",
+     "xác_nhận",
+     "để",
+     "tạm",
+     "hoãn",
+     "nghĩa_vụ",
+     "quân_sự",
+     "ở",
+     "đâu"
+    ]
+   },
+   "relevant": [
+    {
+     "doc_id": "47915a94610c",
+     "title": "Sổ tay sinh viên Khóa 2019",
+     "url": "https://ctsv.uit.edu.vn/bai-viet/so-tay-sinh-vien-khoa-2019",
+     "grade": 1,
+     "rank": {
+      "A": 5,
+      "B": 3,
+      "C": 3,
+      "D": 3
+     }
+    },
+    {
+     "doc_id": "b7b0878a9a6c",
+     "title": "Sổ tay sinh viên Khóa 2020",
+     "url": "https://ctsv.uit.edu.vn/bai-viet/so-tay-sinh-vien-khoa-2020",
+     "grade": 1,
+     "rank": {
+      "A": 6,
+      "B": 4,
+      "C": 4,
+      "D": 4
+     }
+    },
+    {
+     "doc_id": "09e424c4ca70",
+     "title": "Sổ tay Sinh viên Khóa 2021",
+     "url": "https://ctsv.uit.edu.vn/bai-viet/so-tay-sinh-vien-khoa-2021",
+     "grade": 1,
+     "rank": {
+      "A": 3,
+      "B": 1,
+      "C": 1,
+      "D": 1
+     }
+    },
+    {
+     "doc_id": "bb9dfcbeac2c",
+     "title": "Sổ tay Sinh viên Khóa 2022",
+     "url": "https://ctsv.uit.edu.vn/bai-viet/so-tay-sinh-vien-khoa-2022",
+     "grade": 1,
+     "rank": {
+      "A": 9,
+      "B": 7,
+      "C": 7,
+      "D": 7
+     }
+    },
+    {
+     "doc_id": "a91886b8ae2c",
+     "title": "Sổ tay Sinh viên Khóa 2023",
+     "url": "https://ctsv.uit.edu.vn/bai-viet/so-tay-sinh-vien-khoa-2023",
+     "grade": 1,
+     "rank": {
+      "A": 8,
+      "B": 6,
+      "C": 6,
+      "D": 6
+     }
+    },
+    {
+     "doc_id": "7d6f5662343f",
+     "title": "Sổ tay Sinh viên khoá 2024",
+     "url": "https://ctsv.uit.edu.vn/bai-viet/so-tay-sinh-vien-khoa-2024",
+     "grade": 1,
+     "rank": {
+      "A": 7,
+      "B": 5,
+      "C": 5,
+      "D": 5
+     }
+    },
+    {
+     "doc_id": "24466de58f06",
+     "title": "Sổ tay Sinh viên khoá 2025",
+     "url": "https://ctsv.uit.edu.vn/bai-viet/so-tay-sinh-vien-khoa-2025",
+     "grade": 1,
+     "rank": {
+      "A": 4,
+      "B": 2,
+      "C": 2,
+      "D": 2
+     }
+    }
+   ],
+   "first_rel_rank": {
+    "A": 3,
+    "B": 1,
+    "C": 1,
+    "D": 1
+   },
+   "wrong_doc": {
+    "doc_id": "883836c3f827",
+    "title": "Cảnh báo về tình trạng SV bị kẻ gian lừa đảo, thao túng tâm lý",
+    "url": "https://ctsv.uit.edu.vn/bai-viet/canh-bao-ve-tinh-trang-sv-bi-ke-gian-lua-dao-thao-tung-tam-ly",
+    "relevant": false,
+    "rank": {
+     "A": 2,
+     "B": 12,
+     "C": 15,
+     "D": 23
+    },
+    "snippets": {
+     "tam": [
+      "lừa đảo, thao túng tâm lý Thân gửi các",
+      "viên bị thao túng tâm lý, kẻ gian cung"
+     ],
+     "quan": [
+      "việc giả danh cơ quan chức năng và giả",
+      "1: Giả danh cơ quan chức năng đe dọa:"
+     ],
+     "dau": [
+      "\"giải quyết vấn đề\". Dấu hiệu nhận biết: Cuộc"
+     ]
+    }
+   }
+  },
+  "segmentation": [
+   {
+    "qid": "D033",
+    "query": "thông báo điều chỉnh lịch sinh hoạt đầu khóa 2026",
+    "system": "S1",
+    "tokens": {
+     "A": [
+      "thong",
+      "bao",
+      "dieu",
+      "chinh",
+      "lich",
+      "sinh",
+      "hoat",
+      "dau",
+      "khoa",
+      "2026"
+     ],
+     "B": [
+      "thông",
+      "báo",
+      "điều",
+      "chỉnh",
+      "lịch",
+      "sinh",
+      "hoạt",
+      "đầu",
+      "khóa",
+      "2026"
+     ],
+     "C": [
+      "thông_báo",
+      "điều_chỉnh",
+      "lịch",
+      "sinh_hoạt",
+      "đầu",
+      "khóa",
+      "2026"
+     ]
+    },
+    "relevant": [
+     {
+      "doc_id": "6296479ed58e",
+      "title": "Thông báo: Đợt Sinh hoạt Công dân Sinh viên Đầu khóa 2025",
+      "url": "https://ctsv.uit.edu.vn/bai-viet/thong-bao-dot-sinh-hoat-cong-dan-sinh-vien-dau-khoa-2025",
+      "grade": 1,
+      "rank": {
+       "A": 8,
+       "B": 16,
+       "C": 4,
+       "D": 1
+      }
+     },
+     {
+      "doc_id": "5b08b432cd14",
+      "title": "Thông báo hoạt động đón Tân sinh viên Khóa 2025",
+      "url": "https://ctsv.uit.edu.vn/bai-viet/thong-bao-hoat-dong-don-tan-sinh-vien-khoa-2025",
+      "grade": 1,
+      "rank": {
+       "A": 14,
+       "B": 17,
+       "C": 6,
+       "D": 8
+      }
+     },
+     {
+      "doc_id": "fb6779509a19",
+      "title": "Thông báo về việc tham gia sinh hoạt đầu khoá và phát Thẻ sinh viên và Quà tặng cho sinh viên văn bằng 2 chính qui khóa 2026",
+      "url": "https://ctsv.uit.edu.vn/bai-viet/thong-bao-ve-viec-tham-gia-sinh-hoat-dau-khoa-va-phat-sinh-vien-va-qua-tang-cho-sinh-vien",
+      "grade": 1,
+      "rank": {
+       "A": 12,
+       "B": 13,
+       "C": 1,
+       "D": 2
+      }
+     }
+    ],
+    "first_rel_rank": {
+     "A": 8,
+     "B": 13,
+     "C": 1,
+     "D": 1
+    }
+   },
+   {
+    "qid": "D016",
+    "query": "Làm sao kiểm tra học phần nào là tiên quyết của một môn?",
+    "system": "S1",
+    "tokens": {
+     "A": [
+      "lam",
+      "sao",
+      "kiem",
+      "tra",
+      "hoc",
+      "phan",
+      "nao",
+      "la",
+      "tien",
+      "quyet",
+      "cua",
+      "mot",
+      "mon"
+     ],
+     "B": [
+      "làm",
+      "sao",
+      "kiểm",
+      "tra",
+      "học",
+      "phần",
+      "nào",
+      "là",
+      "tiên",
+      "quyết",
+      "của",
+      "một",
+      "môn"
+     ],
+     "C": [
+      "làm_sao",
+      "kiểm_tra",
+      "học_phần_nào",
+      "là",
+      "tiên_quyết",
+      "của",
+      "một",
+      "môn"
+     ]
+    },
+    "relevant": [
+     {
+      "doc_id": "f3060e166d55",
+      "title": "01. Quyết định về việc ban hành Quy chế đào tạo theo học chế tín chỉ",
+      "url": "https://daa.uit.edu.vn/01-quyet-dinh-ve-viec-ban-hanh-quy-che-dao-tao-theo-hoc-che-tin-chi",
+      "grade": 1,
+      "rank": {
+       "A": null,
+       "B": null,
+       "C": null,
+       "D": null
+      }
+     },
+     {
+      "doc_id": "0f0f70f52ee9",
+      "title": "Bảng tóm tắt môn học",
+      "url": "https://daa.uit.edu.vn/content/bang-tom-tat-mon-hoc",
+      "grade": 1,
+      "rank": {
+       "A": 1,
+       "B": 1,
+       "C": 4,
+       "D": 11
+      }
+     },
+     {
+      "doc_id": "3e6f6fc400d9",
+      "title": "Cử nhân ngành An toàn Thông tin (Áp dụng từ khóa 18 - 2023)",
+      "url": "https://daa.uit.edu.vn/content/cu-nhan-nganh-an-toan-thong-tin-ap-dung-tu-khoa-18-2023",
+      "grade": 1,
+      "rank": {
+       "A": 4,
+       "B": 7,
+       "C": 17,
+       "D": 18
+      }
+     },
+     {
+      "doc_id": "521a5b92eaef",
+      "title": "Cử nhân ngành An toàn Thông tin (Áp dụng từ khóa 17 - 2022)",
+      "url": "https://daa.uit.edu.vn/content/cu-nhan-nganh-toan-thong-tin-ap-dung-tu-khoa-17-2022",
+      "grade": 1,
+      "rank": {
+       "A": 2,
+       "B": 9,
+       "C": 25,
+       "D": 27
+      }
+     },
+     {
+      "doc_id": "88b64de7d802",
+      "title": "Cử nhân ngành An toàn Thông tin (Áp dụng từ khóa 19 - 2024)",
+      "url": "https://daa.uit.edu.vn/content/cu-nhan-nganh-toan-thong-tin-ap-dung-tu-khoa-19-2024",
+      "grade": 1,
+      "rank": {
+       "A": 3,
+       "B": 8,
+       "C": 26,
+       "D": 28
+      }
+     },
+     {
+      "doc_id": "96cea7b64d65",
+      "title": "Một số quy trình dành cho sinh viên",
+      "url": "https://daa.uit.edu.vn/mot-so-quy-trinh-danh-cho-sinh-vien",
+      "grade": 1,
+      "rank": {
+       "A": 8,
+       "B": 2,
+       "C": 13,
+       "D": 15
+      }
+     }
+    ],
+    "first_rel_rank": {
+     "A": 1,
+     "B": 1,
+     "C": 4,
+     "D": 11
+    }
+   }
+  ],
+  "segmentation_phrase": {
+   "text": "học bổng khuyến khích học tập",
+   "A": [
+    "hoc",
+    "bong",
+    "khuyen",
+    "khich",
+    "hoc",
+    "tap"
+   ],
+   "B": [
+    "học",
+    "bổng",
+    "khuyến",
+    "khích",
+    "học",
+    "tập"
+   ],
+   "C": [
+    "học_bổng",
+    "khuyến_khích",
+    "học_tập"
+   ],
+   "D": [
+    "hoc_bong",
+    "khuyen_khich",
+    "hoc_tap"
+   ]
+  }
+ }
+}
