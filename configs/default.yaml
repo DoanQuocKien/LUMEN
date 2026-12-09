@@ -91,3 +91,4 @@ boost:                          # W3-A1 metadata boost; tune on dev only
   w_year: 0.30
   half_life_days: 365
   today: 2026-12-06             # fixed so recency (and every frozen run) does not drift with the run date
+  date_field: date              # date | doc_date (meta.doc_date, falls back to date); compare both on dev qrels
