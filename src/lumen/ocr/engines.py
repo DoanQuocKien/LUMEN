@@ -131,7 +131,7 @@ def deskew(img: Image.Image) -> tuple[Image.Image, float]:
     return img.rotate(a, resample=Image.BICUBIC, expand=True, fillcolor=(255, 255, 255)), a
 
 
-def recognize_with_fallback(engine, img: Image.Image, low_conf: float = 60.0) -> dict:
+def recognize_with_fallback(engine, img: Image.Image, low_conf: float = 60.0, min_gain: float = 5.0) -> dict:
     """Run OCR; if confidence is low, retry with deskew and 90/180/270 rotations, keep the best."""
     t0 = time.perf_counter()
     text, conf = engine.recognize(img)
@@ -144,7 +144,8 @@ def recognize_with_fallback(engine, img: Image.Image, low_conf: float = 60.0) ->
         cands += [(img.rotate(-r, expand=True, fillcolor=(255, 255, 255)), r, 0.0) for r in (90, 180, 270)]
         for c_img, rot, ang in cands:
             t, c = engine.recognize(c_img)
-            if c is not None and c > (best["conf"] or 0):
+            # switch only on a clear gain: junk read from a wrong rotation can score a few points higher
+            if c is not None and c > (best["conf"] or 0) + min_gain:
                 best = {"text": t, "conf": c, "rotation": rot, "deskew": ang}
     best["seconds"] = round(time.perf_counter() - t0, 3)
     return best
@@ -184,8 +185,11 @@ def ocr_pdf(path: str | Path, engine, cache_dir: str | Path, dpi: int = 300, min
                 continue
             f = cdir / f"p{i + 1:04d}.{ename}.{lang}.json"
             if f.exists():
-                rec = json.loads(f.read_text(encoding="utf-8"))
-                if rec["status"] == "ok" or not retry_failed:
+                try:
+                    rec = json.loads(f.read_text(encoding="utf-8"))
+                except ValueError:  # truncated by an interrupted run: redo the page
+                    rec = None
+                if rec and (rec["status"] == "ok" or not retry_failed):
                     out.append(rec)
                     continue
             if cache_only or engine is None:
