@@ -38,3 +38,35 @@ def test_batch_query_does_not_penalise_notice_series():
     out = dict(apply_metadata_boost([("n1", 1.0), ("b2", 1.0), ("b3", 1.0)], docs, "đợt 2 gia hạn", dt.date(2025, 6, 1),
                                     w_recency=0.0, w_seq=1.0))
     assert out["b2"] > out["n1"] > out["b3"]  # n1 has no batch number: neutral, b3 is a mismatch
+
+
+def _recency_only(docs, **kw):
+    ranked = [(d, 1.0) for d in docs]
+    return dict(apply_metadata_boost(ranked, docs, "học bổng", dt.date(2026, 6, 1), w_recency=1.0, **kw))
+
+
+def test_date_field_default_is_post_date():
+    docs = {"a": {"date": "2026-05-01", "meta": {"doc_date": "2020-01-01"}},
+            "b": {"date": "2026-05-01", "meta": {}}}
+    out = _recency_only(docs)
+    assert out["a"] == out["b"]  # doc_date ignored by default
+    assert out == _recency_only(docs, date_field="date")
+
+
+def test_date_field_doc_date_selected_and_falls_back():
+    docs = {"old": {"date": "2026-05-01", "meta": {"doc_date": "2020-01-01"}},
+            "none": {"date": "2026-05-01", "meta": {"doc_date": None}},
+            "nometa": {"date": "2026-05-01"}}
+    out = _recency_only(docs, date_field="doc_date")
+    assert out["old"] < out["none"] == out["nometa"]  # empty doc_date -> post date
+
+
+def test_date_field_bad_doc_date_does_not_crash():
+    docs = {"bad": {"date": "2026-05-01", "meta": {"doc_date": "31/13/2020"}}}
+    assert _recency_only(docs, date_field="doc_date")["bad"] == 1.0  # base 1.0 + 1.0*0.0
+
+
+def test_date_field_invalid_value_rejected():
+    import pytest
+    with pytest.raises(ValueError):
+        _recency_only({"a": {"date": "2026-05-01"}}, date_field="nope")

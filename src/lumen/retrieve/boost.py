@@ -9,6 +9,7 @@ final = norm(base) + w_recency*recency + w_seq*seq_match + w_year*year_match
               'đợt N' / 'lần N' is compared with doc.batch_seq only (never against notice_seq)
 Recency is ON by default (w_recency=0.10): it reorders every query, also those without metadata. Set
 w_recency=0 for a pure metadata-match boost. Docs missing from `docs` get no boost (no crash).
+boost.date_field: "date" (post date, default) | "doc_date" (meta.doc_date, falls back to the post date when empty).
   year_match= +1 same academic year, -1 different (and +0.5 / -0.5 for semester), else 0
 Tune the weights on DEV ONLY (plan §10), then freeze.
 """
@@ -19,7 +20,9 @@ import datetime as dt
 from lumen.meta.extract import _academic_year, _batch_seq, _notice_seq, _semesters
 from lumen.text.normalize import fold
 
-DEFAULTS = {"w_recency": 0.10, "w_seq": 0.30, "w_year": 0.30, "half_life_days": 365.0}
+# date_field: 'date' = post date (default, keeps existing results); 'doc_date' = date on the document itself
+# (meta.doc_date), falling back to the post date when it is empty.
+DEFAULTS = {"w_recency": 0.10, "w_seq": 0.30, "w_year": 0.30, "half_life_days": 365.0, "date_field": "date"}
 
 
 def parse_query_meta(query: str) -> dict:
@@ -40,8 +43,19 @@ def recency(date: str | None, today: dt.date, half_life_days: float) -> float:
     return 0.5 ** (age / half_life_days)
 
 
-def metadata_features(qmeta: dict, doc: dict, today: dt.date, half_life_days: float) -> dict:
-    m = doc.get("meta", {})
+def doc_date_for_boost(doc: dict, date_field: str = "date") -> str | None:
+    """Date used for recency. 'doc_date' prefers meta.doc_date and falls back to the post date when empty."""
+    if date_field == "doc_date":
+        dd = (doc.get("meta") or {}).get("doc_date")
+        if dd:
+            return dd
+    elif date_field != "date":
+        raise ValueError(f"boost.date_field must be 'date' or 'doc_date', got {date_field!r}")
+    return doc.get("date")
+
+
+def metadata_features(qmeta: dict, doc: dict, today: dt.date, half_life_days: float, date_field: str = "date") -> dict:
+    m = doc.get("meta") or {}
     seq = 0.0
     for key in ("notice_seq", "batch_seq"):
         if qmeta.get(key) is not None and m.get(key) is not None:
@@ -52,7 +66,7 @@ def metadata_features(qmeta: dict, doc: dict, today: dt.date, half_life_days: fl
         yr += 1.0 if qmeta["academic_year"] == m["academic_year"] else -1.0
     if qmeta["semester"] and m.get("semester"):
         yr += 0.5 if qmeta["semester"] == m["semester"] else -0.5
-    return {"recency": recency(doc.get("date"), today, half_life_days), "seq": seq, "year": yr}
+    return {"recency": recency(doc_date_for_boost(doc, date_field), today, half_life_days), "seq": seq, "year": yr}
 
 
 def apply_metadata_boost(ranked: list[tuple[str, float]], docs: dict[str, dict], query: str,
@@ -68,6 +82,6 @@ def apply_metadata_boost(ranked: list[tuple[str, float]], docs: dict[str, dict],
     out = []
     for doc_id, s in ranked:
         base = (s - lo) / (hi - lo) if hi > lo else 1.0
-        f = metadata_features(qmeta, docs.get(doc_id, {}), today, p["half_life_days"])
+        f = metadata_features(qmeta, docs.get(doc_id, {}), today, p["half_life_days"], p["date_field"])
         out.append((doc_id, base + p["w_recency"] * f["recency"] + p["w_seq"] * f["seq"] + p["w_year"] * f["year"]))
     return sorted(out, key=lambda x: (-x[1], x[0]))
