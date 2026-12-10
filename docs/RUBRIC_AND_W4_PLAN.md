@@ -19,10 +19,13 @@ Ràng buộc chung:
 - Báo cáo có các chương riêng cho phương pháp, cài đặt chương trình và thực nghiệm.
 - Phải có tài liệu tham khảo được trích dẫn; thiếu hoặc không có nghĩa bị trừ 1 điểm.
 
-Câu hỏi còn mở, cần hỏi giảng viên:
-1. Bộ `devkit` (IR-Starting-Kit: 24.525 tài liệu, 560 truy vấn) có được tính là Cranfield không? Nó không phải Cranfield chuẩn.
-2. Có được chọn tập trung cả mục 2, 3 và 4 không?
-3. "Toàn bộ kết quả trả về" tính thế nào cho P/R/F1 (mọi tài liệu có điểm > 0, hay top-N cố định)? Hiện tính cả hai.
+Đã xác nhận trong nhóm (10/12):
+- Phải dùng **bản Cranfield chuẩn**. Bộ `devkit` của IR-Starting-Kit là bộ dữ liệu khác, không dùng cho mục này.
+- Nhóm chọn **tập trung cả mục 2, 3 và 4** (mỗi mục +1,5 điểm).
+- Đánh giá Cranfield chạy trên **toàn bộ tập dữ liệu** (mọi truy vấn), lấy trung bình MAP, P, R, F1. Cần đối chiếu lại với nguyên văn đề.
+
+Câu hỏi còn mở, nên hỏi giảng viên:
+- P, R, F1 của mỗi truy vấn tính trên tập kết quả nào: mọi tài liệu có điểm > 0, hay top-N? Hiện báo cả hai, ghi rõ quy ước.
 
 ## 2. Hiện trạng so với rubric
 
@@ -39,7 +42,7 @@ Câu hỏi còn mở, cần hỏi giảng viên:
 
 | Issue | Việc | Người nhận (vai trò) | Hạn |
 |---|---|---|---|
-| #45 | Cranfield: loader, F1, MAP/P/R, chạy S1-S4 | bdgbao (B, đánh giá) | 11/12 |
+| #45 | Cranfield chuẩn: loader, F1, MAP/P/R, chạy S1-S4 | bdgbao (B, đánh giá) | 11/12 |
 | #46 | So sánh cách chọn term (mục 2) | PinKem253 (A, dữ liệu) | 12/12 |
 | #47 | BM25F và dense với ví dụ thật (mục 3) | DoanQuocKien (C, truy hồi) | 12/12 |
 | #48 | Positional và inverted; brute-force và HNSW/IVF (mục 4) | DoanQuocKien (C) | 14/12 |
