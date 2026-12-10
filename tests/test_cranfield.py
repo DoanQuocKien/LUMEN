@@ -1,38 +1,31 @@
 import unittest
-from pathlib import Path
-from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import Mock
 
-from lumen.eval.cranfield import load_cranfield
+from lumen.eval.cranfield import from_dataset
 
 
 class CranfieldTests(unittest.TestCase):
     def setUp(self):
-        folder = TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        self.root = Path(folder.name)
-        self.write("docs", "doc_id\ttitle\tbody\n001\tAir\tAir flow\n")
-        self.write("queries", "qid\tquery\n09\tAir?\n11\tLift?\n")
+        self.source = Mock()
+        self.doc = SimpleNamespace(doc_id="001", title="Air", text="Flow", author="A", bib="B")
+        self.source.docs_iter.return_value = [self.doc]
+        self.source.queries_iter.return_value = [SimpleNamespace(query_id="09", text="Air\nflow?")]
+        self.grade = SimpleNamespace(query_id="09", doc_id="001", relevance=3)
+        self.source.qrels_iter.return_value = [self.grade]
 
-    def write(self, name, content):
-        (self.root / f"{name}.tsv").write_text(content, encoding="utf-8-sig")
+    def test_preserves_source_ids_and_grade(self):
+        data = from_dataset(self.source)
+        self.assertEqual(data.docs[0]["body"], "Flow")
+        self.assertEqual(data.queries, {"09": "Air flow?"})
+        self.assertEqual(data.qrels, {"09": {"001": 3}})
 
-    def test_preserves_ids_and_unjudged_queries(self):
-        self.write("rel", "qid\tdoc_id\tgrade\n09\t001\t2\n")
-        data = load_cranfield(self.root)
-        self.assertEqual(data.docs[0]["title"], "Air")
-        self.assertEqual(data.queries["11"], "Lift?")
-        self.assertEqual(data.qrels, {"09": {"001": 2}})
+    def test_unknown_reference(self):
+        self.grade.doc_id = "missing"
+        with self.assertRaisesRegex(ValueError, "Unknown query or document"):
+            from_dataset(self.source)
 
-    def test_headerless_binary_and_trec(self):
-        self.write("docs", "001\tAir flow\n")
-        self.write("rel", "09\t001\n11\t0\t001\t0\n")
-        data = load_cranfield(self.root)
-        self.assertEqual(data.docs[0]["body"], "Air flow")
-        self.assertEqual(data.qrels, {"09": {"001": 1}, "11": {"001": 0}})
-
-    def test_rejects_invalid_judgments(self):
-        for row in ("09\tmissing", "missing\t001", "09\t001\tbad", "09\t001", "09"):
-            with self.subTest(row=row):
-                self.write("rel", f"09\t001\n{row}\n")
-                with self.assertRaisesRegex(ValueError, "rel.tsv:2"):
-                    load_cranfield(self.root)
+    def test_duplicate_judgment(self):
+        self.source.qrels_iter.return_value = [self.grade, self.grade]
+        with self.assertRaisesRegex(ValueError, "Duplicate judgment"):
+            from_dataset(self.source)
