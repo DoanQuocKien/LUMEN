@@ -336,7 +336,8 @@ def write_md(path, meta, rows, rows_stop, st, st_stop, sub, ex):
         for r in e["relevant"][:3]:
             w(f"- Liên quan: {r['title']} (`{r['url']}`) rank {rk(r['rank'])}")
         w("")
-    w("D033: từ ghép `sinh_hoạt` giúp (rank 8 lên 1), còn D016: pyvi tạo token sai `học_phần_nào` nên không khớp `học_phần` trong tài liệu (rank 1 xuống 4).\n")
+    w("D033: tách từ ghép giúp. Bài sinh hoạt đầu khoá văn bằng 2 khóa 2026 đi từ rank 12 (A) lên 1 (C), điểm chủ yếu từ hai token `sinh_hoạt` và `đầu`. (Rank liên quan đầu tiên 8 ở A là của một tài liệu khác.) Ví dụ này yếu: cả ba tài liệu liên quan chỉ ở grade 1, hai trong số đó là của năm 2025 dù truy vấn hỏi 2026.\n")
+    w("D016: tách từ ghép gây hại. pyvi tạo token sai `học_phần_nào` nên không khớp `học_phần` trong tài liệu (rank 1 xuống 4).\n")
     w("## Kết luận có giới hạn\n")
     w(meta["conclusion"])
     pathlib.Path(path).write_text("\n".join(L) + "\n", encoding="utf-8")

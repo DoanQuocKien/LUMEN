@@ -7,7 +7,7 @@ Lệnh tái chạy: `python -m lumen.eval.term_ablation`
 - docs.jsonl: 857 docs, sha256[:16]=4c30bd38009fef59
 - qrels_dev.txt: 756 rows, sha256[:16]=293a6d1abbf8988e
 - queries_dev.tsv: sha256[:16]=38f7a8aef53790bc
-- code commit (base): c8b3202
+- code commit (base): a61456d
 - pyvi: 0.1.1
 - qrels urls not found in corpus: 0
 - Chỉ đổi term; k1, b, trọng số trường lấy từ configs/default.yaml. S1 = title + body (boost 1); S2 = title 3, body 1, attachment 1.
@@ -147,7 +147,9 @@ Cụm `học bổng khuyến khích học tập` (cụm minh họa, không phả
 - Liên quan: Bảng tóm tắt môn học (`https://daa.uit.edu.vn/content/bang-tom-tat-mon-hoc`) rank A=1 B=1 C=4 D=11
 - Liên quan: Cử nhân ngành An toàn Thông tin (Áp dụng từ khóa 18 - 2023) (`https://daa.uit.edu.vn/content/cu-nhan-nganh-an-toan-thong-tin-ap-dung-tu-khoa-18-2023`) rank A=4 B=7 C=17 D=18
 
-D033: từ ghép `sinh_hoạt` giúp (rank 8 lên 1), còn D016: pyvi tạo token sai `học_phần_nào` nên không khớp `học_phần` trong tài liệu (rank 1 xuống 4).
+D033: tách từ ghép giúp. Bài sinh hoạt đầu khoá văn bằng 2 khóa 2026 đi từ rank 12 (A) lên 1 (C), điểm chủ yếu từ hai token `sinh_hoạt` và `đầu`. (Rank liên quan đầu tiên 8 ở A là của một tài liệu khác.) Ví dụ này yếu: cả ba tài liệu liên quan chỉ ở grade 1, hai trong số đó là của năm 2025 dù truy vấn hỏi 2026.
+
+D016: tách từ ghép gây hại. pyvi tạo token sai `học_phần_nào` nên không khớp `học_phần` trong tài liệu (rank 1 xuống 4).
 
 ## Kết luận có giới hạn
 

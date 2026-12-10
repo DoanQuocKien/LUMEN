@@ -11,7 +11,7 @@
    "docs.jsonl": "857 docs, sha256[:16]=4c30bd38009fef59",
    "qrels_dev.txt": "756 rows, sha256[:16]=293a6d1abbf8988e",
    "queries_dev.tsv": "sha256[:16]=38f7a8aef53790bc",
-   "code commit (base)": "c8b3202",
+   "code commit (base)": "a61456d",
    "pyvi": "0.1.1",
    "qrels urls not found in corpus": 0
   },
