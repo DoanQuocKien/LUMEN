@@ -59,6 +59,11 @@ def build(system: str, docs, cfg):
         s2, s4 = build("S2", docs, cfg), build("S4", docs, cfg)
         f = cfg["fusion"]
         return lambda q, k: rrf([s2(q, 100), s4(q, 100)], f["rrf_k"], top=k)
+    elif system == "S6":
+        from lumen.retrieve.rerank import Reranker
+        s5, r = build("S5", docs, cfg), cfg["rerank"]
+        rr = Reranker(docs, r["model"], r["depth"])
+        return lambda q, k: rr.rerank(q, s5(q, max(k, r["depth"])))[:k]
     else:
         raise ValueError(f"{system} is not implemented yet")
     return idx.search
@@ -73,7 +78,7 @@ def write_trec(path, results: dict[str, list[tuple[str, float]]], run_id: str) -
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--system", required=True, choices=["S0", "S0s", "S1", "S2", "S3", "S4", "S5"])
+    ap.add_argument("--system", required=True, choices=["S0", "S0s", "S1", "S2", "S3", "S4", "S5", "S6"])
     ap.add_argument("--queries", default="data/eval/queries_pilot.tsv")
     ap.add_argument("--config", default="configs/default.yaml")
     ap.add_argument("-k", type=int, default=100)
