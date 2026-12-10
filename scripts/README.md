@@ -12,3 +12,25 @@ Run them in order. Each one is resumable and reads paths from `configs/default.y
 | `06_build_indexes.py` | W1-C2 … W2-C3 | indexes in `data/processed/` |
 | `07_run_systems.py` | W2–W3 | `experiments/runs/*.trec` |
 | `08_evaluate.py` | W1-B2 | `experiments/results/*.csv` |
+
+## Standard Cranfield (#45)
+
+From the repo root, install the loader dependency once and export the collection.
+
+```sh
+python -m pip install ir_datasets==0.5.11
+python scripts/load_cranfield.py
+```
+
+The first run downloads [Cranfield](https://ir-datasets.com/cranfield.html).
+Later runs reuse the provider cache. The shared Python entry point is
+`from lumen.eval.cranfield import load_cranfield` followed by `data = load_cranfield()`.
+Use `data.docs`, `data.queries` and `data.qrels` together to preserve the provider's IDs and grades.
+
+The script writes `docs.jsonl`, `queries.tsv`, TREC `qrels.txt` and `manifest.json`
+under `data/processed/cranfield/`. The verified export contains 1,400 documents,
+225 queries and 1,837 judgments. Use the generated paths for retrieval, for example
+
+```sh
+python -m lumen.retrieve.systems --system S1 --queries data/processed/cranfield/queries.tsv --set paths.docs=data/processed/cranfield/docs.jsonl -k 1400
+```
