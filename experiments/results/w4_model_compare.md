@@ -94,3 +94,7 @@ Sum = 5.951 (S2 score of this post: 5.951; S2 rank of it: 7).
 3 passages; best passage cosine 0.679; S4 rank of the post: 25. Top-1 S4 post: `bai-viet/thong-bao-thoi-gian-chuc-le-tot-nghiep-dot-1-nam-2026` (Thông báo thời gian tổ chức Lễ tốt nghiệp đợt 1 năm 2026), cosine 0.753.
 Top-1 S2 post: `daa/thong-bao-lich-dkhp-va-tkb-du-kien-hk2-nam-hoc-2025-2026` (Thông báo lịch ĐKHP và TKB (dự kiến) HK2 năm học 2025-2026), relevant: False; top-1 S4 relevant: False.
 
+
+## Cranfield (standard, 225 queries)
+
+See `w4_cranfield_s2_s4.md`: MAP S2 0.2804 vs S4 0.2758 (p = 0.65, no significant difference); S4 has higher recall@100 (0.717 vs 0.699), S2 higher P@5 (0.314 vs 0.278). Worked step-by-step examples are on the UIT corpus above; the Cranfield table is aggregate only.
