@@ -13,7 +13,7 @@ crawl  ->  parse  ->  OCR  ->  build corpus  ->  lập chỉ mục và truy hồ
                       trang)    dup_map.json)
 ```
 
-Chỉ bước crawl dùng mạng (riêng mô hình dense phải tải một lần). Các bước sau đọc từ cache nên chạy lại được mà không gọi lại website, và OCR đã chạy dở thì tiếp tục từ trang chưa làm.
+Bước crawl cần mạng. Ngoài ra, mô hình dense `BAAI/bge-m3` và bộ Cranfield phải được tải về ở lần chạy đầu. Các bước xử lý sau crawl đọc từ cache nên chạy lại được mà không gọi lại website, và OCR đã chạy dở thì tiếp tục từ trang chưa làm.
 
 ## 2. Cấu trúc mô-đun
 
@@ -33,20 +33,20 @@ Chỉ bước crawl dùng mạng (riêng mô hình dense phải tải một lầ
 
 | Hệ | Mô tả | Cài đặt |
 |---|---|---|
-| S0 | Mô phỏng tìm kiếm của website: Boolean AND không phân biệt dấu, xếp theo ngày (S0s: thêm bỏ stopword) | `index/boolean.py` |
-| S1 | BM25 trên tiêu đề và thân bài (trọng số 1) | `index/bm25.py` |
-| S2 | BM25F: tiêu đề 3, thân 1, đính kèm 1; k1 = 1,2; b = 0,75 | `index/bm25.py` |
-| S3 | LSI: TF-IDF rồi SVD rút còn 200 chiều | `index/lsi.py` |
-| S4 | Dense: `BAAI/bge-m3`, đoạn 200 âm tiết chồng 30; điểm bài là điểm đoạn cao nhất (MaxP) | `index/dense.py` |
-| S5 | Reciprocal Rank Fusion của S2 và S4 (k = 60) | `retrieve/fusion.py` |
+| S0 | Mô phỏng tìm kiếm của website: Boolean AND [1] không phân biệt dấu, xếp theo ngày (S0s: thêm bỏ stopword) | `index/boolean.py` |
+| S1 | BM25 [2] trên tiêu đề và thân bài (trọng số 1) | `index/bm25.py` |
+| S2 | BM25F [2]: tiêu đề 3, thân 1, đính kèm 1; k1 = 1,2; b = 0,75 | `index/bm25.py` |
+| S3 | LSI [3]: TF-IDF rồi SVD rút còn 200 chiều | `index/lsi.py` |
+| S4 | Dense: `BAAI/bge-m3` [4], đoạn 200 âm tiết chồng 30; điểm bài là điểm đoạn cao nhất (MaxP) | `index/dense.py` |
+| S5 | Reciprocal Rank Fusion [5] của S2 và S4 (k = 60) | `retrieve/fusion.py` |
 
-Chưa có trên `main`: S6 (rerank bằng cross-encoder; `retrieve/rerank.py` mới là khung, mã đang ở PR #36), bộ phân loại ý định (`classify/intent.py` là khung) và giao diện demo (`app/demo.py` là khung). `retrieve/boost.py` đã có mã cộng điểm theo metadata nhưng chưa được nối vào lệnh chạy hệ thống. Chỉ mục có vị trí (positional) và thí nghiệm HNSW/IVF nằm ở PR #52. **[CẬP NHẬT]** theo trạng thái lúc đóng băng code.
+Chưa có trên `main`: S6 (rerank bằng cross-encoder; `retrieve/rerank.py` mới là khung, mã đang ở PR #36), bộ phân loại ý định (`classify/intent.py` là khung) và giao diện demo (`app/demo.py` là khung). `retrieve/boost.py` đã có mã cộng điểm theo metadata nhưng chưa được nối vào lệnh chạy hệ thống. Chỉ mục có vị trí (positional) và thí nghiệm HNSW [6]/IVF nằm ở PR #52. **[CẬP NHẬT]** theo trạng thái lúc đóng băng code.
 
 ## 4. Một số quyết định cài đặt
 
-- **Chỉ mục ngược tự viết.** `BM25F` lưu cho mỗi term danh sách tài liệu kèm tần suất theo từng trường; điểm tính theo pseudo-tf có chuẩn hoá độ dài riêng cho mỗi trường.
+- **Chỉ mục ngược [1] tự viết.** `BM25F` lưu cho mỗi term danh sách tài liệu kèm tần suất theo từng trường; điểm tính theo pseudo-tf có chuẩn hoá độ dài riêng cho mỗi trường, theo công thức BM25F [2].
 - **Chọn term là một tham số.** `normalize.terms(text, mode)` có bốn chế độ (âm tiết bỏ dấu, âm tiết giữ dấu, từ ghép giữ dấu, từ ghép bỏ dấu). Mặc định là âm tiết bỏ dấu; đổi chế độ không phải sửa chỉ mục.
-- **Dense không cần thư viện ANN.** Corpus chỉ khoảng 14 nghìn đoạn nên tìm kiếm chính xác bằng một phép nhân ma trận NumPy. Embedding được cache với khoá là hash của tên mô hình và toàn bộ văn bản các đoạn, nên đổi corpus thì cache cũ không bị dùng nhầm. Trên CPU, mã hoá lần đầu mất vài giờ.
+- **Dense không cần thư viện ANN.** Corpus chỉ khoảng 14 nghìn đoạn nên tìm kiếm chính xác bằng một phép nhân ma trận NumPy, không cần chỉ mục xấp xỉ như HNSW [6]. Embedding được cache với khoá là hash của tên mô hình và toàn bộ văn bản các đoạn, nên đổi corpus thì cache cũ không bị dùng nhầm. Trên CPU, mã hoá lần đầu mất vài giờ.
 - **Định danh ổn định.** `doc_id` là 12 ký tự đầu của SHA-1 của URL. Bản trùng vẫn nằm trong `docs.jsonl`, còn `dup_map.json` ánh xạ chúng về bản chính.
 - **Che thông tin cá nhân trước khi lập chỉ mục.** `text/pii.py` che MSSV và xoá tên trong các dòng danh sách.
 - **Cấu hình tập trung.** Tham số nằm trong `configs/default.yaml`; lệnh chạy hệ thống cho phép ghi đè bằng `--set a.b=giá_trị` và lưu cấu hình đã dùng vào tệp JSON cạnh file run.
@@ -92,10 +92,24 @@ python scripts/load_cranfield.py        # xuất Cranfield chuẩn (tải về �
 
 ## 6. Kiểm thử
 
-Trên `main`, `pytest` cho 88 test đạt, 1 test bỏ qua (chạy ngày 11/12/2026). Test dùng dữ liệu nhỏ tự tạo, không cần mạng.
+Ngày 12/12/2026, với mã của `main` (commit `78c1c15`), `pytest` cho 88 test đạt, 1 test bỏ qua (test OCR, vì không tìm thấy Tesseract). Con số này gồm 4 test trong `tests/test_eval_run.py`, trong đó có phép đối chiếu độ đo với thư viện `ranx`; cần cài đủ `requirements.txt`. Test dùng dữ liệu nhỏ tự tạo, không cần mạng.
 
 ## 7. Giới hạn của phần cài đặt
 
 - Chỉ mục được dựng lại trong bộ nhớ mỗi lần chạy, chưa lưu ra đĩa (trừ embedding).
 - 31 tệp `.doc` nhị phân chưa trích được văn bản.
 - Chưa đo thời gian truy vấn đầu-cuối của hệ hoàn chỉnh. **[CẬP NHẬT]**
+
+## Tài liệu tham khảo
+
+[1] C. D. Manning, P. Raghavan, H. Schütze. *Introduction to Information Retrieval*. Cambridge University Press, 2008. https://doi.org/10.1017/CBO9780511809071
+
+[2] S. Robertson, H. Zaragoza. "The Probabilistic Relevance Framework: BM25 and Beyond". *Foundations and Trends in Information Retrieval*, 3(4), 333–389, 2009. https://doi.org/10.1561/1500000019
+
+[3] S. Deerwester, S. T. Dumais, G. W. Furnas, T. K. Landauer, R. Harshman. "Indexing by latent semantic analysis". *Journal of the American Society for Information Science*, 41(6), 391–407, 1990. https://doi.org/10.1002/(SICI)1097-4571(199009)41:6%3C391::AID-ASI1%3E3.0.CO;2-9
+
+[4] J. Chen, S. Xiao, P. Zhang, K. Luo, D. Lian, Z. Liu. "M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation". arXiv:2402.03216, 2024. https://arxiv.org/abs/2402.03216
+
+[5] G. V. Cormack, C. L. A. Clarke, S. Buettcher. "Reciprocal rank fusion outperforms Condorcet and individual rank learning methods". *Proceedings of SIGIR 2009*, 758–759. https://doi.org/10.1145/1571941.1572114
+
+[6] Y. A. Malkov, D. A. Yashunin. "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs". *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 42(4), 824–836, 2020. https://doi.org/10.1109/TPAMI.2018.2889473

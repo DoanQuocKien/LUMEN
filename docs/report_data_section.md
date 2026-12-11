@@ -1,10 +1,10 @@
 # Báo cáo, mục 3 "Dữ liệu" (bản nháp, W4-3)
 
-> Nháp để nhóm sửa. Số về corpus lấy từ `docs/data_stats.md` (corpus dựng lại ngày 06/12/2026, `docs.jsonl` sha256 `4c30bd38009fef59`) và từ các lần kiểm tay; số ở mục 3.6 và 3.7 lấy từ `experiments/results/`. Chỗ có thể đổi khi có số mới được đánh dấu **[CẬP NHẬT]**.
+> Nháp để nhóm sửa. Số về corpus lấy từ `docs/data_stats.md` (corpus dựng lại ngày 06/12/2026, `docs.jsonl` sha256 `4c30bd38009fef59`) và từ các lần kiểm tay; số ở mục 3.7 lấy từ `experiments/results/w4_judged_coverage.md`; ví dụ ở mục 3.6 lấy từ `w4_term_ablation.md` và `w4_model_compare_main.md` (tệp sau nằm trên nhánh `w4-c-main-rerun`, chưa merge). Chỗ có thể đổi khi có số mới được đánh dấu **[CẬP NHẬT]**.
 
 ## 3.1 Thu thập dữ liệu
 
-Nguồn chính là `ctsv.uit.edu.vn` (Phòng Công tác Sinh viên); nguồn thứ hai là `daa.uit.edu.vn` (Phòng Đào tạo Đại học), thêm vào vì khoảng một phần ba câu hỏi thật của sinh viên thuộc về học vụ mà ctsv không có. Chúng tôi chỉ truy cập trong phạm vi `robots.txt` cho phép: đặt khoảng cách tối thiểu 10 giây giữa hai yêu cầu theo `Crawl-delay: 10`, một luồng duy nhất, không vào `/search/` và các đường dẫn bị cấm. Bộ thu thập từ chối URL mà `robots.txt` cấm. Diễn đàn `forum.uit.edu.vn` không được lập chỉ mục.
+Nguồn chính là `ctsv.uit.edu.vn` (Phòng Công tác Sinh viên); nguồn thứ hai là `daa.uit.edu.vn` (Phòng Đào tạo Đại học), thêm vào vì khoảng một phần ba câu hỏi thật của sinh viên thuộc về học vụ mà ctsv không có (30 câu hỏi thật, `docs/decisions.md`). Chúng tôi chỉ truy cập trong phạm vi `robots.txt` cho phép: đặt khoảng cách tối thiểu 10 giây giữa hai yêu cầu theo `Crawl-delay: 10`, một luồng duy nhất, không vào `/search/` và các đường dẫn bị cấm. Bộ thu thập từ chối URL mà `robots.txt` cấm. Diễn đàn `forum.uit.edu.vn` không được lập chỉ mục.
 
 Phạm vi corpus (chốt ngày 10/12/2026, ghi trong `docs/decisions.md`): các bài có ngày từ 22/11/2024 cùng các mục tham chiếu (quy định, thủ tục, biểu mẫu, hướng dẫn) của mọi năm. Cửa sổ hẹp giữ thời gian OCR ở mức chấp nhận được.
 
@@ -62,9 +62,9 @@ Danh sách của sinh viên (kết quả, trợ cấp, bảng điểm) xuất hi
 
 ## 3.6 Vì sao cần văn bản trong tệp đính kèm: ví dụ từ corpus
 
-Một nửa số bài (429/857) có văn bản lấy từ tệp đính kèm. Với S2 (BM25F), độ dài trung bình của trường đính kèm là 1.808 âm tiết, so với 633,5 của thân bài và 18,1 của tiêu đề, nên phần lớn chữ được lập chỉ mục nằm trong tệp.
+Một nửa số bài (429/857) có văn bản lấy từ tệp đính kèm. Với S2 (BM25F [2]), độ dài trung bình của trường đính kèm là 1.808 âm tiết, so với 633,5 của thân bài và 18,1 của tiêu đề, nên phần lớn chữ được lập chỉ mục nằm trong tệp.
 
-**D021** (gõ tắt, không dấu): "bhyt mua o que r co can nop minh chung ko". Bài liên quan "Thông báo mua BHYT 2025 (đợt bổ sung - lần 2)" đứng hạng 1 ở S2. Các âm tiết `can`, `minh`, `chung` của câu hỏi **chỉ có trong tệp đính kèm** (tần suất ở tiêu đề/thân/đính kèm lần lượt là 0/0/8, 0/0/8, 0/0/1). S4 (dense) không đưa bài này vào top 100.
+**D021** (gõ tắt, không dấu): "bhyt mua o que r co can nop minh chung ko". Bài liên quan "Thông báo mua BHYT 2025 (đợt bổ sung - lần 2)" đứng hạng 1 ở S2. Các âm tiết `can`, `minh`, `chung` của câu hỏi **chỉ có trong tệp đính kèm** (tần suất ở tiêu đề/thân/đính kèm lần lượt là 0/0/8, 0/0/8, 0/0/1). S4 (dense, mô hình bge-m3 [4]) không đưa bài này vào top 100.
 
 **D009**: "Em nhập sai bệnh viện khi đăng ký BHYT thì sửa ở đâu?" Cùng bài trên đứng hạng 1 ở S2; âm tiết `sua` chỉ xuất hiện trong tệp đính kèm (0/0/1). Ở truy vấn này S4 tốt hơn (nDCG@10 0,972 so với 0,570).
 
@@ -76,17 +76,19 @@ Các ví dụ này minh họa cơ chế, không phải bằng chứng thống k�
 
 ## 3.7 Bộ nhãn và giới hạn độ phủ
 
-Tập dev có 50 truy vấn, 756 dòng nhãn; 39 truy vấn có ít nhất một tài liệu liên quan và được dùng khi tính trung bình. Nhãn là nhãn nháp, tạo bằng cách gộp top 10 của S0/S1/S2 trên một bản corpus cũ và chưa được gán nhãn kép. Khóa của nhãn là đường dẫn URL, nên phải ánh xạ sang `doc_id` và gộp bản trùng trước khi chấm.
+Tập dev có 50 truy vấn, 756 dòng nhãn; 39 truy vấn có ít nhất một tài liệu liên quan và được dùng khi tính trung bình. Nhãn là nhãn nháp, tạo bằng cách gộp (pooling [1]) top 10 của S0/S1/S2 trên một bản corpus cũ và chưa được gán nhãn kép. Khóa của nhãn là đường dẫn URL, nên phải ánh xạ sang `doc_id` và gộp bản trùng trước khi chấm.
 
 Trên corpus hiện tại, phần lớn kết quả mới **chưa được chấm** và bị tính là không liên quan:
 
 | Hệ | Tỉ lệ top 10 đã chấm | nDCG@10 | nDCG@10 chỉ tính tài liệu đã chấm |
 |---|---|---|---|
-| S1 (cấu hình mặc định) | 93,1% | 0,509 | không đo |
-| S2 | 49,0% | 0,508 | 0,668 |
-| S4 | 29,5% | 0,435 | 0,714 |
+| S1 (cấu hình mặc định) | 93,1% | 0,509 | 0,5331 |
+| S2 | 49,0% | 0,508 | 0,6680 |
+| S4 | 29,5% | 0,435 | 0,7145 |
 
-Vì vậy nDCG@10 của S2 và S4 là cận dưới, và so sánh giữa hai hệ chưa kết luận được: chênh lệch 0,073 không có ý nghĩa thống kê (khoảng tin cậy 95% từ -0,025 đến +0,173, kiểm định hoán vị p = 0,16), còn khi chỉ tính tài liệu đã chấm thì thứ tự đảo lại. Cách tính sau thường có lợi cho hệ có nhiều tài liệu chưa chấm, nên cũng không chứng minh điều ngược lại. **[CẬP NHẬT]** sau khi chấm thêm top 10 của S2 và S4.
+Nguồn: `experiments/results/w4_judged_coverage.md` (39 truy vấn).
+
+Vì vậy nDCG@10 của S2 và S4 là cận dưới, và so sánh giữa hai hệ chưa kết luận được: chênh lệch 0,073 không có ý nghĩa thống kê (khoảng tin cậy 95% từ -0,024 đến +0,172, kiểm định hoán vị p = 0,16; 10.000 lần lặp, seed 0), còn khi chỉ tính tài liệu đã chấm thì thứ tự đảo lại. Cách tính sau thường có lợi cho hệ có nhiều tài liệu chưa chấm, nên cũng không chứng minh điều ngược lại. **[CẬP NHẬT]** sau khi chấm thêm top 10 của S2 và S4.
 
 ## 3.8 Những khoảng trống đã biết
 
@@ -96,3 +98,11 @@ Vì vậy nDCG@10 của S2 và S4 là cận dưới, và so sánh giữa hai h�
 - Ngày văn bản chỉ là xấp xỉ (ngày đăng) ở 457 bài; 65 bài không có ngày.
 - Chưa đo ảnh hưởng của metadata lên kết quả truy hồi. **[CẬP NHẬT]**
 - Bộ nhãn dev chưa phủ phần văn bản mới có nhờ OCR (mục 3.7).
+
+## Tài liệu tham khảo
+
+[1] C. D. Manning, P. Raghavan, H. Schütze. *Introduction to Information Retrieval*. Cambridge University Press, 2008. https://doi.org/10.1017/CBO9780511809071
+
+[2] S. Robertson, H. Zaragoza. "The Probabilistic Relevance Framework: BM25 and Beyond". *Foundations and Trends in Information Retrieval*, 3(4), 333–389, 2009. https://doi.org/10.1561/1500000019
+
+[4] J. Chen, S. Xiao, P. Zhang, K. Luo, D. Lian, Z. Liu. "M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation". arXiv:2402.03216, 2024. https://arxiv.org/abs/2402.03216
