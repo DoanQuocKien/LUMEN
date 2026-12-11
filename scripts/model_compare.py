@@ -1,9 +1,12 @@
 """W4-A3: S2 (BM25F) vs S4 (dense bge-m3) on dev, with step-by-step scores for three real queries.
 
 Usage: PYTHONPATH=src python scripts/model_compare.py  -> experiments/results/w4_model_compare.{md,json}
+       add --corpus main for the OCR corpus on main (hashed ids) -> w4_model_compare_main.{md,json}
+
 Queries are chosen by a fixed rule on per-query nDCG@10 (largest S2 win, largest S4 win, lowest-scoring query
 that has a judged relevant doc), never by how nice the example looks.
 """
+import argparse
 import hashlib
 import json
 import re
@@ -12,6 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from lumen.config import load_config
+from lumen.eval.corpus_map import collapse_ids, judged_share, load_dup, sha16, to_main_qrels
 from lumen.eval.metrics import ndcg_at_k
 from lumen.eval.run import read_qrels
 from lumen.index.bm25 import BM25F
@@ -23,15 +27,23 @@ OUT = Path("experiments/results")
 mask = lambda s: re.sub(r"\b\d{8}\b", "<MSSV>", s)
 
 
-def main():
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--corpus", choices=("quick", "main"), default="quick",
+                    help="main: map the URL-path ids in the qrels to hashed doc_ids and collapse duplicate posts")
+    on_main = ap.parse_args(argv).corpus == "main"
     cfg = load_config(); docs = load_docs(cfg); by_id = {d["doc_id"]: d for d in docs}
     qrels = read_qrels("data/eval/qrels_dev.txt")
+    dup = {}
+    if on_main:
+        dup = load_dup(cfg["paths"]["docs"])
+        qrels = to_main_qrels(qrels, docs, dup)
     import csv
     qs = [(r["qid"], r["query"], r["style"]) for r in csv.DictReader(open("data/eval/queries_dev.tsv", encoding="utf-8", newline=""), delimiter="\t")]
     c = cfg["bm25"]; s2 = BM25F(docs, c["field_boost"], c["k1"], c["b"])
     c4 = cfg["dense"]; s4 = Dense(docs, c4["model"], c4["batch_size"], title_prefix=c4.get("title_prefix", False))
-    run2 = {q: [d for d, _ in s2.search(t, 100)] for q, t, _ in qs}
-    run4 = {q: [d for d, _ in s4.search(t, 100)] for q, t, _ in qs}
+    run2 = {q: collapse_ids([d for d, _ in s2.search(t, 100)], dup) for q, t, _ in qs}
+    run4 = {q: collapse_ids([d for d, _ in s4.search(t, 100)], dup) for q, t, _ in qs}
     sc = {q: (ndcg_at_k(run2[q], qrels.get(q, {}), 10), ndcg_at_k(run4[q], qrels.get(q, {}), 10)) for q, _, _ in qs
           if any(g > 0 for g in qrels.get(q, {}).values())}
     n2 = sum(a for a, _ in sc.values()) / len(sc); n4 = sum(b for _, b in sc.values()) / len(sc)
@@ -47,6 +59,24 @@ def main():
          "## Formulas", "",
          "- BM25F: pseudo-tf(t,d) = sum over fields f of w_f * tf_f / (1 - b + b * len_f/avglen_f); score = sum over query terms idf(t) * pseudo / (k1 + pseudo); idf = ln(1 + (N - df + 0.5)/(df + 0.5)). k1 = %.1f, b = %.2f, w = %s." % (c["k1"], c["b"], c["field_boost"]),
          "- Dense: passages (200-syllable windows, title as its own passage) and queries encoded by bge-m3, unit-normalised; passage score = cosine = dot product; post score = best passage (MaxP).", ""]
+    if on_main:
+        j2, j4 = judged_share(run2, qrels, list(sc)), judged_share(run4, qrels, list(sc))
+        cond = lambda run: sum(ndcg_at_k([d for d in run[q] if d in qrels[q]], qrels[q], 10) for q in sc) / len(sc)
+        c2, c4n = cond(run2), cond(run4)
+        old = json.loads((OUT / "w4_model_compare.json").read_text("utf-8"))
+        old_pick = {v["why"]: q for q, v in old["picked"].items()}
+        L[3:5] = [
+            "Corpus: `data/processed/docs.jsonl`, sha256 %s: the OCR corpus on main (%d posts, %d of them duplicates, counted once). Qrels: `data/eval/qrels_dev.txt`, sha256 %s, URL-path ids mapped to doc_ids." % (sha16(cfg["paths"]["docs"]), len(docs), len(dup), sha16("data/eval/qrels_dev.txt")),
+            "Reproduce: `PYTHONPATH=src python scripts/model_compare.py --corpus main`.", "",
+            "## Judged share and how far to trust the gap", "",
+            "| system | nDCG@10 | judged share of top 10 | nDCG@10 on judged documents only |", "|---|---|---|---|",
+            f"| S2 | {n2:.4f} | {j2:.1%} | {c2:.4f} |", f"| S4 | {n4:.4f} | {j4:.1%} | {c4n:.4f} |", "",
+            "Unjudged documents count as not relevant. The qrels were pooled from S0/S1/S2 (S4 contributed only later), so the first column is a lower bound for both systems and more so for S4. The last column drops unjudged documents; it tends to favour the system with more of them, so it does not prove the opposite ranking either.", "",
+            "## Compared with the quick corpus (`w4_model_compare.md`)", "",
+            "| | quick | main |", "|---|---|---|",
+            f"| S2 nDCG@10 | {old['ndcg_s2']:.4f} | {n2:.4f} |", f"| S4 nDCG@10 | {old['ndcg_s4']:.4f} | {n4:.4f} |",
+            f"| S2 better / S4 better | {old['wins'][0]} / {old['wins'][1]} | {wins2} / {wins4} |",
+            *[f"| example query: {why} | {old_pick.get(why)} | {q} |" for why, q in pick]]
     detail = {}
     for why, q in pick:
         qt, st = text[q]; rel = {d for d, g in qrels[q].items() if g > 0}
@@ -78,8 +108,13 @@ def main():
               f"Top-1 S2 post: `{r2[0]}` ({mask(by_id[r2[0]]['title'])}), relevant: {r2[0] in rel}; top-1 S4 relevant: {r4[0] in rel}.", ""]
         detail[q] = {"why": why, "query": qt, "ndcg": sc[q], "target": target}
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "w4_model_compare.md").write_text("\n".join(L) + "\n", "utf-8")
-    (OUT / "w4_model_compare.json").write_text(json.dumps({"ndcg_s2": n2, "ndcg_s4": n4, "wins": [wins2, wins4], "picked": detail}, indent=1, ensure_ascii=False), "utf-8")
+    name = "w4_model_compare_main" if on_main else "w4_model_compare"
+    summary = {"ndcg_s2": n2, "ndcg_s4": n4, "wins": [wins2, wins4], "picked": detail}
+    if on_main:
+        summary.update(n_queries=len(sc), judged_top10={"s2": j2, "s4": j4}, condensed_ndcg10={"s2": c2, "s4": c4n},
+                       docs_sha16=sha16(cfg["paths"]["docs"]), qrels_sha16=sha16("data/eval/qrels_dev.txt"))
+    (OUT / f"{name}.md").write_text("\n".join(L) + "\n", "utf-8")
+    (OUT / f"{name}.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), "utf-8")
     print("\n".join(L))
 
 

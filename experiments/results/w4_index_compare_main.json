@@ -1,0 +1,331 @@
+{
+ "judged_top10_s2": 0.4897435897435898,
+ "docs_sha16": "4c30bd38009fef59",
+ "qrels_sha16": "293a6d1abbf8988e",
+ "positional": {
+  "judged_of_returned": {
+   "and": [
+    176,
+    2504
+   ],
+   "phrase": [
+    8,
+    42
+   ],
+   "near": [
+    48,
+    469
+   ]
+  },
+  "rows": [
+   {
+    "qid": "D001",
+    "phrase": "thoi han gia",
+    "and": 200,
+    "phrase_n": 1,
+    "near": 58,
+    "and_prec": 0.02,
+    "phrase_prec": 0.0,
+    "near_prec": 0.0,
+    "rel": 7,
+    "and_rec": 0.5714285714285714,
+    "phrase_rec": 0.0,
+    "share_and_is_phrase": 0.005
+   },
+   {
+    "qid": "D002",
+    "phrase": "bieu mau xac",
+    "and": 49,
+    "phrase_n": 0,
+    "near": 1,
+    "and_prec": 0.0,
+    "phrase_prec": null,
+    "near_prec": 0.0,
+    "rel": 0,
+    "and_rec": null,
+    "phrase_rec": null,
+    "share_and_is_phrase": 0.0
+   },
+   {
+    "qid": "D003",
+    "phrase": "ho so tro",
+    "and": 254,
+    "phrase_n": 3,
+    "near": 39,
+    "and_prec": 0.031496062992125984,
+    "phrase_prec": 1.0,
+    "near_prec": 0.20512820512820512,
+    "rel": 8,
+    "and_rec": 1.0,
+    "phrase_rec": 0.375,
+    "share_and_is_phrase": 0.011811023622047244
+   },
+   {
+    "qid": "D004",
+    "phrase": "quy dinh luu",
+    "and": 454,
+    "phrase_n": 4,
+    "near": 26,
+    "and_prec": 0.00881057268722467,
+    "phrase_prec": 0.0,
+    "near_prec": 0.07692307692307693,
+    "rel": 4,
+    "and_rec": 1.0,
+    "phrase_rec": 0.0,
+    "share_and_is_phrase": 0.00881057268722467
+   },
+   {
+    "qid": "D005",
+    "phrase": "dieu kien ky",
+    "and": 254,
+    "phrase_n": 0,
+    "near": 59,
+    "and_prec": 0.007874015748031496,
+    "phrase_prec": null,
+    "near_prec": 0.03389830508474576,
+    "rel": 2,
+    "and_rec": 1.0,
+    "phrase_rec": 0.0,
+    "share_and_is_phrase": 0.0
+   },
+   {
+    "qid": "D006",
+    "phrase": "lich sinh hoat",
+    "and": 105,
+    "phrase_n": 6,
+    "near": 6,
+    "and_prec": 0.01904761904761905,
+    "phrase_prec": 0.16666666666666666,
+    "near_prec": 0.16666666666666666,
+    "rel": 5,
+    "and_rec": 0.4,
+    "phrase_rec": 0.2,
+    "share_and_is_phrase": 0.05714285714285714
+   },
+   {
+    "qid": "D007",
+    "phrase": "quy trinh bang",
+    "and": 225,
+    "phrase_n": 0,
+    "near": 26,
+    "and_prec": 0.0044444444444444444,
+    "phrase_prec": null,
+    "near_prec": 0.038461538461538464,
+    "rel": 1,
+    "and_rec": 1.0,
+    "phrase_rec": 0.0,
+    "share_and_is_phrase": 0.0
+   },
+   {
+    "qid": "D008",
+    "phrase": "hoc bong danh",
+    "and": 181,
+    "phrase_n": 19,
+    "near": 67,
+    "and_prec": 0.022099447513812154,
+    "phrase_prec": 0.0,
+    "near_prec": 0.0,
+    "rel": 7,
+    "and_rec": 0.5714285714285714,
+    "phrase_rec": 0.0,
+    "share_and_is_phrase": 0.10497237569060773
+   },
+   {
+    "qid": "D009",
+    "phrase": "nhap sai benh",
+    "and": 9,
+    "phrase_n": 0,
+    "near": 0,
+    "and_prec": 0.3333333333333333,
+    "phrase_prec": null,
+    "near_prec": null,
+    "rel": 6,
+    "and_rec": 0.5,
+    "phrase_rec": 0.0,
+    "share_and_is_phrase": 0.0
+   },
+   {
+    "qid": "D010",
+    "phrase": "mua bhyt o",
+    "and": 12,
+    "phrase_n": 3,
+    "near": 5,
+    "and_prec": 0.16666666666666666,
+    "phrase_prec": 0.6666666666666666,
+    "near_prec": 0.4,
+    "rel": 7,
+    "and_rec": 0.2857142857142857,
+    "phrase_rec": 0.2857142857142857,
+    "share_and_is_phrase": 0.25
+   },
+   {
+    "qid": "D011",
+    "phrase": "ho so luu",
+    "and": 453,
+    "phrase_n": 1,
+    "near": 28,
+    "and_prec": 0.006622516556291391,
+    "phrase_prec": 0.0,
+    "near_prec": 0.03571428571428571,
+    "rel": 3,
+    "and_rec": 1.0,
+    "phrase_rec": 0.0,
+    "share_and_is_phrase": 0.002207505518763797
+   },
+   {
+    "qid": "D012",
+    "phrase": "sinh vien quay",
+    "and": 19,
+    "phrase_n": 0,
+    "near": 3,
+    "and_prec": 0.05263157894736842,
+    "phrase_prec": null,
+    "near_prec": 0.0,
+    "rel": 2,
+    "and_rec": 0.5,
+    "phrase_rec": 0.0,
+    "share_and_is_phrase": 0.0
+   },
+   {
+    "qid": "D013",
+    "phrase": "muon phuc khao",
+    "and": 32,
+    "phrase_n": 0,
+    "near": 1,
+    "and_prec": 0.0625,
+    "phrase_prec": null,
+    "near_prec": 0.0,
+    "rel": 2,
+    "and_rec": 1.0,
+    "phrase_rec": 0.0,
+    "share_and_is_phrase": 0.0
+   },
+   {
+    "qid": "D014",
+    "phrase": "sinh vien giay",
+    "and": 236,
+    "phrase_n": 5,
+    "near": 150,
+    "and_prec": 0.029661016949152543,
+    "phrase_prec": 0.0,
+    "near_prec": 0.04666666666666667,
+    "rel": 7,
+    "and_rec": 1.0,
+    "phrase_rec": 0.0,
+    "share_and_is_phrase": 0.0211864406779661
+   },
+   {
+    "qid": "D015",
+    "phrase": "bo lo buoi",
+    "and": 21,
+    "phrase_n": 0,
+    "near": 0,
+    "and_prec": 0.09523809523809523,
+    "phrase_prec": null,
+    "near_prec": null,
+    "rel": 3,
+    "and_rec": 0.6666666666666666,
+    "phrase_rec": 0.0,
+    "share_and_is_phrase": 0.0
+   }
+  ],
+  "build_s": {
+   "inverted": 4.3087220000015805,
+   "positional": 4.3302656000014395
+  },
+  "entries": {
+   "inverted_postings": 263618,
+   "positional_positions": 2107918
+  },
+  "pickle_bytes": {
+   "inverted": 3809603,
+   "positional": 9338299
+  },
+  "query_ms_per_batch": {
+   "and": [
+    1.5649500001018168,
+    1.9240000001445878
+   ],
+   "phrase": [
+    22.315149999485584,
+    24.462100001983345
+   ],
+   "near": [
+    69.80905000091298,
+    80.94460000211257
+   ],
+   "bm25f_top10": [
+    17.171699997561518,
+    20.529999997961568
+   ]
+  }
+ },
+ "dense": {
+  "passages": 14285,
+  "dim": 1024,
+  "queries": 50,
+  "faiss": "1.16.0",
+  "rows": [
+   {
+    "index": "flat (brute force)",
+    "build_s": 0.0,
+    "recall@10": 1.0,
+    "ms_per_query": 5.513169999976526
+   },
+   {
+    "index": "HNSW M=16 efC=100 efSearch=16",
+    "build_s": 0.7215120000000752,
+    "recall@10": 0.7979999999999999,
+    "ms_per_query": 0.10366800001065712
+   },
+   {
+    "index": "HNSW M=16 efC=100 efSearch=64",
+    "build_s": 0.7215120000000752,
+    "recall@10": 0.932,
+    "ms_per_query": 0.25674399999843445
+   },
+   {
+    "index": "HNSW M=16 efC=100 efSearch=128",
+    "build_s": 0.7215120000000752,
+    "recall@10": 0.968,
+    "ms_per_query": 0.27645800000755116
+   },
+   {
+    "index": "HNSW M=32 efC=200 efSearch=16",
+    "build_s": 1.5291606999999203,
+    "recall@10": 0.8460000000000001,
+    "ms_per_query": 0.12758200005919207
+   },
+   {
+    "index": "HNSW M=32 efC=200 efSearch=64",
+    "build_s": 1.5291606999999203,
+    "recall@10": 0.972,
+    "ms_per_query": 0.22298800002317876
+   },
+   {
+    "index": "HNSW M=32 efC=200 efSearch=128",
+    "build_s": 1.5291606999999203,
+    "recall@10": 0.9880000000000001,
+    "ms_per_query": 0.3570019999460783
+   },
+   {
+    "index": "IVF nlist=478 nprobe=1",
+    "build_s": 0.4385158000004594,
+    "recall@10": 0.3459999999999999,
+    "ms_per_query": 0.06377800003974698
+   },
+   {
+    "index": "IVF nlist=478 nprobe=8",
+    "build_s": 0.4385158000004594,
+    "recall@10": 0.7560000000000002,
+    "ms_per_query": 0.09649999999965075
+   },
+   {
+    "index": "IVF nlist=478 nprobe=32",
+    "build_s": 0.4385158000004594,
+    "recall@10": 0.94,
+    "ms_per_query": 0.23935400000482332
+   }
+  ]
+ }
+}
