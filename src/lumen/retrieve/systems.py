@@ -5,6 +5,7 @@ Corpus: data/processed/docs.jsonl if it exists, else the title-only listing inde
 """
 import argparse
 import csv
+import datetime as dt
 import json
 import time
 from pathlib import Path
@@ -38,6 +39,16 @@ def load_queries(path) -> list[tuple[str, str]]:
         return [(r["qid"], r["query"]) for r in csv.DictReader(f, delimiter="\t")]
 
 
+def boost_params(cfg) -> dict:
+    """cfg['boost'] with `today` parsed: a fixed date keeps recency (and every frozen result) independent of the run date."""
+    b = dict(cfg.get("boost", {}))
+    if b.get("today"):
+        b["today"] = dt.date.fromisoformat(str(b["today"]))
+    else:
+        b.pop("today", None)
+    return b
+
+
 def build(system: str, docs, cfg):
     """Return search(query, k) -> list of (doc_id, score)."""
     if system in ("S0", "S0s"):
@@ -59,6 +70,20 @@ def build(system: str, docs, cfg):
         s2, s4 = build("S2", docs, cfg), build("S4", docs, cfg)
         f = cfg["fusion"]
         return lambda q, k: rrf([s2(q, 100), s4(q, 100)], f["rrf_k"], top=k)
+    elif system == "S6":
+        from lumen.retrieve.rerank import Reranker
+        s5, r = build("S5", docs, cfg), cfg["rerank"]
+        rr = Reranker(docs, r["model"], r["depth"], chars=r.get("chars", 1500))
+        if r.get("mode", "replace") == "rrf":  # keep the first-stage rank in the vote: a weak reranker cannot demote it alone
+            def search(q, k):
+                base = s5(q, max(k, r["depth"]))
+                return rrf([base, rr.rerank(q, base)], cfg["fusion"]["rrf_k"], top=k)
+            return search
+        return lambda q, k: rr.rerank(q, s5(q, max(k, r["depth"])))[:k]
+    elif system == "S7":  # S6 + metadata boost; the intent boost (W3-B1) is not wired yet
+        from lumen.retrieve.boost import apply_metadata_boost
+        s6, by_id = build("S6", docs, cfg), {d["doc_id"]: d for d in docs}
+        return lambda q, k: apply_metadata_boost(s6(q, max(k, 100)), by_id, q, **boost_params(cfg))[:k]
     else:
         raise ValueError(f"{system} is not implemented yet")
     return idx.search
@@ -73,7 +98,7 @@ def write_trec(path, results: dict[str, list[tuple[str, float]]], run_id: str) -
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--system", required=True, choices=["S0", "S0s", "S1", "S2", "S3", "S4", "S5"])
+    ap.add_argument("--system", required=True, choices=["S0", "S0s", "S1", "S2", "S3", "S4", "S5", "S6", "S7"])
     ap.add_argument("--queries", default="data/eval/queries_pilot.tsv")
     ap.add_argument("--config", default="configs/default.yaml")
     ap.add_argument("-k", type=int, default=100)
