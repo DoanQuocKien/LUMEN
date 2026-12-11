@@ -3,7 +3,7 @@
 Nguồn: https://daa.uit.edu.vn/kehoachnam (ảnh pdtdh_bieu_do_ke_hoach_dao_tao_nam_hoc_2026-2027-ver-5.jpg).
 Trường Đại học Công nghệ Thông tin, ĐHQG-HCM. Biểu đồ ký ngày 17/3/2026 (KT. Hiệu trưởng).
 
-> Bản chép tay từ ảnh biểu đồ, phục vụ tìm kiếm. Lập bởi Claude (đọc ảnh theo từng ô, phóng to); đã được Hoàng đối chiếu với ảnh (PR #5), các dòng sai lệch đã sửa theo đó. Đầu và cuối mũi tên đọc bằng mắt nên có thể lệch khoảng ±1 tuần.
+> Bản chép từ ảnh biểu đồ, phục vụ tìm kiếm. Lập với công cụ GenAI (đọc ảnh theo từng ô, phóng to) và đã đối chiếu lại với ảnh (PR #5), các dòng sai lệch đã sửa theo đó. Đầu và cuối mũi tên đọc từ ảnh nên có thể lệch khoảng ±1 tuần; khi cần ngày chính xác, xem ảnh gốc.
 > Ngày ghi là ngày thứ Hai của tuần. "Khoảng" nghĩa là đầu mũi tên trên biểu đồ nằm lệch ô, cần đối chiếu lại với ảnh.
 > Ghi chú trên ảnh: kế hoạch hệ chính quy VB2 và Từ xa có thể thay đổi theo tình hình thực tế.
 
@@ -24,7 +24,6 @@ Trường Đại học Công nghệ Thông tin, ĐHQG-HCM. Biểu đồ ký ngà
 - Giải phóng miền Nam 30/4/2027 (thứ Sáu).
 - Quốc tế lao động 1/5/2027 (thứ Bảy).
 - Những lớp rơi vào kỳ nghỉ lễ, hệ thống sẽ tự động sắp xếp kéo dài thời gian trong thời khóa biểu.
-- Không có ngày nghỉ lễ nào vào 24/11/2026.
 - Tuần trước và ngay sau nghỉ Tết Âm lịch (tuần 25/1/2027 và tuần 15/2/2027), cán bộ giảng dạy giảng dạy bằng hình thức trực tuyến (ký hiệu O).
 
 ## Các mốc chung
@@ -70,12 +69,12 @@ Trường Đại học Công nghệ Thông tin, ĐHQG-HCM. Biểu đồ ký ngà
 ## Liên thông chính quy
 
 ### Khóa 2025 trở về trước
-- Học kỳ 1 từ tuần 7/9/2026 đến tuần 28/12/2026.
+- Học kỳ 1 từ tuần 7/9/2026 đến tuần 21/12/2026.
 - Phản biện khóa luận (Pb) tuần 28/12/2026 và tuần 4/1/2027. Bảo vệ khóa luận (Bv) tuần 11/1/2027 và 18/1/2027.
 
 ### Khóa 2026
 - Học kỳ 1 chạy từ tuần 3/8/2026. Dự trữ tuần 9/11/2026. Thi (T) tuần 16/11/2026.
-- Học kỳ 1 tiếp tục từ tuần 16/11/2026 đến tuần 25/1/2027 (học online tuần 25/1/2027).
+- Học kỳ 1 tiếp tục từ tuần 23/11/2026 đến tuần 25/1/2027 (học online tuần 25/1/2027).
 - Nghỉ Tết hai tuần 1/2 và 8/2/2027. Sau Tết: dự trữ tuần 15/2/2027, thi (T) tuần 22/2/2027.
 - Học kỳ 2 chạy từ tuần 1/3/2027 đến tuần 17/5/2027, thi (T) tuần 17/5/2027. Tiếp tục đến tuần 2/8/2027, thi (T) tuần 2/8/2027.
 
@@ -108,7 +107,7 @@ Trường Đại học Công nghệ Thông tin, ĐHQG-HCM. Biểu đồ ký ngà
 - Xét tốt nghiệp: đợt 2/2026 xét và ra quyết định khoảng tuần 3/8 đến 31/8/2026. Đợt 3/2026 thu hồ sơ khoảng tuần 28/9 đến 12/10/2026, xét và ra quyết định khoảng tuần 19/10 đến 2/11/2026. Lễ tốt nghiệp tuần 23/11/2026.
 - Đợt 1/2027: thu hồ sơ khoảng tuần 1/3 đến 29/3/2027, xét và ra quyết định khoảng tuần 5/4 đến 26/4/2027. Lễ tốt nghiệp tuần 7/6/2027.
 - Đợt 2/2027: thu hồ sơ khoảng tuần 5/7 đến 26/7/2027, xét và ra quyết định khoảng tuần 2/8 đến 23/8/2027.
-- Tuyển sinh: đợt 3/2026 thu hồ sơ khoảng tuần 3/8 đến 31/8/2026, xét và ra quyết định khoảng tuần 7/9 đến 28/9/2026. Đợt 1/2027 thu hồ sơ khoảng tuần 7/12/2026 đến 25/1/2027, xét và ra quyết định khoảng tuần 15/2 đến 8/3/2027. Đợt 2/2027 thu hồ sơ khoảng tuần 15/3 đến 26/4/2027, xét và ra quyết định khoảng tuần 3/5 đến 24/5/2027.
+- Tuyển sinh: đợt 3/2026 thu hồ sơ khoảng tuần 3/8 đến 31/8/2026, xét và ra quyết định khoảng tuần 7/9 đến 28/9/2026. Đợt 1/2027 thu hồ sơ khoảng tuần 7/12/2026 đến 25/1/2027, xét và ra quyết định khoảng tuần 15/2 đến 8/3/2027. Đợt 2/2027 thu hồ sơ khoảng tuần 15/3 đến 26/4/2027, xét và ra quyết định khoảng tuần 3/5 đến 31/5/2027.
 - Xử lý học vụ từ xa: lập danh sách xử lý học vụ năm 2026 khoảng tuần 7/12 đến 28/12/2026. Ra quyết định xử lý học vụ tuần 4/1 và 11/1/2027.
 
 ## Bảng tuần học (tuần số, ngày thứ Hai)
