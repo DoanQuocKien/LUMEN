@@ -1,5 +1,11 @@
 """Shared loader for the standard Cranfield collection from ir_datasets."""
+import math
 from dataclasses import dataclass
+from statistics import mean
+
+from lumen.eval.metrics import average_precision, interpolated_ap_11, set_metrics
+
+CUTOFFS = (10, 20, 50, 100)
 
 
 @dataclass
@@ -47,3 +53,32 @@ def from_dataset(dataset) -> Collection:
             raise ValueError(f"Duplicate judgment {qid}, {doc_id}")
         grades[doc_id] = judgment.relevance
     return Collection(list(docs.values()), queries, qrels)
+
+
+def evaluate_query(results, qrels):
+    """Use the unrounded scores and the complete returned ranking for both APs."""
+    ranking = [doc for doc, score in results]
+    if len(set(ranking)) != len(ranking) or any(not math.isfinite(s) for _, s in results):
+        raise ValueError("Invalid ranking: duplicate document or non-finite score")
+    positive = [doc for doc, score in results if score > 0]
+    metrics = {
+        "ap": average_precision(ranking, qrels),
+        "ap11": interpolated_ap_11(ranking, qrels),
+        "positive_count": len(positive),
+    }
+    selections = {"positive": positive}
+    for k in CUTOFFS:
+        selections[f"top{k}"] = ranking[:k]
+    for label, docs in selections.items():
+        for metric, value in set_metrics(docs, qrels).items():
+            metrics[f"{label}_{metric}"] = value
+    return metrics
+
+
+def evaluate_system(search, collection):
+    rows = {}
+    for qid, text in collection.queries.items():
+        results = search(text, len(collection.docs))
+        rows[qid] = evaluate_query(results, collection.qrels[qid])
+    averages = {key: mean(row[key] for row in rows.values()) for key in next(iter(rows.values()))}
+    return {"mean": averages, "per_query": rows}

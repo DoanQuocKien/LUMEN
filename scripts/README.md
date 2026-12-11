@@ -34,3 +34,15 @@ under `data/processed/cranfield/`. The verified export contains 1,400 documents,
 ```sh
 python -m lumen.retrieve.systems --system S1 --queries data/processed/cranfield/queries.tsv --set paths.docs=data/processed/cranfield/docs.jsonl -k 1400
 ```
+
+## W4-A1 evaluation
+
+With the dependencies in `requirements.txt` installed, run
+`python scripts/evaluate_cranfield.py` from the repo root. This uses the shared
+loader directly and downloads the pinned BGE-M3 snapshot on first use.
+For an offline run, cache Cranfield first and supply `--model-dir PATH` pointing
+to the same model revision, including the PyTorch weights and tokenizer.
+
+The command evaluates S1–S4 over all 225 queries. See
+`experiments/results/w4_cranfield.md` for the protocol and macro averages and
+`experiments/results/w4_cranfield.json` for per-query metrics and versions.
