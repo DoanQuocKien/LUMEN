@@ -1,13 +1,15 @@
 # W4-A4 index comparison (dev queries, real corpus)
 
-Corpus: 857 posts (title + body + attachment text). Phrases = the first 3 content syllables (stopwords removed, diacritics folded) of the first 15 dev queries.
+Corpus: `data\processed\docs.jsonl`, sha256 b2754b4f04671ca2. This is the quick corpus (URL-path doc ids, no OCR; builder in PR #20), the one the dev qrels' ids match, NOT the OCR corpus with hash ids on main. Numbers must be rerun after the ids are mapped to the main corpus.
+
+857 posts (title + body + attachment text). Phrases = the first 3 content syllables (stopwords removed, diacritics folded) of the first 15 dev queries.
 
 ## Positional vs inverted
 
-- Build time: inverted 1.383 s, positional 1.448 s
+- Build time: inverted 2.162 s, positional 2.360 s
 - Entries: 140741 (term, doc) postings vs 1066908 stored positions
 - Pickle size: inverted 2.01 MB, positional 4.60 MB
-- Time for all 15 phrases (median / p95 ms over 20 runs): and 1.11 / 1.17; phrase 7.80 / 8.81; near 26.47 / 31.97; bm25f_top10 8.93 / 9.62
+- Time for all 15 phrases (median / p95 ms over 20 runs): and 1.35 / 2.03; phrase 14.40 / 17.94; near 38.50 / 49.00; bm25f_top10 12.37 / 16.25
 
 | qid | phrase | AND docs | phrase docs | near(3n) docs | AND prec | phrase prec | near prec | rel | AND rec | phrase rec | phrase/AND |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -27,6 +29,7 @@ Corpus: 857 posts (title + body + attachment text). Phrases = the first 3 conten
 | D014 | sinh vien giay | 187 | 4 | 127 | 0.037 | 0.000 | 0.055 | 7 | 1.000 | 0.000 | 0.021 |
 | D015 | bo lo buoi | 12 | 0 | 0 | 0.167 | - | - | 3 | 0.667 | 0.000 | 0.000 |
 
+**Paired view** (same 8 phrases where the phrase returns something): AND prec 0.050 vs phrase prec 0.229; phrase better on 3, worse on 5, equal on 0. The unpaired means below cover different query sets (queries with no relevant doc, e.g. D002, are undefined for recall but still enter the AND precision mean) and are driven by a few queries.
 Mean over phrases with a non-empty result: AND prec 0.071, phrase prec 0.229, near prec 0.088; recall AND 0.714, phrase 0.061.
 Precision is measured against dev qrels (grade > 0); qrels were pooled from S0/S1/S2, so they favour the systems that built them. Empty phrase results count as undefined, not 0.
 
@@ -36,13 +39,13 @@ Precision is measured against dev qrels (grade > 0); qrels were pooled from S0/S
 
 | index | build s | recall@10 | ms/query |
 |---|---|---|---|
-| flat (brute force) | 0.00 | 1.000 | 1.277 |
-| HNSW M=16 efC=100 efSearch=16 | 0.19 | 0.804 | 0.055 |
-| HNSW M=16 efC=100 efSearch=64 | 0.19 | 0.970 | 0.132 |
-| HNSW M=16 efC=100 efSearch=128 | 0.19 | 0.986 | 0.228 |
-| HNSW M=32 efC=200 efSearch=16 | 0.33 | 0.866 | 0.078 |
-| HNSW M=32 efC=200 efSearch=64 | 0.33 | 0.976 | 0.172 |
-| HNSW M=32 efC=200 efSearch=128 | 0.33 | 0.994 | 0.284 |
-| IVF nlist=344 nprobe=1 | 0.17 | 0.330 | 0.056 |
-| IVF nlist=344 nprobe=8 | 0.17 | 0.816 | 0.089 |
-| IVF nlist=344 nprobe=32 | 0.17 | 0.966 | 0.215 |
+| flat (brute force) | 0.00 | 1.000 | 9.029 |
+| HNSW M=16 efC=100 efSearch=16 | 1.45 | 0.804 | 0.263 |
+| HNSW M=16 efC=100 efSearch=64 | 1.45 | 0.970 | 0.604 |
+| HNSW M=16 efC=100 efSearch=128 | 1.45 | 0.986 | 1.065 |
+| HNSW M=32 efC=200 efSearch=16 | 3.33 | 0.866 | 0.403 |
+| HNSW M=32 efC=200 efSearch=64 | 3.33 | 0.976 | 1.001 |
+| HNSW M=32 efC=200 efSearch=128 | 3.33 | 0.994 | 1.489 |
+| IVF nlist=344 nprobe=1 | 1.25 | 0.330 | 1.221 |
+| IVF nlist=344 nprobe=8 | 1.25 | 0.816 | 0.701 |
+| IVF nlist=344 nprobe=32 | 1.25 | 0.966 | 0.932 |

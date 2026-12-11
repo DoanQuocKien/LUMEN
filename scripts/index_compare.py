@@ -4,6 +4,7 @@ Usage: PYTHONPATH=src python scripts/index_compare.py   (writes experiments/resu
 Needs data/processed/docs.jsonl and the cached bge-m3 embeddings; faiss-cpu for the dense part.
 """
 import csv
+import hashlib
 import json
 import pickle
 import statistics as st
@@ -119,6 +120,13 @@ def dense_part(docs, qs, rel):
     return {"passages": n, "dim": dim, "queries": len(xq), "faiss": faiss.__version__, "rows": res}
 
 
+def corpus_line(cfg):
+    f = Path(cfg["paths"]["docs"])
+    return (f"Corpus: `{f}`, sha256 {hashlib.sha256(f.read_bytes()).hexdigest()[:16]}. This is the quick corpus "
+            "(URL-path doc ids, no OCR; builder in PR #20), the one the dev qrels' ids match, NOT the OCR corpus with hash ids "
+            "on main. Numbers must be rerun after the ids are mapped to the main corpus.")
+
+
 def fmt(x, p=3):
     return "-" if x is None else f"{x:.{p}f}"
 
@@ -133,7 +141,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "w4_index_compare.json").write_text(json.dumps({"positional": pp, "dense": dp}, indent=1, ensure_ascii=False), "utf-8")
     L = ["# W4-A4 index comparison (dev queries, real corpus)", "",
-         f"Corpus: {len(docs)} posts (title + body + attachment text). Phrases = the first 3 content syllables (stopwords removed, diacritics folded) of the first {N_PHRASES} dev queries.", "",
+         f"{corpus_line(load_config())}", "", f"{len(docs)} posts (title + body + attachment text). Phrases = the first 3 content syllables (stopwords removed, diacritics folded) of the first {N_PHRASES} dev queries.", "",
          "## Positional vs inverted", "",
          f"- Build time: inverted {fmt(pp['build_s']['inverted'])} s, positional {fmt(pp['build_s']['positional'])} s",
          f"- Entries: {pp['entries']['inverted_postings']} (term, doc) postings vs {pp['entries']['positional_positions']} stored positions",
@@ -146,7 +154,11 @@ def main():
         L.append(f"| {r['qid']} | {r['phrase']} | {r['and']} | {r['phrase_n']} | {r['near']} | {fmt(r['and_prec'])} | {fmt(r['phrase_prec'])} | {fmt(r['near_prec'])} | {r['rel']} | {fmt(r['and_rec'])} | {fmt(r['phrase_rec'])} | {fmt(r['share_and_is_phrase'])} |")
     def mean(k):
         v = [r[k] for r in pp["rows"] if r[k] is not None]; return sum(v) / len(v) if v else None
-    L += ["", f"Mean over phrases with a non-empty result: AND prec {fmt(mean('and_prec'))}, phrase prec {fmt(mean('phrase_prec'))}, near prec {fmt(mean('near_prec'))}; recall AND {fmt(mean('and_rec'))}, phrase {fmt(mean('phrase_rec'))}.",
+    both = [r for r in pp["rows"] if r["phrase_prec"] is not None and r["and_prec"] is not None]
+    wins = sum(r["phrase_prec"] > r["and_prec"] for r in both); loss = sum(r["phrase_prec"] < r["and_prec"] for r in both)
+    ma = sum(r["and_prec"] for r in both) / max(len(both), 1); mp = sum(r["phrase_prec"] for r in both) / max(len(both), 1)
+    L += ["", f"**Paired view** (same {len(both)} phrases where the phrase returns something): AND prec {fmt(ma)} vs phrase prec {fmt(mp)}; phrase better on {wins}, worse on {loss}, equal on {len(both)-wins-loss}. The unpaired means below cover different query sets (queries with no relevant doc, e.g. D002, are undefined for recall but still enter the AND precision mean) and are driven by a few queries.",
+          f"Mean over phrases with a non-empty result: AND prec {fmt(mean('and_prec'))}, phrase prec {fmt(mean('phrase_prec'))}, near prec {fmt(mean('near_prec'))}; recall AND {fmt(mean('and_rec'))}, phrase {fmt(mean('phrase_rec'))}.",
           "Precision is measured against dev qrels (grade > 0); qrels were pooled from S0/S1/S2, so they favour the systems that built them. Empty phrase results count as undefined, not 0.", "",
           "## Dense: brute force vs HNSW vs IVF", ""]
     if "skipped" in dp:

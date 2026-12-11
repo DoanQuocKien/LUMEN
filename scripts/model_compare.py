@@ -4,6 +4,7 @@ Usage: PYTHONPATH=src python scripts/model_compare.py  -> experiments/results/w4
 Queries are chosen by a fixed rule on per-query nDCG@10 (largest S2 win, largest S4 win, lowest-scoring query
 that has a judged relevant doc), never by how nice the example looks.
 """
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -41,7 +42,8 @@ def main():
     text = {q: (t, st) for q, t, st in qs}
     L = ["# W4-A3 model comparison: S2 BM25F vs S4 dense bge-m3 (dev)", "",
          f"{len(sc)} dev queries with at least one judged relevant post. Mean nDCG@10: S2 {n2:.4f}, S4 {n4:.4f}. S2 better on {wins2} queries, S4 on {wins4}, tied on {len(sc)-wins2-wins4}.",
-         "Qrels were pooled from S0/S1/S2 (S4 contributed only later), so S2 is favoured; see decisions log.", "",
+         "Corpus: `%s`, sha256 %s: the quick corpus (URL-path doc ids, no OCR; builder in PR #20), the one the dev qrels' ids match, NOT the OCR corpus with hash ids on main. Rerun after mapping ids." % (cfg["paths"]["docs"], hashlib.sha256(Path(cfg["paths"]["docs"]).read_bytes()).hexdigest()[:16]),
+         "Qrels were pooled from S0/S1/S2 (S4 contributed only later), so S2 is favoured. Caveat measured by Hoang: on this corpus 97% of the S2 top 10 is judged, on the main OCR corpus only 49%, and S2 nDCG@10 is 0.671 vs 0.508 there; on judged documents only, S2 and S4 are close (0.668 vs 0.675). Read the S2 vs S4 gap as partly a pooling effect.", "",
          "## Formulas", "",
          "- BM25F: pseudo-tf(t,d) = sum over fields f of w_f * tf_f / (1 - b + b * len_f/avglen_f); score = sum over query terms idf(t) * pseudo / (k1 + pseudo); idf = ln(1 + (N - df + 0.5)/(df + 0.5)). k1 = %.1f, b = %.2f, w = %s." % (c["k1"], c["b"], c["field_boost"]),
          "- Dense: passages (200-syllable windows, title as its own passage) and queries encoded by bge-m3, unit-normalised; passage score = cosine = dot product; post score = best passage (MaxP).", ""]

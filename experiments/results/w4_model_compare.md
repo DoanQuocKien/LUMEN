@@ -1,7 +1,8 @@
 # W4-A3 model comparison: S2 BM25F vs S4 dense bge-m3 (dev)
 
 39 dev queries with at least one judged relevant post. Mean nDCG@10: S2 0.6702, S4 0.4648. S2 better on 28 queries, S4 on 9, tied on 2.
-Qrels were pooled from S0/S1/S2 (S4 contributed only later), so S2 is favoured; see decisions log.
+Corpus: `data/processed/docs.jsonl`, sha256 b2754b4f04671ca2: the quick corpus (URL-path doc ids, no OCR; builder in PR #20), the one the dev qrels' ids match, NOT the OCR corpus with hash ids on main. Rerun after mapping ids.
+Qrels were pooled from S0/S1/S2 (S4 contributed only later), so S2 is favoured. Caveat measured by Hoang: on this corpus 97% of the S2 top 10 is judged, on the main OCR corpus only 49%, and S2 nDCG@10 is 0.671 vs 0.508 there; on judged documents only, S2 and S4 are close (0.668 vs 0.675). Read the S2 vs S4 gap as partly a pooling effect.
 
 ## Formulas
 
@@ -97,4 +98,4 @@ Top-1 S2 post: `daa/thong-bao-lich-dkhp-va-tkb-du-kien-hk2-nam-hoc-2025-2026` (T
 
 ## Cranfield (standard, 225 queries)
 
-See `w4_cranfield_s2_s4.md`: MAP S2 0.2804 vs S4 0.2758 (p = 0.65, no significant difference); S4 has higher recall@100 (0.717 vs 0.699), S2 higher P@5 (0.314 vs 0.278). Worked step-by-step examples are on the UIT corpus above; the Cranfield table is aggregate only.
+See `w4_cranfield_s2_s4.md`: MAP S2 0.2804 vs S4 0.2758 (p = 0.65, no significant difference); S4 has higher recall@100 (0.717 vs 0.699), S2 higher P@5 (0.314 vs 0.278). Worked step-by-step examples are on the UIT quick corpus above; the Cranfield table is aggregate only.
