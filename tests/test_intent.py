@@ -24,3 +24,21 @@ def test_intent_boost_only_when_confident():
     assert [d for d, _ in intent_boost(r, lab, "hoc_bong", 1.0)] == ["b", "a"]
     assert [d for d, _ in intent_boost(r, lab, "hoc_bong", 0.1)] == ["a", "b"]  # low margin: unchanged
     assert [d for d, _ in intent_boost(r, lab, "khac", 5.0)] == ["a", "b"]
+
+def test_binary_intent_margin():
+    classifier = IntentClassifier(["hoc phi", "hoc bong"] * 3)
+    for query, expected in [("hoc phi", "hoc_phi"), ("hoc bong", "hoc_bong")]:
+        label, margin = classifier.predict(query)
+        assert label == expected
+        assert margin > 0
+
+
+def test_s7_before_cutoff(monkeypatch):
+    from lumen.retrieve import systems
+    build = systems.build
+    docs = [{"doc_id": str(i), "title": title} for i, title in enumerate(TITLES)]
+    monkeypatch.setattr(systems, "build", lambda *args: lambda q, k: [("2", 1), ("0", .99), ("1", 0)])
+    cfg = {"bm25": {}, "intent": {"w": .1, "min_margin": 0}}
+    assert build("S7", docs, cfg)("hoc phi", 1)[0][0] == "0"
+    cfg["intent"]["w"] = 0
+    assert build("S7", docs, cfg)("hoc phi", 1)[0][0] == "2"

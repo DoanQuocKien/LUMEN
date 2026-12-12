@@ -80,10 +80,22 @@ def build(system: str, docs, cfg):
                 return rrf([base, rr.rerank(q, base)], cfg["fusion"]["rrf_k"], top=k)
             return search
         return lambda q, k: rr.rerank(q, s5(q, max(k, r["depth"])))[:k]
-    elif system == "S7":  # S6 + metadata boost; the intent boost (W3-B1) is not wired yet
+    elif system == "S7":
         from lumen.retrieve.boost import apply_metadata_boost
         s6, by_id = build("S6", docs, cfg), {d["doc_id"]: d for d in docs}
-        return lambda q, k: apply_metadata_boost(s6(q, max(k, 100)), by_id, q, **boost_params(cfg))[:k]
+        from lumen.classify.intent import IntentClassifier, intent_boost, weak_label
+
+        params = cfg.get("intent", {})
+        labels = {d["doc_id"]: weak_label(d["title"]) for d in docs}
+        classifier = IntentClassifier([d["title"] for d in docs]) if params.get("w", 0) else None
+
+        def search_with_intent(q, k):
+            ranked = apply_metadata_boost(s6(q, max(k, 100)), by_id, q, **boost_params(cfg))
+            if classifier is not None:
+                ranked = intent_boost(ranked, labels, *classifier.predict(q), **params)
+            return ranked[:k]
+
+        return search_with_intent
     else:
         raise ValueError(f"{system} is not implemented yet")
     return idx.search
@@ -121,7 +133,13 @@ def main(argv=None) -> None:
     out = Path(cfg["paths"]["runs"]) / f"{run_id}.trec"
     out.parent.mkdir(parents=True, exist_ok=True)
     write_trec(out, {qid: search(abbrev.expand(q, table) if table else q, a.k) for qid, q in load_queries(a.queries)}, run_id)
-    out.with_suffix(".json").write_text(json.dumps({"system": a.system, "queries": a.queries,
+    extra = {}
+    if a.system in ("S6", "S7"):
+        extra["rerank"] = cfg["rerank"]
+    if a.system == "S7":
+        extra["boost"] = {**cfg.get("boost", {}), "today": str(boost_params(cfg).get("today") or dt.date.today())}
+        extra["intent"] = cfg.get("intent", {})
+    out.with_suffix(".json").write_text(json.dumps({"system": a.system, "queries": a.queries, **extra,
                                                     "bm25": cfg["bm25"], "lsi": cfg["lsi"], "dense": cfg["dense"], "fusion": cfg["fusion"],
                                                     "tag": a.tag, "overrides": a.set, "expand_abbrev": a.expand_abbrev}, indent=1), encoding="utf-8")
     print(out)
