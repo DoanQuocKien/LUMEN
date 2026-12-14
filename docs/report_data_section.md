@@ -90,6 +90,8 @@ Nguồn: `experiments/results/w4_judged_coverage.md` (39 truy vấn).
 
 Vì vậy nDCG@10 của S2 và S4 là cận dưới, và so sánh giữa hai hệ chưa kết luận được: chênh lệch 0,073 không có ý nghĩa thống kê (khoảng tin cậy 95% từ -0,024 đến +0,172, kiểm định hoán vị p = 0,16; 10.000 lần lặp, seed 0), còn khi chỉ tính tài liệu đã chấm thì thứ tự đảo lại. Cách tính sau thường có lợi cho hệ có nhiều tài liệu chưa chấm, nên cũng không chứng minh điều ngược lại. **[CẬP NHẬT]** sau khi chấm thêm top 10 của S2 và S4.
 
+**Kết quả với độ phủ đầy đủ trên bản W2 (nhóm B, PR #64).** Nhóm B chấm lại toàn bộ top 10 của S0/S1/S2/S4 trên bản corpus W2 (857 bài, định danh theo đường dẫn URL, chưa gộp văn bản OCR của các PDF scan), với 50 truy vấn và 1.141 cặp nhãn vòng một (nhãn do AI hỗ trợ ban đầu, nhóm B rà lại). Khi top 10 của S4 được chấm đủ (500/500 thay vì 128/500), S4 đạt nDCG@10 0,4783 và S2 đạt 0,4486; chênh lệch 0,0296 không có ý nghĩa thống kê (p = 0,62). Đây là một thiết lập khác (corpus W2 không OCR, 50 truy vấn gồm cả truy vấn không có kết quả liên quan, bộ nhãn lớn hơn) nên **không so trực tiếp** được với bảng trên (corpus có OCR, 39 truy vấn, nhãn gốc 756 dòng). Hai kết quả cùng dẫn tới một kết luận thận trọng: chưa đủ bằng chứng để chọn S2 hay S4 làm hệ tốt hơn trên bộ dev của nhóm. Điểm của người chấm thứ hai (240 cặp, issue #58) chưa có; mọi con số trên là vòng một. **[CẬP NHẬT]** sau khi tính kappa và giải quyết bất đồng.
+
 ## 3.8 Những khoảng trống đã biết
 
 - 8 PDF chưa được tải về: 6 tệp thuộc `ctsv.uel.edu.vn` (trường khác, ngoài phạm vi) và 2 tệp trên `daa.uit.edu.vn` chưa thu thập (cần điền email vào `user_agent` trước khi tải lại).
