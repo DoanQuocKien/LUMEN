@@ -1,8 +1,10 @@
 """W4-A4: positional vs inverted index, and brute-force vs HNSW/IVF on the real corpus.
 
 Usage: PYTHONPATH=src python scripts/index_compare.py   (writes experiments/results/w4_index_compare.{md,json})
+       add --corpus main for the OCR corpus on main (hashed ids) -> w4_index_compare_main.{md,json}
 Needs data/processed/docs.jsonl and the cached bge-m3 embeddings; faiss-cpu for the dense part.
 """
+import argparse
 import csv
 import hashlib
 import json
@@ -15,6 +17,8 @@ from pathlib import Path
 import numpy as np
 
 from lumen.config import load_config
+from lumen.eval.corpus_map import collapse_ids, judged_share, load_dup, sha16, to_main_qrels
+from lumen.eval.run import read_qrels
 from lumen.index.bm25 import BM25F
 from lumen.index.positional import PositionalIndex
 from lumen.retrieve.systems import load_docs
@@ -60,7 +64,9 @@ def phrases(qs):
     return out[:N_PHRASES]
 
 
-def positional_part(docs, qs, rel):
+def positional_part(docs, qs, rel, dup=None, judged=None):
+    """dup: count duplicate posts once. judged: qid -> judged ids, to report how much of each result is judged."""
+    dup = dup or {}
     fields = ("title", "body", "attachment")
     t0 = time.perf_counter(); inv = BM25F(docs, {f: 1.0 for f in fields}); t_inv = time.perf_counter() - t0
     t0 = time.perf_counter(); pos = PositionalIndex(docs, fields); t_pos = time.perf_counter() - t0
@@ -68,9 +74,13 @@ def positional_part(docs, qs, rel):
     pos_positions = sum(len(v) for p in pos.pos.values() for v in p.values())
     sizes = {"inverted": len(pickle.dumps(dict(inv.tf))), "positional": len(pickle.dumps(dict(pos.pos)))}
     rows = []
+    seen = {"and": [0, 0], "phrase": [0, 0], "near": [0, 0]}   # [judged, returned]
     for qid, ph in phrases(qs):
-        a, p = pos.and_docs(ph), pos.phrase(ph)
-        n3 = pos.near(ph, 3 * len(ph.split()))
+        a, p = collapse_ids(pos.and_docs(ph), dup), collapse_ids(pos.phrase(ph), dup)
+        n3 = collapse_ids(pos.near(ph, 3 * len(ph.split())), dup)
+        if judged is not None:
+            for k, got in (("and", a), ("phrase", p), ("near", n3)):
+                seen[k][0] += len(set(got) & judged.get(qid, set())); seen[k][1] += len(got)
         r = rel[qid]
         prec = lambda s: (len(set(s) & r) / len(s)) if s else None
         rows.append({"qid": qid, "phrase": ph, "and": len(a), "phrase_n": len(p), "near": len(n3),
@@ -82,7 +92,8 @@ def positional_part(docs, qs, rel):
     q_phr = timed(lambda: [pos.phrase(ph) for _, ph in phrases(qs)])
     q_near = timed(lambda: [pos.near(ph, 3 * len(ph.split())) for _, ph in phrases(qs)])
     q_bm = timed(lambda: [inv.search(ph, 10) for _, ph in phrases(qs)])
-    return {"rows": rows, "build_s": {"inverted": t_inv, "positional": t_pos},
+    extra = {} if judged is None else {"judged_of_returned": seen}
+    return {**extra, "rows": rows, "build_s": {"inverted": t_inv, "positional": t_pos},
             "entries": {"inverted_postings": inv_postings, "positional_positions": pos_positions},
             "pickle_bytes": sizes,
             "query_ms_per_batch": {"and": q_and, "phrase": q_phr, "near": q_near, "bm25f_top10": q_bm}}
@@ -131,17 +142,69 @@ def fmt(x, p=3):
     return "-" if x is None else f"{x:.{p}f}"
 
 
-def main():
-    docs, qs, rel = load_docs(load_config()), dev_queries(), dev_rel()
-    pp = positional_part(docs, qs, rel)
+def paired(rows):
+    both = [r for r in rows if r["phrase_prec"] is not None and r["and_prec"] is not None]
+    wins = sum(r["phrase_prec"] > r["and_prec"] for r in both); loss = sum(r["phrase_prec"] < r["and_prec"] for r in both)
+    ma = sum(r["and_prec"] for r in both) / max(len(both), 1); mp = sum(r["phrase_prec"] for r in both) / max(len(both), 1)
+    return len(both), wins, loss, ma, mp
+
+
+def main_corpus_section(cfg, docs, qs, qrels, dup, pp, dp):
+    """Header, judged share and comparison with the committed quick-corpus results."""
+    rel_q = [q for q, _ in qs if any(g > 0 for g in qrels.get(q, {}).values())]
+    c = cfg["bm25"]; s2 = BM25F(docs, c["field_boost"], c["k1"], c["b"])
+    runs = {q: collapse_ids([d for d, _ in s2.search(t, 100)], dup) for q, t in qs}
+    share = judged_share(runs, qrels, rel_q)
+    old = json.loads((OUT / "w4_index_compare.json").read_text("utf-8"))
+    head = ["Corpus: `data/processed/docs.jsonl`, sha256 %s: the OCR corpus on main (%d posts, %d of them duplicates, counted once in the positional part). Qrels: `data/eval/qrels_dev.txt`, sha256 %s, URL-path ids mapped to doc_ids." % (sha16(cfg["paths"]["docs"]), len(docs), len(dup), sha16("data/eval/qrels_dev.txt")),
+            "Reproduce: `PYTHONPATH=src python scripts/index_compare.py --corpus main`.",
+            f"Judged share: BM25F (S2) top 10, mean over {len(rel_q)} dev queries, {share:.1%}. Of the documents returned for the phrases below: " +
+            ", ".join(f"{k} {a}/{b} = {a / b:.1%}" for k, (a, b) in pp["judged_of_returned"].items() if b) +
+            ". Unjudged documents count as not relevant, so the precision values are lower bounds."]
+    o, n = paired(old["positional"]["rows"]), paired(pp["rows"])
+    tail = ["", "## Compared with the quick corpus (`w4_index_compare.md`)", "",
+            "| | quick | main |", "|---|---|---|",
+            f"| phrases with a result | {o[0]} of {len(old['positional']['rows'])} | {n[0]} of {len(pp['rows'])} |",
+            f"| phrase better / worse than AND | {o[1]} / {o[2]} | {n[1]} / {n[2]} |",
+            f"| paired precision, AND vs phrase | {o[3]:.3f} vs {o[4]:.3f} | {n[3]:.3f} vs {n[4]:.3f} |",
+            f"| stored positions | {old['positional']['entries']['positional_positions']} | {pp['entries']['positional_positions']} |"]
+    if "rows" in dp and "rows" in old["dense"]:
+        tail += [f"| passages | {old['dense']['passages']} | {dp['passages']} |", "",
+                 "| index | recall@10 quick | recall@10 main | ms/query quick | ms/query main |", "|---|---|---|---|---|"]
+        import re
+        key = lambda name: re.sub(r"nlist=\d+ ", "", name)
+        before = {key(r["index"]): r for r in old["dense"]["rows"]}
+        for r in dp["rows"]:
+            b = before[key(r["index"])]
+            tail.append(f"| {key(r['index'])} | {b['recall@10']:.3f} | {r['recall@10']:.3f} | {b['ms_per_query']:.3f} | {r['ms_per_query']:.3f} |")
+        tail += ["", "Timings come from different machines and runs, so compare them within one column only. The passage matrix on main includes the passages of duplicate posts; identical vectors tie, and a tie broken differently counts as a miss in recall."]
+    return head, tail, {"judged_top10_s2": share, "docs_sha16": sha16(cfg["paths"]["docs"]), "qrels_sha16": sha16("data/eval/qrels_dev.txt")}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--corpus", choices=("quick", "main"), default="quick",
+                    help="main: map the URL-path ids in the qrels to hashed doc_ids and collapse duplicate posts")
+    on_main = ap.parse_args(argv).corpus == "main"
+    cfg = load_config()
+    docs, qs, rel = load_docs(cfg), dev_queries(), dev_rel()
+    dup, judged = {}, None
+    if on_main:
+        dup = load_dup(cfg["paths"]["docs"])
+        qrels = to_main_qrels(read_qrels("data/eval/qrels_dev.txt"), docs, dup)
+        rel = defaultdict(set, {q: {d for d, g in v.items() if g > 0} for q, v in qrels.items()})
+        judged = {q: set(v) for q, v in qrels.items()}
+    pp = positional_part(docs, qs, rel, dup, judged)
     try:
         dp = dense_part(docs, qs, rel)
     except ImportError as e:
         dp = {"skipped": f"faiss not installed: {e}"}
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "w4_index_compare.json").write_text(json.dumps({"positional": pp, "dense": dp}, indent=1, ensure_ascii=False), "utf-8")
+    name = "w4_index_compare_main" if on_main else "w4_index_compare"
+    head, tail, extra = main_corpus_section(cfg, docs, qs, qrels, dup, pp, dp) if on_main else ([corpus_line(cfg)], [], {})
+    (OUT / f"{name}.json").write_text(json.dumps({**extra, "positional": pp, "dense": dp}, indent=1, ensure_ascii=False), "utf-8")
     L = ["# W4-A4 index comparison (dev queries, real corpus)", "",
-         f"{corpus_line(load_config())}", "", f"{len(docs)} posts (title + body + attachment text). Phrases = the first 3 content syllables (stopwords removed, diacritics folded) of the first {N_PHRASES} dev queries.", "",
+         *head, "", f"{len(docs)} posts (title + body + attachment text). Phrases = the first 3 content syllables (stopwords removed, diacritics folded) of the first {N_PHRASES} dev queries.", "",
          "## Positional vs inverted", "",
          f"- Build time: inverted {fmt(pp['build_s']['inverted'])} s, positional {fmt(pp['build_s']['positional'])} s",
          f"- Entries: {pp['entries']['inverted_postings']} (term, doc) postings vs {pp['entries']['positional_positions']} stored positions",
@@ -167,7 +230,8 @@ def main():
         L += [f"{dp['passages']} passages x {dp['dim']} dims, {dp['queries']} dev queries, faiss {dp['faiss']}, top-10 passages, recall vs exact search.", "",
               "| index | build s | recall@10 | ms/query |", "|---|---|---|---|"]
         L += [f"| {r['index']} | {fmt(r['build_s'], 2)} | {fmt(r['recall@10'])} | {fmt(r['ms_per_query'], 3)} |" for r in dp["rows"]]
-    (OUT / "w4_index_compare.md").write_text("\n".join(L) + "\n", "utf-8")
+    L += tail
+    (OUT / f"{name}.md").write_text("\n".join(L) + "\n", "utf-8")
     print("\n".join(L))
 
 
