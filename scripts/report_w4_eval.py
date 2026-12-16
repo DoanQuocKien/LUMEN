@@ -54,10 +54,15 @@ def dev_report():
              "| System | Empty / 50 | Coverage, 756 | Coverage, 1,141 | Old nDCG@10 | New nDCG@10 | Change |",
              "|---|---:|---:|---:|---:|---:|---:|"]
     scores = {}
+    pool = set()
     for name, run in runs.items():
+        expected = (27, 262) if name == "S0" else (50, 5000)
+        if (len(run), sum(map(len, run.values()))) != expected or any(len(r) > 100 for r in run.values()):
+            raise ValueError(f"{name} does not match the W2 run size or depth")
         if set(run) - set(ids):
             raise ValueError("Run includes non-dev queries")
         pairs = [(q, d) for q in ids for d in run.get(q, [])[:10]]
+        pool.update(pairs)
         old = sum(d in initial[q] for q, d in pairs)
         new = sum(d in current[q] for q, d in pairs)
         if new != len(pairs):
@@ -66,6 +71,8 @@ def dev_report():
         before = np.mean([row["ndcg@10"] for row in per_query(run, initial).values()])
         after = np.mean([row["ndcg@10"] for row in scores[name].values()])
         lines.append(f"| {name} | {len(ids)-len(run)} | {old}/{new} | {new}/{new} | {before:.4f} | {after:.4f} | {after-before:+.4f} |")
+    if len(pool) != 1130:
+        raise ValueError("Expected 1,130 distinct W2 top-ten pairs")
     lines += ["", "## Mean metrics by query style", "",
               "| Style | n | System | nDCG@10 | MRR@10 | P@5 | R@10 | R@100 | MAP (depth 100) |",
               "|---|---:|---|---:|---:|---:|---:|---:|---:|"]
@@ -89,13 +96,18 @@ def dev_report():
     fig.savefig(OUT / "w4_dev_curves.png", dpi=160)
     plt.close(fig)
     lines += ["", "![Dev precision–recall and style comparison](w4_dev_curves.png)", "",
-              "## Paired comparisons", "", "Each row compares the system with the preceding row. Intervals cover each system mean. Two-sided paired randomization uses unadjusted p-values. Both procedures use 10,000 draws and seed 0.", "",
-              "| System | Mean nDCG@10, 95% bootstrap CI | Difference | p |", "|---|---|---:|---:|"]
+              "## Paired comparisons", "", "Each row compares the system with the preceding row. Mean intervals resample queries. Difference intervals resample the paired query differences. Two-sided paired randomization uses unadjusted p-values. Both procedures use 10,000 draws and seed 0.", "",
+              "| System | Mean nDCG@10, 95% bootstrap CI | Difference, 95% bootstrap CI | p |", "|---|---|---:|---:|"]
     previous = None
     for name in SYSTEMS:
         values = [scores[name][q]["ndcg@10"] for q in ids]
         lo, hi = bootstrap_ci(values)
-        pair = "— | —" if previous is None else f"{np.mean(values)-np.mean(previous):+.4f} | {paired_randomization(values,previous):.5f}"
+        pair = "— | —"
+        if previous is not None:
+            differences = [x - y for x, y in zip(values, previous)]
+            lower, upper = bootstrap_ci(differences)
+            pair = (f"{np.mean(differences):+.4f} [{lower:+.4f}, {upper:+.4f}] | "
+                    f"{paired_randomization(values, previous):.5f}")
         lines.append(f"| {name} | {np.mean(values):.4f} [{lo:.4f}, {hi:.4f}] | {pair} |")
         previous = values
     lines += ["", "Completing the pool changes both the gains of retrieved documents and the ideal ranking used to normalize them. The score change measures sensitivity to judgments. Documents below rank ten can still be unjudged, especially for MAP and R@100."]

@@ -12,7 +12,7 @@ For each query we pooled the top ten posts from S0 (Boolean), S1 (BM25), S2 (BM2
 
 Grades are 2 for a direct answer, 1 for partial or related evidence, and 0 for an unhelpful post. Of 50 queries, 41 have at least one positive grade and 26 have a direct answer. The other 15 positive-only cases illustrate why retrieving something related and answering the question must be interpreted separately. An empty pool or a missing scan cannot establish corpus-wide absence.
 
-The second judge covers 240 pairs from 10 queries (20%). After [issue 58](https://github.com/DoanQuocKien/LUMEN/issues/58), align the two original rating sets by query and post, compute unweighted Cohen’s kappa before discussion, and preserve both ratings. Report kappa as undefined when expected agreement is one. Adjudicate disagreements and rerun the evaluation before quoting final results.
+The second-judge sample covers 240 pairs from 10 queries (20%). [Issue 58](https://github.com/DoanQuocKien/LUMEN/issues/58) reports AI proposals awaiting human review. No human agreement estimate is available. Record whether the second reviewer saw those suggestions. For an independent human rating, use a blank worksheet without suggestions or first-round grades. Then align the two original rating sets by query and post, compute unweighted Cohen’s kappa before discussion, and preserve both ratings. Report kappa as undefined when expected agreement is one. Adjudicate disagreements and rerun the evaluation before quoting final results.
 
 ## Measures
 
@@ -22,7 +22,11 @@ The [first-round tables](../experiments/results/w4_dev_first_round.md) use the s
 
 ## What changed when coverage improved?
 
-With 756 judgments only 128 of S4’s 500 top-ten hits had labels, compared with 495 for S2. With complete top-ten coverage, S4 rose from 0.3629 to 0.4783 nDCG@10 and S2 fell from 0.5281 to 0.4486. Adding relevant posts can raise the ideal DCG even if the system’s own top ten barely change. The observed S4 advantage of 0.0296 has p = 0.62044. There is insufficient evidence to select a winner on this comparison. S2 still has higher MRR@10, while S4 has higher P@5. S0 returned no documents for 23 of 50 queries (46%).
+With 756 judgments only 128 of S4’s 500 top-ten hits had labels, compared with 495 for S2. With complete top-ten coverage, S4 rose from 0.3629 to 0.4783 nDCG@10 and S2 fell from 0.5281 to 0.4486. Adding relevant posts can raise the ideal DCG even if the system’s own top ten barely change. S4 scored higher on 23 queries, lower on 18 and tied on nine. The mean paired difference (S4 minus S2) was +0.0296, with a 95% paired bootstrap interval of [−0.0786, +0.1433] and p = 0.62044. Differences use unrounded query scores. There is insufficient evidence to select a winner on this comparison. S2 still has higher MRR@10, while S4 has higher P@5. S0 returned no documents for 23 of 50 queries (46%).
+
+Incomplete judgments can bias nDCG in either direction. The main-corpus analysis in [PR #65](https://github.com/DoanQuocKien/LUMEN/pull/65) uses OCR, canonical document IDs, the original 756 judgments and only the 39 queries with known positives. It reports S2 minus S4. Comparing its scores with these W2 results cannot isolate the effect of OCR or pooling.
+
+Before adjudication, check [D040 and D048](report_error_analysis.md#two-annotation-issues-to-resolve). D040 needs a cohort and an HTML versus attachment check. D048 needs a search for badminton exam deferral because the recorded search concerns dance. These tables preserve both original queries and their first-round grades.
 
 ![First-round dev curves and style breakdown](../experiments/results/w4_dev_curves.png)
 
@@ -34,7 +38,7 @@ The [class report](../experiments/results/w3_intent_evaluation.md) gives 241 cor
 
 ## Reproduction
 
-Run from the repository root with the W2 snapshot, reviewed title sheet, original 756 qrels and the locally retained first-round file. Install the project dependencies and Matplotlib. The first judge keeps the combined file private until independent judging ends. The script uses the four local TREC runs named S0_w2_review.trec, S1_w2_review.trec, S2_w2_review.trec and S4_w2_review.trec in data/interim. Each used depth 100 and the default W2 lexical configuration. S4 used the local BGE-M3 revision 5617a9f, batch size 4 and maximum length 512.
+Run from the repository root with the W2 snapshot, reviewed title sheet, original 756 qrels and the locally retained first-round file. Install the project dependencies and Matplotlib (3.11.2 for the recorded plot). Keep the historical files at `data/eval/qrels_dev.txt` (756 pairs) and `data/interim/dev_first.txt` (1,141 pairs) in a separate reproduction directory if the live qrels have changed. The first judge keeps the combined file private until independent judging ends. The script uses the four local TREC runs named S0_w2_review.trec, S1_w2_review.trec, S2_w2_review.trec and S4_w2_review.trec in data/interim. The script checks run sizes, maximum depth and pooled pair count. These checks cannot detect every substitution, so retain the original runs. Each used depth 100 and the default W2 lexical configuration. S4 used the local BGE-M3 revision 5617a9f, batch size 4 and maximum length 512.
 
 ```powershell
 $env:PYTHONPATH = "src"

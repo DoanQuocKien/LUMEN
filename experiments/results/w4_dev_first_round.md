@@ -46,13 +46,13 @@ Provisional results before independent adjudication. The rankings are fixed acro
 
 ## Paired comparisons
 
-Each row compares the system with the preceding row. Intervals cover each system mean. Two-sided paired randomization uses unadjusted p-values. Both procedures use 10,000 draws and seed 0.
+Each row compares the system with the preceding row. Mean intervals resample queries. Difference intervals resample the paired query differences. Two-sided paired randomization uses unadjusted p-values. Both procedures use 10,000 draws and seed 0.
 
-| System | Mean nDCG@10, 95% bootstrap CI | Difference | p |
+| System | Mean nDCG@10, 95% bootstrap CI | Difference, 95% bootstrap CI | p |
 |---|---|---:|---:|
 | S0 | 0.0971 [0.0435, 0.1599] | — | — |
-| S1 | 0.3585 [0.2711, 0.4481] | +0.2614 | 0.00010 |
-| S2 | 0.4486 [0.3599, 0.5366] | +0.0901 | 0.02510 |
-| S4 | 0.4783 [0.3704, 0.5873] | +0.0296 | 0.62044 |
+| S1 | 0.3585 [0.2711, 0.4481] | +0.2614 [+0.1851, +0.3399] | 0.00010 |
+| S2 | 0.4486 [0.3599, 0.5366] | +0.0901 [+0.0192, +0.1668] | 0.02510 |
+| S4 | 0.4783 [0.3704, 0.5873] | +0.0296 [-0.0786, +0.1433] | 0.62044 |
 
 Completing the pool changes both the gains of retrieved documents and the ideal ranking used to normalize them. The score change measures sensitivity to judgments. Documents below rank ten can still be unjudged, especially for MAP and R@100.
