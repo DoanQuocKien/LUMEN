@@ -68,10 +68,16 @@ Paired randomization versus S2 on the same 50 queries, p = 0.0007.
 
 The second judge receives only the blank sheet and judging guidelines. The first judge keeps the 385 reviewed supplementary ratings separate until the second sheet is returned. Preserve both original ratings and compute agreement before adjudication.
 
-Run from the repository root after both files are available locally. Use a new output filename on each run.
+The first judge stores the 385-row supplement under the ignored path `data/interim/private/dev_supplement.tsv`. Keep the tracked 240-row worksheet blank. Save the returned sheet as `data/interim/private/dev_second_judge.tsv` and preserve the original ratings. Record whether the second judge saw any suggestions. AI proposals alone cannot establish human agreement.
+
+Run the merge from the repository root using a fresh output path. Expect 1,141 distinct pairs. Run the agreement command only after all 240 second ratings are available for the ten selected queries.
 
 ```powershell
 $env:PYTHONPATH = "src"
-python scripts/merge_judgments.py data/eval/qrels_dev.txt data/eval/dev_supplement.tsv data/interim/dev_first_review.txt
-python -m lumen.eval.agreement data/interim/dev_first_review.txt data/eval/dev_second_judge.tsv --queries 10
+python scripts/merge_judgments.py data/eval/qrels_dev.txt data/interim/private/dev_supplement.tsv data/interim/dev_first_review.txt
+python -m lumen.eval.agreement data/interim/dev_first_review.txt data/interim/private/dev_second_judge.tsv --queries 10
 ```
+
+Resolve disagreements after recording unweighted kappa. Keep the archived first-round snapshot separate from adjudicated judgments and the historical 756-pair baseline. Report undefined kappa when expected agreement is one.
+
+Title classification uses a separate sample and does not enter this agreement calculation. With the classifier and worksheet from [PR #61](https://github.com/DoanQuocKien/LUMEN/pull/61), run `python scripts/evaluate_intent.py data/processed/w2/docs.jsonl data/eval/intent_titles_review.tsv` after title review.
