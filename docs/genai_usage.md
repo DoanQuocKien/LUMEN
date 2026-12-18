@@ -5,6 +5,8 @@ The course allows GenAI but forbids copying its output verbatim. Record every su
 | Date | Member | Tool | Purpose | What was kept / changed |
 |---|---|---|---|---|
 | 2026-11-22 | Kiên | Claude | Feasibility review, implementation plan draft, repo skeleton | Plan reviewed and edited by the team |
+| 2026-11-26 | Kiên | Claude | Transcribed the 2026-2027 training calendar image into `data/curated/kehoachnam_2026-2027.md` | Hoàng checked it against the image; 19 rows plus 2 notes corrected, kept as the curated source |
+| 2026-11-27 | Hoàng | Claude | Checked the calendar transcription against the image (review on PR #5) | Findings applied by Kiên |
 | 2026-11-25 | Kiên | Claude | Drafted pilot queries P11-P60 (W1-B1) from UIT terminology in official ctsv notices and common student shorthand; no real student posts were found online | Dev/pilot only, marked `llm-draft` in notes. Members must review, replace weak ones with real student questions, and verify the target posts after the crawl |
 | 2026-11-27 | Huy (A) | Claude | W1-A5 text-layer detector (PyMuPDF) + offline tests | Reviewed and run locally; thresholds to be checked on real PDFs |
 | 2026-11-27 | Huy (A) | Claude | W1-A3 HTML parser tuned to real ctsv post DOM, offline tests | Selectors checked by hand against one live post; reviewed and run locally |
