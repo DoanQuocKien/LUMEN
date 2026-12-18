@@ -1,0 +1,37 @@
+{
+ "ndcg_s2": 0.670150681642065,
+ "ndcg_s4": 0.46479565253047084,
+ "wins": [
+  28,
+  9
+ ],
+ "picked": {
+  "D032": {
+   "why": "S2 wins most",
+   "query": "khi nào nộp minh chứng rèn luyện HK2 2025-2026",
+   "ndcg": [
+    0.924133208028394,
+    0.0
+   ],
+   "target": "bai-viet/thong-bao-ve-viec-danh-gia-ket-qua-ren-luyen-sinh-vien-hoc-ky-2-nam-hoc-2025-2026"
+  },
+  "D005": {
+   "why": "S4 wins most",
+   "query": "điều kiện đăng ký học vượt",
+   "ndcg": [
+    0.5012658353418871,
+    1.0
+   ],
+   "target": "daa/thong-bao-nhan-don-nhap-hoc-lai-bao-luu-chuyen-nganh-song-nganh-thoi-hoc-hk-1-2026-2027"
+  },
+  "D033": {
+   "why": "both weak",
+   "query": "thông báo điều chỉnh lịch sinh hoạt đầu khóa 2026",
+   "ndcg": [
+    0.15642624200758548,
+    0.0
+   ],
+   "target": "bai-viet/thong-bao-dot-sinh-hoat-cong-dan-sinh-vien-dau-khoa-2025"
+  }
+ }
+}
