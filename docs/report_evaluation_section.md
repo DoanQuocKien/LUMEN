@@ -38,13 +38,18 @@ The [class report](../experiments/results/w3_intent_evaluation.md) gives 241 cor
 
 ## Reproduction
 
-Run from the repository root with the W2 snapshot, reviewed title sheet, original 756 qrels and the locally retained first-round file. Install the project dependencies and Matplotlib (3.11.2 for the recorded plot). Keep the historical files at `data/eval/qrels_dev.txt` (756 pairs) and `data/interim/dev_first.txt` (1,141 pairs) in a separate reproduction directory if the live qrels have changed. The first judge keeps the combined file private until independent judging ends. The script uses the four local TREC runs named S0_w2_review.trec, S1_w2_review.trec, S2_w2_review.trec and S4_w2_review.trec in data/interim. The script checks run sizes, maximum depth and pooled pair count. These checks cannot detect every substitution, so retain the original runs. Each used depth 100 and the default W2 lexical configuration. S4 used the local BGE-M3 revision 5617a9f, batch size 4 and maximum length 512.
+Run from the repository root after installing the project and its requirements. The default command and the legacy `--dev-only` option both regenerate the development table and figure. No title classifier or corpus is needed to score the saved rankings.
 
 ```powershell
 $env:PYTHONPATH = "src"
-python scripts/report_w4_eval.py --dev-only
+python scripts/report_w4_eval.py
 ```
 
-See the [UIT cases](report_error_analysis.md) and [standard Cranfield analysis](report_cranfield_analysis.md) for evidence at query level.
+Use a separate checkout for this historical experiment. The script overwrites the corresponding reports under `experiments/results/`. It checks each required file against [the SHA-256 manifest](../scripts/w4_inputs.json) before writing. Only CRLF is normalized to LF. A mismatch means the input differs from the archived run. Restore the matching snapshot and keep later adjudications separate.
 
-To regenerate both reports, use the classifier and title sheet from [PR #61](https://github.com/DoanQuocKien/LUMEN/pull/61) and omit `--dev-only`. The original 756 judgments and the private 1,141-pair snapshot are required to reproduce the historical comparison.
+- Use the original 50 queries and 756 judgments from `data/eval/queries_dev.tsv` and `data/eval/qrels_dev.txt` at commit `77bb9f2`.
+- Place the private 1,141-pair file `dev_first.txt` and the four TREC runs `S0_w2_review.trec`, `S1_w2_review.trec`, `S2_w2_review.trec` and `S4_w2_review.trec` in `data/interim/`. Keep first-round grades private during independent judging. The public checkout alone cannot reproduce this experiment.
+- These runs used depth 100 and the default W2 lexical configuration. S4 used local BGE-M3 revision `5617a9f`, batch size 4 and maximum length 512. The recorded figures used Matplotlib 3.11.2.
+- To regenerate both reports, add the classifier and `data/eval/intent_titles_review.tsv` from [PR #61 at 4121753](https://github.com/DoanQuocKien/LUMEN/tree/4121753), supply the 857-post `data/processed/w2/docs.jsonl` and run `python scripts/report_w4_eval.py --with-intent`. The script checks these extra inputs only in this mode.
+
+See the [UIT cases](report_error_analysis.md) and [standard Cranfield analysis](report_cranfield_analysis.md) for evidence at query level.

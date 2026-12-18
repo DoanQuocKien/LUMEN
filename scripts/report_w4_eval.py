@@ -1,6 +1,7 @@
 """Rebuild the first-round UIT report and held-out title figures from local W2 inputs."""
 import argparse
 import csv
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -18,6 +19,27 @@ from lumen.text.normalize import fold
 OUT = Path("experiments/results")
 SYSTEMS = ["S0", "S1", "S2", "S4"]
 LEVELS = np.linspace(0, 1, 11)
+
+
+MANIFEST = Path(__file__).with_name("w4_inputs.json")
+DEV_INPUTS = (
+    "data/eval/queries_dev.tsv", "data/eval/qrels_dev.txt", "data/interim/dev_first.txt",
+    *(f"data/interim/{name}_w2_review.trec" for name in SYSTEMS),
+)
+INTENT_INPUTS = ("data/eval/intent_titles_review.tsv", "data/processed/w2/docs.jsonl")
+
+
+def check_inputs(paths, hashes):
+    """Ignore Git's CRLF conversion, but preserve ranking order and all other bytes."""
+    for name in paths:
+        if name not in hashes:
+            raise ValueError(f"Missing SHA-256 entry for {name}")
+        digest = hashlib.sha256()
+        with open(name, "rb") as source:
+            for line in source:
+                digest.update(line.replace(b"\r\n", b"\n"))
+        if digest.hexdigest() != hashes[name]:
+            raise ValueError(f"W2 SHA-256 mismatch for {name}. Restore the historical input.")
 
 
 def precision_curve(ranking, labels):
@@ -114,8 +136,8 @@ def dev_report():
     write_report("w4_dev_first_round", lines)
 
 
-def intent_report():
-    from lumen.classify.intent import IntentClassifier, OTHER, RULES
+def intent_report(classifier):
+    IntentClassifier, OTHER, RULES = classifier
 
     with open("data/eval/intent_titles_review.tsv", encoding="utf-8-sig") as source:
         rows = list(csv.DictReader(source, delimiter="\t"))
@@ -160,10 +182,28 @@ def intent_report():
     write_report("w3_intent_evaluation", lines)
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dev-only", action="store_true", help="Skip the title evaluation supplied by PR #61")
-    args = parser.parse_args()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--dev-only", action="store_true", help="Generate only the dev report (default)")
+    mode.add_argument("--with-intent", action="store_true", help="Also evaluate titles using PR #61")
+    args = parser.parse_args(argv)
+    try:
+        if args.with_intent:
+            try:
+                from lumen.classify.intent import IntentClassifier, OTHER, RULES
+            except ImportError as exc:
+                parser.error(f"--with-intent requires the classifier from PR #61 ({exc})")
+        hashes = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        check_inputs(DEV_INPUTS, hashes)
+        if args.with_intent:
+            check_inputs(INTENT_INPUTS, hashes)
+    except (OSError, ValueError) as exc:
+        parser.error(f"{exc}. See docs/report_evaluation_section.md for the W2 inputs.")
     dev_report()
-    if not args.dev_only:
-        intent_report()
+    if args.with_intent:
+        intent_report((IntentClassifier, OTHER, RULES))
+
+
+if __name__ == "__main__":
+    main()
