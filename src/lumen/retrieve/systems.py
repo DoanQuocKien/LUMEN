@@ -71,9 +71,9 @@ def build(system: str, docs, cfg):
         f = cfg["fusion"]
         return lambda q, k: rrf([s2(q, 100), s4(q, 100)], f["rrf_k"], top=k)
     elif system == "S6":
-        from lumen.retrieve.rerank import Reranker
-        s5, r = build("S5", docs, cfg), cfg["rerank"]
-        rr = Reranker(docs, r["model"], r["depth"], chars=r.get("chars", 1500))
+        from lumen.retrieve.rerank import Reranker, effective
+        s5, r = build("S5", docs, cfg), effective(cfg)
+        rr = Reranker(docs, r["model"], r["depth"], r["max_len"], r["chars"], r["short_body"])
         if r.get("mode", "replace") == "rrf":  # keep the first-stage rank in the vote: a weak reranker cannot demote it alone
             def search(q, k):
                 base = s5(q, max(k, r["depth"]))
@@ -81,12 +81,35 @@ def build(system: str, docs, cfg):
             return search
         return lambda q, k: rr.rerank(q, s5(q, max(k, r["depth"])))[:k]
     elif system == "S7":  # S6 + metadata boost; the intent boost (W3-B1) is not wired yet
-        from lumen.retrieve.boost import apply_metadata_boost
         s6, by_id = build("S6", docs, cfg), {d["doc_id"]: d for d in docs}
-        return lambda q, k: apply_metadata_boost(s6(q, max(k, 100)), by_id, q, **boost_params(cfg))[:k]
+        head = s6_scored_head(cfg)
+        return lambda q, k: boost_ranked(s6(q, max(k, 100)), by_id, q, boost_params(cfg), head)[:k]
     else:
         raise ValueError(f"{system} is not implemented yet")
     return idx.search
+
+
+def s6_scored_head(cfg) -> int | None:
+    """How many leading S6 results carry real scores. In replace mode the tail below `depth` has artificial
+    placeholder scores (rerank.py), which must not enter min-max normalisation; rrf mode scores every item."""
+    from lumen.retrieve.rerank import effective
+    r = effective(cfg)
+    return None if r.get("mode", "replace") == "rrf" else r["depth"]
+
+
+def boost_ranked(ranked, by_id, query, params: dict, head: int | None = None):
+    """Metadata boost on the first `head` items (all when None); the rest keep their order below every boosted score."""
+    from lumen.retrieve.boost import apply_metadata_boost
+    if head is None or head >= len(ranked):
+        return apply_metadata_boost(ranked, by_id, query, **params)
+    top = apply_metadata_boost(ranked[:head], by_id, query, **params)
+    floor = (top[-1][1] if top else 0.0) - 1.0
+    return top + [(d, floor - i) for i, (d, _) in enumerate(ranked[head:])]
+
+
+def effective_rerank(cfg):
+    from lumen.retrieve.rerank import effective
+    return effective(cfg)
 
 
 def write_trec(path, results: dict[str, list[tuple[str, float]]], run_id: str) -> None:
@@ -122,7 +145,7 @@ def main(argv=None) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     write_trec(out, {qid: search(abbrev.expand(q, table) if table else q, a.k) for qid, q in load_queries(a.queries)}, run_id)
     out.with_suffix(".json").write_text(json.dumps({"system": a.system, "queries": a.queries,
-                                                    "bm25": cfg["bm25"], "lsi": cfg["lsi"], "dense": cfg["dense"], "fusion": cfg["fusion"],
+                                                    "bm25": cfg["bm25"], "lsi": cfg["lsi"], "dense": cfg["dense"], "fusion": cfg["fusion"], "rerank": effective_rerank(cfg),
                                                     "tag": a.tag, "overrides": a.set, "expand_abbrev": a.expand_abbrev}, indent=1), encoding="utf-8")
     print(out)
 
