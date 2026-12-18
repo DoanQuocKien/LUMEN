@@ -76,3 +76,27 @@ def test_rerank_reorders_head_keeps_tail_below():
     out = rr.rerank("q", [("a", 3.0), ("b", 2.0), ("c", 1.0), ("d", 0.5)])
     assert [d for d, _ in out] == ["b", "a", "c", "d"]
     assert out[1][1] > out[2][1]
+
+
+def test_rerank_keeps_every_id_and_validates():
+    import pytest
+    from lumen.retrieve.rerank import Reranker, doc_passage
+    docs = [{"doc_id": d, "title": d, "body": "x"} for d in "abc"]
+    ranked = [("a", 3.0), ("b", 2.0), ("c", 1.0)]
+    assert Reranker(docs, depth=0, scorer=lambda p: []).rerank("q", ranked) == ranked          # no-op, nothing dropped
+    out = Reranker(docs, depth=2, scorer=lambda p: [0.0, 1.0]).rerank("q", ranked)
+    assert sorted(d for d, _ in out) == ["a", "b", "c"] and out[0][0] == "b"
+    with pytest.raises(ValueError):
+        Reranker(docs, depth=-1, scorer=lambda p: [])
+    with pytest.raises(ValueError):                                                           # one score for two candidates
+        Reranker(docs, depth=2, scorer=lambda p: [1.0]).rerank("q", ranked)
+    # whitespace-only body no longer hides the attachment; short referral wins unless short_body is set
+    assert "pdf text" in doc_passage({"title": "t", "body": "  \n", "attachment": "pdf text"})
+    assert "pdf text" not in doc_passage({"title": "t", "body": "Xem PDF", "attachment": "pdf text"})
+    assert "pdf text" in doc_passage({"title": "t", "body": "Xem PDF", "attachment": "pdf text"}, short_body=50)
+
+
+def test_effective_rerank_records_defaults():
+    from lumen.retrieve.rerank import effective
+    e = effective({"rerank": {"depth": 20}})
+    assert e["depth"] == 20 and e["max_len"] == 512 and e["chars"] == 1500 and e["model"].endswith("bge-reranker-v2-m3")

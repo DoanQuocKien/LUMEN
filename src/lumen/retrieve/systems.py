@@ -60,13 +60,18 @@ def build(system: str, docs, cfg):
         f = cfg["fusion"]
         return lambda q, k: rrf([s2(q, 100), s4(q, 100)], f["rrf_k"], top=k)
     elif system == "S6":
-        from lumen.retrieve.rerank import Reranker
-        s5, r = build("S5", docs, cfg), cfg["rerank"]
-        rr = Reranker(docs, r["model"], r["depth"])
+        from lumen.retrieve.rerank import Reranker, effective
+        s5, r = build("S5", docs, cfg), effective(cfg)
+        rr = Reranker(docs, r["model"], r["depth"], r["max_len"], r["chars"], r["short_body"])
         return lambda q, k: rr.rerank(q, s5(q, max(k, r["depth"])))[:k]
     else:
         raise ValueError(f"{system} is not implemented yet")
     return idx.search
+
+
+def effective_rerank(cfg):
+    from lumen.retrieve.rerank import effective
+    return effective(cfg)
 
 
 def write_trec(path, results: dict[str, list[tuple[str, float]]], run_id: str) -> None:
@@ -102,7 +107,7 @@ def main(argv=None) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     write_trec(out, {qid: search(abbrev.expand(q, table) if table else q, a.k) for qid, q in load_queries(a.queries)}, run_id)
     out.with_suffix(".json").write_text(json.dumps({"system": a.system, "queries": a.queries,
-                                                    "bm25": cfg["bm25"], "lsi": cfg["lsi"], "dense": cfg["dense"], "fusion": cfg["fusion"],
+                                                    "bm25": cfg["bm25"], "lsi": cfg["lsi"], "dense": cfg["dense"], "fusion": cfg["fusion"], "rerank": effective_rerank(cfg),
                                                     "tag": a.tag, "overrides": a.set, "expand_abbrev": a.expand_abbrev}, indent=1), encoding="utf-8")
     print(out)
 
