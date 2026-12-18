@@ -1,0 +1,48 @@
+{
+ "ndcg_s2": 0.5078884505247471,
+ "ndcg_s4": 0.43530886680781666,
+ "wins": [
+  20,
+  13
+ ],
+ "picked": {
+  "D021": {
+   "why": "S2 wins most",
+   "query": "bhyt mua o que r co can nop minh chung ko",
+   "ndcg": [
+    0.8738100898801322,
+    0.0
+   ],
+   "target": "f210d2b7972e"
+  },
+  "D009": {
+   "why": "S4 wins most",
+   "query": "Em nhập sai bệnh viện khi đăng ký BHYT thì sửa ở đâu?",
+   "ndcg": [
+    0.5702049719955815,
+    0.9718976017964814
+   ],
+   "target": "f210d2b7972e"
+  },
+  "D014": {
+   "why": "both weak",
+   "query": "Sinh viên có thể xin giấy xác nhận để tạm hoãn nghĩa vụ quân sự ở đâu?",
+   "ndcg": [
+    0.0,
+    0.0
+   ],
+   "target": "09e424c4ca70"
+  }
+ },
+ "n_queries": 39,
+ "judged_top10": {
+  "s2": 0.4897435897435898,
+  "s4": 0.2948717948717949
+ },
+ "condensed_ndcg10": {
+  "s2": 0.668009942386909,
+  "s4": 0.7144677828471081
+ },
+ "docs_sha16": "4c30bd38009fef59",
+ "qrels_sha16": "293a6d1abbf8988e"
+}
