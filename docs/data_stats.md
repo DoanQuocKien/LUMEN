@@ -9,7 +9,7 @@ Source: `lumen_crawl_cache.zip` from Kiên (ctsv `data/raw/html`, daa `data/raw/
 | Listed posts / fetched with status 200 | ctsv 2,502 / 622; daa 1,234 / 235 (rest outside the narrow window or failed) |
 | Posts in corpus | **857** (27 duplicates, not indexed; 830 canonical) |
 | Posts with a PDF attachment | **46.4%** (398 posts; 568 PDF links, 557 downloaded) |
-| Scanned PDFs (OCR used) | **80.4%** of downloaded PDFs (route detector: ocr 411, mixed 18, text 101, 8 not cached) |
+| Scanned PDFs (OCR used) | **80.4%** of downloaded PDF attachments (448 / 557, `corpus_stats.py`). Counted by unique URL the route detector gives 80.9% (ocr 411 + mixed 18 of 530; text 101; 8 more not cached) |
 | content_source | html 428, both (html + attachment text) 429, pdf-only 0 |
 | OCR pages (PDF) | **2,429** (4,163 pages in total; the others have a text layer), failed pages **0** |
 | OCR pages (images) | 48 files (49 attachments, 1 identical pair) |
