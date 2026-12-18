@@ -5,6 +5,7 @@ Index both versions of each field. tokens() is the shared tokenizer for all inde
 """
 import re
 import unicodedata
+from functools import lru_cache
 
 _WS = re.compile(r"\s+")
 _THOUSANDS = re.compile(r"(?<=\d)[.,](?=\d{3}(?!\d))")
@@ -63,3 +64,39 @@ def segment(text: str) -> list[str]:
     except ImportError:
         return _WORD.findall(normalize(normalize_numbers(text)))
     return ViTokenizer.tokenize(normalize(normalize_numbers(text))).split()
+
+
+@lru_cache(maxsize=None)
+def _pyvi_words(text: str) -> tuple[str, ...]:
+    """pyvi segmentation is slow (CRF); cache it since word and word_fold share it."""
+    try:
+        from pyvi import ViTokenizer
+    except ImportError as e:
+        raise RuntimeError("term mode 'word' needs pyvi (pip install pyvi)") from e
+    seg = ViTokenizer.tokenize(normalize(normalize_numbers(text))).split()
+    return tuple(w for t in seg for w in _WORD.findall(t))
+
+
+TERM_MODES = ("fold", "accent", "word", "word_fold")
+
+
+def terms(text: str, mode: str = "fold", stop: bool = False) -> list[str]:
+    """Index/query terms for the term-selection ablation (W4-A2). mode:
+      fold       syllables, diacritics removed (the default; same as tokens(folded=True))
+      accent     syllables, diacritics kept   (same as tokens(folded=False))
+      word       pyvi compound words ('hoc_bong' style, diacritics kept); needs pyvi
+      word_fold  pyvi compound words, then diacritics removed
+    stop=True drops single-syllable stopwords (compounds are never dropped)."""
+    if mode == "fold":
+        return tokens(text, folded=True, stop=stop)
+    if mode == "accent":
+        return tokens(text, folded=False, stop=stop)
+    if mode not in ("word", "word_fold"):
+        raise ValueError(f"unknown term mode {mode!r}; use one of {TERM_MODES}")
+    toks = list(_pyvi_words(text))
+    if mode == "word_fold":
+        toks = [fold(t) for t in toks]
+    if stop:
+        sw = _FOLDED_STOP if mode == "word_fold" else STOPWORDS
+        toks = [t for t in toks if t not in sw]
+    return toks

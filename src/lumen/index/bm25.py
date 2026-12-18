@@ -6,21 +6,21 @@ summed into one pseudo-frequency, then saturated once. One field with boost 1 is
 import math
 from collections import Counter, defaultdict
 
-from lumen.text.normalize import tokens
+from lumen.text.normalize import terms, tokens
 
 
 class BM25F:
-    def __init__(self, docs, boosts=None, k1=1.2, b=0.75, stop=False):
+    def __init__(self, docs, boosts=None, k1=1.2, b=0.75, stop=False, term="fold"):
         """docs: dicts with doc_id and the fields named in boosts (default: title+body, boost 1)."""
         self.boosts = boosts or {"title": 1.0, "body": 1.0}
-        self.k1, self.b, self.stop = k1, b, stop
+        self.k1, self.b, self.stop, self.term = k1, b, stop, term
         self.ids = [d["doc_id"] for d in docs]
         self.tf = defaultdict(dict)      # term -> {doc index: [per-field tf]}
         self.len = {f: [0] * len(docs) for f in self.boosts}
         fields = list(self.boosts)
         for i, d in enumerate(docs):
             for j, f in enumerate(fields):
-                toks = tokens(d.get(f) or "", stop=stop)
+                toks = self._terms(d.get(f) or "")
                 self.len[f][i] = len(toks)
                 for t, c in Counter(toks).items():
                     self.tf[t].setdefault(i, [0] * len(fields))[j] = c
@@ -29,9 +29,15 @@ class BM25F:
         self.idf = {t: math.log(1 + (n - len(p) + 0.5) / (len(p) + 0.5)) for t, p in self.tf.items()}
         self._fields = fields
 
+    def _terms(self, text: str) -> list[str]:
+        """term='fold' (default) is the shared syllable tokenizer; others: see normalize.terms (W4-A2)."""
+        if self.term == "fold":
+            return tokens(text, stop=self.stop)
+        return terms(text, self.term, self.stop)
+
     def search(self, query: str, k: int = 100) -> list[tuple[str, float]]:
         scores = defaultdict(float)
-        for t in set(tokens(query, stop=self.stop)):
+        for t in set(self._terms(query)):
             for i, tfs in self.tf.get(t, {}).items():
                 pseudo = 0.0
                 for j, f in enumerate(self._fields):
