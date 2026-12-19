@@ -13,12 +13,14 @@ import copy
 import csv
 import itertools
 import json
+import math
+import re
 from pathlib import Path
 
 import yaml
 
 from lumen.eval.run import METRICS, mean, read_qrels
-from lumen.retrieve.systems import boost_params, build, load_docs, load_queries
+from lumen.retrieve.systems import boost_params, boost_ranked, build, load_docs, load_queries, s6_scored_head
 
 
 def grid(space: dict[str, list], score) -> list[tuple[float, dict]]:
@@ -32,7 +34,24 @@ def mean_ndcg(search, queries, qrels, k=100) -> float:
     qs = [(qid, q) for qid, q in queries if qid in qrels]
     if not qs:
         raise SystemExit("no judged query: nothing to tune on")
-    return mean([METRICS["ndcg@10"]([d for d, _ in search(q, k)], qrels[qid]) for qid, q in qs])
+    m = mean([METRICS["ndcg@10"]([d for d, _ in search(q, k)], qrels[qid]) for qid, q in qs])
+    if not math.isfinite(m):
+        raise SystemExit(f"non-finite nDCG@10 ({m}): check queries, qrels and corpus ids")
+    return m
+
+
+def check_inputs(queries, qrels, doc_ids) -> list:
+    """Judged dev queries only; refuse test query ids, an empty overlap, and qrels whose doc ids are not in the corpus."""
+    judged = [(qid, q) for qid, q in queries if qid in qrels]
+    if not judged:
+        raise SystemExit("no query is both in --queries and --qrels: nothing to tune on")
+    test = [qid for qid, _ in judged if re.match(r"^T\d", qid)]
+    if test:
+        raise SystemExit(f"refusing to tune on test query ids: {test[:5]}")
+    hit = [qid for qid, _ in judged if set(qrels[qid]) & doc_ids]
+    if not hit:
+        raise SystemExit("none of the qrels doc ids is in the corpus: the qrels were built on another corpus; map the ids first (lumen.eval.corpus_map)")
+    return judged
 
 
 def main(argv=None) -> None:
@@ -48,6 +67,7 @@ def main(argv=None) -> None:
         raise SystemExit("refusing to tune on test qrels")
     cfg = yaml.safe_load(open(a.config, encoding="utf-8"))
     docs, queries, qrels = load_docs(cfg), load_queries(a.queries), read_qrels(a.qrels)
+    queries = check_inputs(queries, qrels, {d["doc_id"] for d in docs})   # before any model is loaded
     if a.what == "s2":
         space = {"k1": [0.9, 1.2, 1.5, 2.0], "b": [0.5, 0.75, 0.9], "title": [1.0, 2.0, 3.0, 5.0]}
 
@@ -57,21 +77,24 @@ def main(argv=None) -> None:
             c["bm25"]["field_boost"]["title"] = p["title"]
             return mean_ndcg(build("S2", docs, c), queries, qrels)
     else:
-        from lumen.retrieve.boost import apply_metadata_boost
         by_id, s5 = {d["doc_id"]: d for d in docs}, build(a.base, docs, cfg)
-        today = {k: v for k, v in boost_params(cfg).items() if k == "today"}
+        serving = boost_params(cfg)   # date_field, today and the other settings exactly as S7 serves them; the grid overrides four keys
+        head = s6_scored_head(cfg) if a.base == "S6" else None
         base = {qid: (q, s5(q, 100)) for qid, q in queries if qid in qrels}  # searched once, boost re-applied
         space = {"w_recency": [0, 0.05, 0.1, 0.2], "w_seq": [0, 0.15, 0.3], "w_year": [0, 0.15, 0.3],
                  "half_life_days": [180, 365, 730]}
 
         def score(p):
-            return mean([METRICS["ndcg@10"]([d for d, _ in apply_metadata_boost(r, by_id, q, **{**today, **p})], qrels[qid])
-                         for qid, (q, r) in base.items()])
+            m = mean([METRICS["ndcg@10"]([d for d, _ in boost_ranked(r, by_id, q, {**serving, **p}, head)], qrels[qid])
+                      for qid, (q, r) in base.items()])
+            if not math.isfinite(m):
+                raise SystemExit(f"non-finite nDCG@10 for {p}")
+            return m
     res = grid(space, score)
     for s, p in res[:15]:
         print(f"{s:.4f}  {p}")
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.out).write_text(json.dumps([{"ndcg@10": s, **p} for s, p in res], indent=1), encoding="utf-8")
+    Path(a.out).write_text(json.dumps([{"ndcg@10": s, **p} for s, p in res], indent=1, allow_nan=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

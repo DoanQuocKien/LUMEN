@@ -71,9 +71,9 @@ def build(system: str, docs, cfg):
         f = cfg["fusion"]
         return lambda q, k: rrf([s2(q, 100), s4(q, 100)], f["rrf_k"], top=k)
     elif system == "S6":
-        from lumen.retrieve.rerank import Reranker
-        s5, r = build("S5", docs, cfg), cfg["rerank"]
-        rr = Reranker(docs, r["model"], r["depth"], chars=r.get("chars", 1500))
+        from lumen.retrieve.rerank import Reranker, effective
+        s5, r = build("S5", docs, cfg), effective(cfg)
+        rr = Reranker(docs, r["model"], r["depth"], r["max_len"], r["chars"], r["short_body"])
         if r.get("mode", "replace") == "rrf":  # keep the first-stage rank in the vote: a weak reranker cannot demote it alone
             def search(q, k):
                 base = s5(q, max(k, r["depth"]))
@@ -81,24 +81,49 @@ def build(system: str, docs, cfg):
             return search
         return lambda q, k: rr.rerank(q, s5(q, max(k, r["depth"])))[:k]
     elif system == "S7":
-        from lumen.retrieve.boost import apply_metadata_boost
-        s6, by_id = build("S6", docs, cfg), {d["doc_id"]: d for d in docs}
         from lumen.classify.intent import IntentClassifier, intent_boost, weak_label
 
+        s6, by_id = build("S6", docs, cfg), {d["doc_id"]: d for d in docs}
+        head = s6_scored_head(cfg)
         params = cfg.get("intent", {})
-        labels = {d["doc_id"]: weak_label(d["title"]) for d in docs}
         classifier = IntentClassifier([d["title"] for d in docs]) if params.get("w", 0) else None
+        if classifier is not None:
+            labels = {d["doc_id"]: weak_label(d["title"]) for d in docs}
 
         def search_with_intent(q, k):
-            ranked = apply_metadata_boost(s6(q, max(k, 100)), by_id, q, **boost_params(cfg))
+            ranked = boost_ranked(s6(q, max(k, 100)), by_id, q, boost_params(cfg), head)
             if classifier is not None:
-                ranked = intent_boost(ranked, labels, *classifier.predict(q), **params)
+                # Only scored candidates compete for the cutoff. Keep S6's placeholder tail intact.
+                ranked[:head] = intent_boost(ranked[:head], labels, *classifier.predict(q), **params)
             return ranked[:k]
 
         return search_with_intent
     else:
         raise ValueError(f"{system} is not implemented yet")
     return idx.search
+
+
+def s6_scored_head(cfg) -> int | None:
+    """How many leading S6 results carry real scores. In replace mode the tail below `depth` has artificial
+    placeholder scores (rerank.py), which must not enter min-max normalisation; RRF and depth zero retain scores for all items."""
+    from lumen.retrieve.rerank import effective
+    r = effective(cfg)
+    return None if r.get("mode", "replace") == "rrf" or r["depth"] == 0 else r["depth"]
+
+
+def boost_ranked(ranked, by_id, query, params: dict, head: int | None = None):
+    """Metadata boost on the first `head` items (all when None); the rest keep their order below every boosted score."""
+    from lumen.retrieve.boost import apply_metadata_boost
+    if head is None or head >= len(ranked):
+        return apply_metadata_boost(ranked, by_id, query, **params)
+    top = apply_metadata_boost(ranked[:head], by_id, query, **params)
+    floor = (top[-1][1] if top else 0.0) - 1.0
+    return top + [(d, floor - i) for i, (d, _) in enumerate(ranked[head:])]
+
+
+def effective_rerank(cfg):
+    from lumen.retrieve.rerank import effective
+    return effective(cfg)
 
 
 def write_trec(path, results: dict[str, list[tuple[str, float]]], run_id: str) -> None:
@@ -133,9 +158,7 @@ def main(argv=None) -> None:
     out = Path(cfg["paths"]["runs"]) / f"{run_id}.trec"
     out.parent.mkdir(parents=True, exist_ok=True)
     write_trec(out, {qid: search(abbrev.expand(q, table) if table else q, a.k) for qid, q in load_queries(a.queries)}, run_id)
-    extra = {}
-    if a.system in ("S6", "S7"):
-        extra["rerank"] = cfg["rerank"]
+    extra = {"rerank": effective_rerank(cfg)}
     if a.system == "S7":
         extra["boost"] = {**cfg.get("boost", {}), "today": str(boost_params(cfg).get("today") or dt.date.today())}
         extra["intent"] = cfg.get("intent", {})
