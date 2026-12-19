@@ -70,3 +70,29 @@ def test_date_field_invalid_value_rejected():
     import pytest
     with pytest.raises(ValueError):
         _recency_only({"a": {"date": "2026-05-01"}}, date_field="nope")
+
+
+def test_boost_ranked_ignores_unscored_tail_length():
+    from lumen.retrieve.systems import boost_ranked
+    docs = {"old": {"date": "2025-01-01"}, "new": {"date": "2026-12-01"}}
+    for i in range(60):
+        docs[f"t{i}"] = {"date": "2020-01-01"}
+    head = [("old", 0.8), ("new", 0.6)]
+    short = head + [(f"t{i}", 0.2 - 0.001 * i) for i in range(2)]
+    long = head + [(f"t{i}", 0.2 - 0.001 * i) for i in range(60)]
+    a = boost_ranked(short, docs, "q", {}, head=2)
+    b = boost_ranked(long, docs, "q", {}, head=2)
+    assert [d for d, _ in a[:2]] == [d for d, _ in b[:2]]            # same top order whatever the tail length
+    assert [d for d, _ in b[2:]] == [f"t{i}" for i in range(60)]     # tail kept below, in order
+
+
+def test_tune_rejects_bad_inputs():
+    import pytest
+    from lumen.eval.tune import check_inputs
+    with pytest.raises(SystemExit):
+        check_inputs([("D1", "q")], {"D2": {"x": 1}}, {"x"})                 # empty overlap
+    with pytest.raises(SystemExit):
+        check_inputs([("T001", "q")], {"T001": {"x": 1}}, {"x"})             # test query id
+    with pytest.raises(SystemExit):
+        check_inputs([("D1", "q")], {"D1": {"other": 1}}, {"x"})             # qrels on another corpus
+    assert check_inputs([("D1", "q"), ("D2", "q")], {"D1": {"x": 1}}, {"x"}) == [("D1", "q")]
