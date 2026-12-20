@@ -3,28 +3,30 @@ import argparse
 import csv
 from pathlib import Path
 
-from lumen.eval.run import read_qrels
+from lumen.eval.agreement import GRADES, read_first, read_sheet, write_qrels
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("qrels", type=Path)
     parser.add_argument("sheet", type=Path)
     parser.add_argument("out", type=Path)
-    args = parser.parse_args()
-    labels = read_qrels(args.qrels)
-    with args.sheet.open(encoding="utf-8-sig", newline="") as source:
-        for row in csv.DictReader(source, delimiter="\t"):
-            qid, doc, grade = row["qid"], row["doc_id"], row["grade"]
-            if not qid or not doc or grade not in {"0", "1", "2"}:
-                parser.error(f"Missing or invalid rating for {qid} {doc}")
-            if doc in labels.setdefault(qid, {}):
-                parser.error(f"Repeated pair: {qid} {doc}")
-            labels[qid][doc] = int(grade)
-    with args.out.open("x", encoding="utf-8", newline="\n") as out:
-        for qid, docs in sorted(labels.items()):
-            for doc, grade in sorted(docs.items()):
-                out.write(f"{qid} 0 {doc} {grade}\n")
+    parser.add_argument("--expected-total", type=int)
+    args = parser.parse_args(argv)
+    try:
+        labels = read_first(args.qrels)
+        supplement = read_sheet(args.sheet)
+        if not supplement:
+            raise ValueError("Empty supplement")
+        for key, row in supplement.items():
+            if key in labels or row["grade"] not in GRADES:
+                raise ValueError("Repeated pair or invalid grade in supplement")
+            labels[key] = row["grade"]
+        if args.expected_total is not None and len(labels) != args.expected_total:
+            raise ValueError(f"Expected {args.expected_total} pairs, found {len(labels)}")
+        write_qrels(args.out, labels)
+    except (OSError, ValueError, csv.Error) as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":
