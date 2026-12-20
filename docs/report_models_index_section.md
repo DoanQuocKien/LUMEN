@@ -1,6 +1,6 @@
 # Báo cáo, mục 4 "Mô hình" và mục 5 "Chỉ mục và xử lý truy vấn" (bản nháp, W4-3, phần của C)
 
-> Nháp để nhóm sửa. Số liệu lấy từ `experiments/results/` (nêu rõ tệp). Các số trên ngữ liệu UIT lấy từ lần chạy trên corpus OCR của main (`*_main.md`, PR #52, ánh xạ id do Hoàng làm). Tài liệu tham khảo: xem `docs/report_introduction.md`.
+> Nháp để nhóm sửa. Số liệu lấy từ `experiments/results/` (nêu rõ tệp). Mục 4 dùng 50 truy vấn dev W2 cho bảng S0–S5. Mục 4.1 trình bày riêng kết quả W2 và thí nghiệm OCR trên 39 truy vấn đủ điều kiện (`*_main.md`, PR #52, ánh xạ id do Hoàng làm). Tài liệu tham khảo: xem `docs/report_introduction.md`.
 
 ## 4. Mô hình xếp hạng
 
