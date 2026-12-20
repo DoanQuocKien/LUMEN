@@ -1,4 +1,4 @@
-"""Rebuild the first-round UIT report and held-out title figures from local W2 inputs."""
+"""Rebuild the first-round and adjudicated UIT reports and held-out title figures from local W2 inputs."""
 import argparse
 import csv
 import hashlib
@@ -148,7 +148,7 @@ def dev_report(dev_dir=REVISED):
     counts = Counter(max(grades.values()) for grades in current.values())
     lines = ["# UIT W2 development evaluation · revised 50 queries", "",
              "The revised pool covers all 1,124 distinct top-ten pairs and retains 11 earlier judgments. "
-             "B approved all 43 AI-assisted replacement grades in the 1,135 first-round judgments. Independent review of the separate 240-pair sample is pending.", "",
+             "B approved all 43 AI-assisted replacement grades in the 1,135 first-round judgments. For the subsequent review of 240 pairs, see [adjudicated results](w4_dev_adjudicated.md).", "",
              f"Of 50 queries, {counts[2]} have a direct answer, {counts[1]} have only partial evidence and "
              f"{counts[0]} have no positive judgment. Direct hits below require grade 2. "
              "The denominator is the set of queries with a known direct answer.", "",
@@ -169,6 +169,44 @@ def dev_report(dev_dir=REVISED):
         for s in SYSTEMS:
             a, b = before[s][q]["ndcg@10"], scores[s][replacement]["ndcg@10"]
             lines.append(f"| {q} → {replacement} | {s} | {a:.4f} | {b:.4f} | {(b-a)/len(ids):+.4f} |")
+
+    final = adjudicated_labels(current)
+    final_scores = {s: per_query(runs[s], final) for s in SYSTEMS}
+    comparison = ["# UIT W2 · adjudicated development results", "",
+                  "The 50 queries and rankings match the [first round](w4_dev_first_round.md). "
+                  "Six queries account for all [16 grade changes](../../data/eval/w2_dev_adjudicated/changes.tsv). "
+                  "The assessment includes 906 zeros, 181 partial grades and 48 direct answers.", "",
+                  "| System | First nDCG@10 | Adjudicated nDCG@10 | Change | Direct at 1 | Direct by 10 |",
+                  "|---|---:|---:|---:|---:|---:|"]
+    for name in SYSTEMS:
+        start, end = [np.mean([v[name][q]["ndcg@10"] for q in ids]) for v in (scores, final_scores)]
+        comparison.append(f"| {name} | {start:.4f} | {end:.4f} | {end-start:+.4f} | "
+                          f"{direct_hits(runs[name], final, 1)}/26 | {direct_hits(runs[name], final, 10)}/26 |")
+    render_dev(styles, current, runs, scores, lines, history, "w4_dev_first_round", "w4_dev_curves.png",
+               "UIT W2   /   Revised development set")
+    render_dev(styles, final, runs, final_scores, comparison, [], "w4_dev_adjudicated",
+               "w4_dev_adjudicated.png", "UIT W2   /   Adjudicated development set")
+
+
+def adjudicated_labels(first):
+    folder = Path("data/eval/w2_dev_adjudicated")
+    files = [(folder / name).as_posix() for name in ("queries_dev.tsv", "qrels_dev.txt", "changes.tsv")]
+    check_inputs(files, json.loads(MANIFEST.read_text(encoding="utf8")))
+    final = read_qrels(folder / "qrels_dev.txt")
+    rebuilt = {q: grades.copy() for q, grades in first.items()}
+    with (folder / "changes.tsv").open(encoding="utf8", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            q, doc = row["qid"], row["doc_id"]
+            if rebuilt.get(q, {}).get(doc) != int(row["first_grade"]):
+                raise ValueError("Ledger does not match first round")
+            rebuilt[q][doc] = int(row["final_grade"])
+    if rebuilt != final:
+        raise ValueError("Unexpected changes outside adjudication ledger")
+    return final
+
+
+def render_dev(styles, current, runs, scores, lines, history, stem, plot, heading):
+    ids = sorted(styles)
     lines += ["", "## Mean metrics by query style", "",
               "| Style | n | System | nDCG@10 | MRR@10 | P@5 | R@10 | R@100 | MAP (depth 100) |",
               "|---|---:|---|---:|---:|---:|---:|---:|---:|"]
@@ -198,13 +236,13 @@ def dev_report(dev_dir=REVISED):
         ax.spines[["top", "right", "left"]].set_visible(False)
         ax.spines["bottom"].set_color("#BAC6D3")
         ax.tick_params(length=0, pad=6, colors="#384659", labelsize=9)
-    fig.text(.065, .91, "UIT W2   /   Revised development set", fontsize=16, weight="bold", color="#14243C")
+    fig.text(.065, .91, heading, fontsize=16, weight="bold", color="#14243C")
     fig.text(.065, .855, "50 queries   ·   1,135 judgments   ·   D040_v2 and D048_v3", color="#485368")
     fig.legend(*pr.get_legend_handles_labels(), ncol=4, loc="upper right",
                bbox_to_anchor=(.99, .97), frameon=False)
-    fig.savefig(OUT / "w4_dev_curves.png", dpi=160)
+    fig.savefig(OUT / plot, dpi=160)
     plt.close(fig)
-    lines += ["", "![Dev precision–recall and style comparison](w4_dev_curves.png)", "",
+    lines += ["", "![Dev precision–recall and style comparison](" + plot + ")", "",
               "## Paired comparisons", "", "Each row compares the system with the preceding row. Mean intervals resample queries. Difference intervals resample the paired query differences. Two-sided paired randomization uses unadjusted p-values. Both procedures use 10,000 draws and seed 0.", "",
               "| System | Mean nDCG@10, 95% bootstrap CI | Difference, 95% bootstrap CI | p |", "|---|---|---:|---:|"]
     previous = None
@@ -223,7 +261,7 @@ def dev_report(dev_dir=REVISED):
               "Unjudged documents below rank ten still limit MAP and R@100.", "",
               "See the [evaluation protocol](../../docs/report_evaluation_section.md) and "
               "[error analysis](../../docs/report_error_analysis.md)."]
-    write_report("w4_dev_first_round", lines)
+    write_report(stem, lines)
 
 
 def intent_report(classifier):

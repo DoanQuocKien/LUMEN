@@ -116,6 +116,17 @@ python -m lumen.eval.run --queries "$dev/queries_dev.tsv" --qrels "$dev/qrels_de
 
 For the title analysis, also supply the W2 corpus and the classifier and reviewed sheet from [PR #61](https://github.com/DoanQuocKien/LUMEN/pull/61). Run `python scripts/report_w4_eval.py --with-intent` to generate both reports, including `w3_intent_evaluation.md` and `w3_intent_confusion.png`. Title macro F1 measures classification. Evaluating the S7 boost requires a separate retrieval comparison.
 
+### Adjudicated dev release for #60
+
+Use the [matching queries and grades](../data/eval/w2_dev_adjudicated/) with the 857-post W2 corpus. The report command above also validates the 16-row change ledger, regenerates [adjudicated metrics](../experiments/results/w4_dev_adjudicated.md) and writes w4_dev_adjudicated.png. For new S7 runs, score both variants with the same files. Run from the repository root with PYTHONPATH set to src.
+
+```powershell
+$final = "data/eval/w2_dev_adjudicated"
+python -m lumen.eval.run --queries "$final/queries_dev.tsv" --qrels "$final/qrels_dev.txt" --run intent_on.trec --baseline intent_off.trec
+```
+
+Keep w2_dev_first_round for agreement estimates. The first round and adjudicated release have identical query text and pair keys. The check in tests/test_report_w4_eval.py can verify both releases without the private rankings.
+
 ## 5. Rebuilt UIT corpus
 
 Supply the matching `data/processed/docs.jsonl` and `data/processed/dup_map.json`. See [the coverage experiment](../experiments/results/w4_judged_coverage.md) for input fingerprints, URL mapping, duplicate handling, the 39-query filter and commands. For the term comparison run

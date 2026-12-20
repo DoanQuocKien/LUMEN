@@ -1,17 +1,17 @@
-# UIT evaluation on the revised 50-query development set
+# UIT evaluation after adjudication on 50 development queries
 
-**S2 ranked a direct answer in the top ten for 25 of the 26 questions with a known answer. S4 did so for 22.** S2 also had the highest mean nDCG@10 (0.4683), while S4 had the highest precision at five (0.3880) and MAP (0.4251). The paired comparison leaves considerable uncertainty about the difference in nDCG.
+**S2 ranked a direct answer in the top ten for 25 of the 26 questions with a known answer. S4 did so for 22.** S2 also had the highest mean nDCG@10 (0.4762), while S4 had the highest precision at five (0.3880) and MAP (0.4241). The paired comparison leaves considerable uncertainty about the difference in nDCG.
 
 | System | nDCG@10 | MRR@10 | P@5 | Recall@10 | Recall@100 | MAP |
 |---|---:|---:|---:|---:|---:|---:|
-| S0 Boolean | 0.0971 | 0.1455 | 0.0760 | 0.0913 | 0.1160 | 0.0656 |
-| S1 BM25 | 0.3785 | 0.4974 | 0.2920 | 0.4061 | 0.5526 | 0.2980 |
-| S2 BM25F | **0.4683** | **0.6015** | 0.3280 | 0.5089 | **0.7373** | 0.3900 |
-| S4 BGE-M3 MaxP | 0.4545 | 0.5308 | **0.3880** | **0.5239** | 0.6943 | **0.4251** |
+| S0 Boolean | 0.0986 | 0.1555 | 0.0760 | 0.0869 | 0.1115 | 0.0657 |
+| S1 BM25 | 0.3789 | 0.4974 | 0.2960 | 0.4086 | 0.5512 | 0.2976 |
+| S2 BM25F | **0.4762** | **0.5982** | 0.3440 | **0.5163** | **0.7415** | 0.4017 |
+| S4 BGE-M3 MaxP | 0.4486 | 0.5267 | **0.3880** | 0.5136 | 0.6943 | **0.4241** |
 
-S4 scored higher than S2 on 21 questions, lower on 19 and tied on 10. The size of those differences matters. The mean paired difference (S4 minus S2) was **−0.0138** with a 95% paired bootstrap interval of **[−0.1122, +0.0863]** and a two-sided randomization p-value of **0.78792**. These results do not establish a winner. S0 returned no results for 25 of 50 queries.
+S4 scored higher than S2 on 19 questions, lower on 21 and tied on 10. The mean paired difference (S4 minus S2) was **−0.0275** with a 95% paired bootstrap interval of **[−0.1257, +0.0724]** and a two-sided randomization p-value of **0.59464**. These results do not establish a winner. S0 returned no results for 25 of 50 queries.
 
-![Precision–recall curves and mean nDCG by style for the 1,135 judgments](../experiments/results/w4_dev_curves.png)
+![Precision–recall curves and mean nDCG by style for the 1,135 judgments](../experiments/results/w4_dev_adjudicated.png)
 
 ## Collection and revisions
 
@@ -19,7 +19,7 @@ We ranked 857 posts from the 6 December W2 snapshot (622 CTSV and 235 DAA). Matc
 
 The development set contains eight keyword phrases (K), ten natural questions (Q), ten informal or unaccented queries (N), nine time-sensitive queries (T), six attachment-dependent queries (A) and seven out-of-scope queries (X). It includes synthetic drafts. [PR #57](https://github.com/DoanQuocKien/LUMEN/pull/57) retained 142 of 150 candidates (10 student posts, four human proposals and 128 AI-origin questions). They remain separate under the [test eligibility protocol discussion](https://github.com/DoanQuocKien/LUMEN/issues/56). No test rankings enter these results.
 
-Two queries were replaced and pooled again at depth ten per system. The other 48 retained their text, grades and rankings.
+Two queries were replaced and pooled again at depth ten per system. At that stage the other 48 retained their text, grades and rankings.
 
 | Revision | Reason | Old pairs | New pairs |
 |---|---|---:|---:|
@@ -30,11 +30,13 @@ We removed 49 original pairs and added 43 new ones. The resulting **1,135 judgme
 
 ## Judgment quality and agreement
 
-The revised pool contains 48 direct answers (grade 2), 177 partially useful posts (grade 1) and 910 unhelpful posts (grade 0). At query level, 26 questions have at least one direct answer, 14 have only partial evidence and 10 have no positive judgments. The last group includes all seven X questions and three in-scope queries. Absence of a positive grade in the pool alone cannot establish that a question is out of scope.
+The adjudicated pool contains 48 direct answers (grade 2), 181 partially useful posts (grade 1) and 906 unhelpful posts (grade 0). At query level, 26 questions have at least one direct answer, 14 have only partial evidence and 10 have no positive judgments. The last group includes all seven X questions and three in-scope queries. Absence of a positive grade in the pool alone cannot establish that a question is out of scope.
 
 B reviewed the original AI-assisted judgments. On 2026-12-20, B approved all 43 AI-assisted replacement grades unchanged for the first round. For D048_v3, OCR of 12 distinct PDFs across four posts confirmed the four provisional zeros. This check informed judging only. The indexed text and saved rankings were unchanged.
 
-The second-review sample covers 240 pairs from ten unchanged queries. [Issue 58](https://github.com/DoanQuocKien/LUMEN/issues/58) tracks the second review. No estimate of independent human agreement is available. The reviewer reported a mix of manual ratings, rule-based assignments and AI suggestions with varying levels of human review. Record exposure to prior grades and suggestions, exclude pending pairs and report unweighted Cohen’s kappa by method before adjudication. Preserve the first round and rerun evaluation on a separate adjudicated release.
+The [second review](https://github.com/DoanQuocKien/LUMEN/issues/58) covered 240 pairs on ten unchanged queries. Before adjudication, three D016 ratings were pending. Of 26 hand-rated pairs with grades, 18 matched the first round (unweighted κ = 0.538). The small subset was presented in groups that revealed suggested grades. The mixed estimate (237 pairs, κ = 0.703) includes 173 unverified AI zeros and does not measure independent human agreement. See [the method breakdown in #59](https://github.com/DoanQuocKien/LUMEN/pull/59).
+
+B reviewed 26 disagreements and three pending cases with AI assistance, changing 14 grades. The follow-up covered 173 AI zeros, six already reviewed, and changed two additional grades for D018. The [ledger](../data/eval/w2_dev_adjudicated/changes.tsv) accounts for all 16 differences from the revised first round. This review left all ranked lists unchanged.
 
 ## What changed the S2–S4 comparison?
 
@@ -42,11 +44,13 @@ The second-review sample covers 240 pairs from ten unchanged queries. [Issue 58]
 |---|---:|---:|---:|
 | Original 50, 756 judgments | 0.5281 | 0.3629 | −0.1652 |
 | Original 50, 1,141 judgments | 0.4486 | 0.4783 | +0.0296 |
-| Revised 50, 1,135 judgments | 0.4683 | 0.4545 | −0.0138 |
+| Revised first round, 1,135 judgments | 0.4683 | 0.4545 | −0.0138 |
+| After the 29 decisions | 0.4732 | 0.4536 | −0.0195 |
+| After both passes | 0.4762 | 0.4486 | −0.0275 |
 
 **Coverage.** With the original rankings fixed, adding 385 judgments raised S4 coverage from 128 to 500 of its 500 top-ten hits. S2 already had 495 covered. Newly judged positives can change both retrieved gains and the ideal score used to normalize them.
 
-**Question revisions.** The more precise D040_v2 increased S2’s overall mean by 0.0197. S4 lost 0.0040 on that revision and 0.0198 when D048’s partial matches disappeared. These changes reflect the evaluation set. The retrieval algorithms stayed fixed. See the [case analysis](report_error_analysis.md) and [per-style tables](../experiments/results/w4_dev_first_round.md) for details. All differences use unrounded values.
+**Question revisions.** The more precise D040_v2 increased S2’s overall mean by 0.0197. S4 lost 0.0040 on that revision and 0.0198 when D048’s partial matches disappeared. These changes reflect the evaluation set. The retrieval algorithms stayed fixed. See the [case analysis](report_error_analysis.md) and [per-style tables](../experiments/results/w4_dev_adjudicated.md) for details. All differences use unrounded values.
 
 ## Measures and uncertainty
 
@@ -62,4 +66,4 @@ The [class report](../experiments/results/w3_intent_evaluation.md) gives 241 cor
 
 ## Reproduction
 
-Follow the [W2 reproduction guide](reproduction.md#4-rebuild-the-revised-w2-report) and check the [input hashes](../scripts/w4_inputs.json). The archived and revised files are separate. The [revised first round](../data/eval/w2_dev_first_round/) is public. Reconstruction also requires private historical judgments and rankings. The [Cranfield analysis](report_cranfield_analysis.md) uses a separate collection and protocol.
+Follow the [W2 reproduction guide](reproduction.md#4-rebuild-the-revised-w2-report) and check the [input hashes](../scripts/w4_inputs.json). Use the [adjudicated release](../data/eval/w2_dev_adjudicated/) for downstream comparisons. The [revised first round](../data/eval/w2_dev_first_round/) is public. Reconstruction also requires private historical judgments and rankings. The [Cranfield analysis](report_cranfield_analysis.md) uses a separate collection and protocol.

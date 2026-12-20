@@ -49,7 +49,7 @@ OCR also needs system packages: Tesseract with the `vie` language pack, and Popp
 
 ## Reproduce the results
 
-Start with the [evaluation guide](docs/reproduction.md) for Cranfield, local UIT runs and paired significance tests. The [revised W2 evaluation](docs/report_evaluation_section.md) and [error analysis](docs/report_error_analysis.md) cover [50 development queries and 1,135 first-round judgments](data/eval/w2_dev_first_round/), including D040_v2 and D048_v3. The OCR experiment uses a separate 39-query subset with mapped IDs. Check the required snapshot before scoring.
+Start with the [evaluation guide](docs/reproduction.md) for Cranfield, local UIT runs and paired significance tests. The [revised W2 evaluation](docs/report_evaluation_section.md) and [error analysis](docs/report_error_analysis.md) cover [50 development queries and 1,135 adjudicated judgments](data/eval/w2_dev_adjudicated/) with a separate [first round](data/eval/w2_dev_first_round/), including D040_v2 and D048_v3. The OCR experiment uses a separate 39-query subset with mapped IDs. Check the required snapshot before scoring.
 
 ## Crawling rules
 

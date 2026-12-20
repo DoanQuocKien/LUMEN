@@ -8,13 +8,13 @@ A direct hit requires a grade-2 post. The first three count columns partition al
 
 | Style | Direct available | Partial only | No positive | S2 direct hits | S4 direct hits | S2 nDCG@10 | S4 nDCG@10 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| K · keyword | 6 | 1 | 1 | 6 | 6 | 0.6029 | 0.6096 |
-| Q · natural question | 6 | 4 | 0 | 5 | 5 | 0.3602 | 0.6607 |
+| K · keyword | 6 | 1 | 1 | 6 | 6 | 0.6356 | 0.5936 |
+| Q · natural question | 6 | 4 | 0 | 5 | 5 | 0.3735 | 0.6441 |
 | N · informal | 3 | 6 | 1 | 3 | 1 | 0.5207 | 0.0774 |
 | T · time-sensitive | 6 | 2 | 1 | 6 | 5 | 0.6029 | 0.5746 |
 | A · attachment | 5 | 1 | 0 | 5 | 5 | 0.7260 | 0.8828 |
 | X · out of scope | 0 | 0 | 7 | 0 | 0 | 0.0000 | 0.0000 |
-| **All** | **26** | **14** | **10** | **25** | **22** | **0.4683** | **0.4545** |
+| **All** | **26** | **14** | **10** | **25** | **22** | **0.4762** | **0.4486** |
 
 S2 placed a direct answer first on 13 questions and S4 on 10. Each system also placed a grade-1 post first on 12 questions. Binary MRR@10 gives full credit in all those cases. The ranks below use the stricter direct-answer criterion. A dash means no grade-2 hit in the top ten.
 
@@ -28,6 +28,10 @@ S2 placed a direct answer first on 13 questions and S4 on 10. Each system also p
 | D014 · proof of enrollment for military service deferral | — | 3 | S2 leads with a defense education schedule. S4 first offers residence confirmation, then finds the relevant student handbook at rank 3. |
 
 D014 is the only grade-2 opportunity S2 missed. D010 is one of four missed by S4. The difference on Q also reflects ordering. For D012 alone, S4 scored 0.9731 against S2’s 0.1187. For these cases, a useful follow-up is to check whether the top result supports the requested action and the right administrative procedure.
+
+### D018 · Overlapping exam times
+
+Two posts include Decision 790, Article 22. Both give contacts for students unable to sit an exam. Neither explicitly describes a timetable clash, so the review awarded partial credit. The personal deferral procedure alone stayed at zero. The known relevant set grew from three to five posts in the second pass. S2 had both additions at ranks 9 and 7, increasing D018 nDCG@10 from 0.2346 to 0.3847. S4 had them at 22 and 23. Its top-ten gain stayed fixed while ideal gain rose, reducing nDCG@10 from 0.9010 to 0.6512. These shifts reflect judgment changes alone.
 
 ## Informal input (N)
 
@@ -70,4 +74,4 @@ Four posts required an additional check of 15 attachment references. Three files
 
 All seven X queries now score zero for every system. For D048_v3, S0 returned nothing and S4 returned 100 posts with no positive judgments in the top ten. Both receive the same score. Evaluating refusal to answer would require an explicit decision rule and a separate measure of false answers and missed answerable questions. D002, D022 and D029 also lack positive judgments, but remain in scope pending further evidence.
 
-See the [evaluation protocol](report_evaluation_section.md), [full results](../experiments/results/w4_dev_first_round.md) and [input inventory](reproduction.md#4-rebuild-the-revised-w2-report). These are development observations before independent adjudication.
+See the [evaluation protocol](report_evaluation_section.md), [full results](../experiments/results/w4_dev_adjudicated.md) and [input inventory](reproduction.md#4-rebuild-the-revised-w2-report). These results use adjudicated dev grades.

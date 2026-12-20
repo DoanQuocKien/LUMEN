@@ -130,3 +130,24 @@ def test_published_first_round_matches_manifest():
     pairs = {(q, doc) for q, _, doc, grade in map(str.split, ratings) if grade in {"0", "1", "2"}}
     assert len(ratings) == len(pairs) == 1135
     assert {q for q, _ in pairs} == ids
+
+
+def test_adjudication_replays_exactly():
+    import csv
+    from collections import Counter
+
+    first = Path("data/eval/w2_dev_first_round")
+    final = Path("data/eval/w2_dev_adjudicated")
+    assert (first / "queries_dev.tsv").read_text(encoding="utf8") == (final / "queries_dev.tsv").read_text(encoding="utf8")
+    original = report.read_qrels(first / "qrels_dev.txt")
+    after = report.adjudicated_labels(original)
+    with (final / "changes.tsv").open(encoding="utf8") as stream:
+        changes = list(csv.DictReader(stream, delimiter="\t"))
+    assert Counter(row["stage"] for row in changes) == {"review29": 14, "review173": 2}
+    assert Counter(g for ls in after.values() for g in ls.values()) == {0: 906, 1: 181, 2: 48}
+    assert len(after) == 50
+    changed = {(q, d) for q in original for d in original[q] if after[q][d] != original[q][d]}
+    assert len(changed) == 16
+    assert changed == {(row["qid"], row["doc_id"]) for row in changes}
+    assert all(row["reason"].strip() for row in changes)
+    assert all(row["qid"] == "D018" for row in changes if row["stage"] == "review173")

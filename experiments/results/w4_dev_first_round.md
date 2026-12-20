@@ -1,6 +1,6 @@
 # UIT W2 development evaluation · revised 50 queries
 
-The revised pool covers all 1,124 distinct top-ten pairs and retains 11 earlier judgments. B approved all 43 AI-assisted replacement grades in the 1,135 first-round judgments. Independent review of the separate 240-pair sample is pending.
+The revised pool covers all 1,124 distinct top-ten pairs and retains 11 earlier judgments. B approved all 43 AI-assisted replacement grades in the 1,135 first-round judgments. For the subsequent review of 240 pairs, see [adjudicated results](w4_dev_adjudicated.md).
 
 Of 50 queries, 26 have a direct answer, 14 have only partial evidence and 10 have no positive judgment. Direct hits below require grade 2. The denominator is the set of queries with a known direct answer.
 
