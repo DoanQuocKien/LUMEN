@@ -4,17 +4,7 @@
 
 The UIT development experiment uses 857 posts from the 6 December W2 snapshot (622 CTSV and 235 DAA). Each ranking returns posts. A match inside an attachment maps back to its parent post. This snapshot uses URL-path IDs and predates the OCR merge for 440 scanned PDFs. Scores from the rebuilt corpus with hashed IDs require separate reporting.
 
-We evaluate the same 50 development questions for every system. Each has one primary style: keyword phrases (K), natural questions (Q), informal or unaccented wording (N), time-sensitive questions (T), attachment-dependent questions (A), and out-of-scope requests (X). The development set includes synthetic drafts. The separate [candidate review](test_protocol_proposal.md) has no effect on development metrics. No test rankings enter this analysis.
-
-## Mixed-source test design
-
-The original worksheet contained 12 student posts, five human proposals and 133 generated items. Review removed eight items. The remaining 142 candidates include 10 student posts (7.04%), four human proposals (2.82%) and 128 AI-origin questions (90.14%). The primary styles are K 27, Q 28, N 22, T 22, A 28 and X 15. Editing preserves provenance. Some edits used W2 documents, which may increase lexical overlap. The combined score describes this mixture and cannot estimate performance on real student traffic.
-
-Five X questions (T129–T133) now ask about UIT services. Related material in the 857 searchable posts did not resolve the specific requests. This finding is limited by missing attachment text. X describes the scope of the corpus. A pool with no grade 2 receives the separate flag `no_answer`, even if some documents earn grade 1.
-
-After approval in [#56](https://github.com/DoanQuocKien/LUMEN/issues/56) and freeze, pool the top ten posts from each fixed system per query, deduplicate by parent post and judge blind on the 0–2 scale. Keep unresolved files pending. Apply the six metrics below to the entire frozen set and each source group, reporting denominators and judged coverage. Report grade-2 hits at ten for queries with a known direct answer and count pools without one separately. Interpret the two small human groups descriptively. Compare systems on matched queries using paired bootstrap intervals and a two-sided randomization test for nDCG@10.
-
-The figures below describe the earlier dev run. [PR #70](https://github.com/DoanQuocKien/LUMEN/pull/70) tracks the revised 50-query run with 1,135 first-round pairs. Its 240-pair review sample is a subset. Document exposure to AI suggestions and previous grades before claiming independent human agreement.
+We evaluate the same 50 development questions for every system. Each has one primary style: keyword phrases (K), natural questions (Q), informal or unaccented wording (N), time-sensitive questions (T), attachment-dependent questions (A), and out-of-scope requests (X). The development set includes synthetic drafts. The separate 150 test candidates include 133 AI-generated items. The current protocol restricts synthetic questions to development. Test eligibility and peer review remain open in [issue 56](https://github.com/DoanQuocKien/LUMEN/issues/56). No test rankings enter this analysis.
 
 ## Pooling and agreement
 
