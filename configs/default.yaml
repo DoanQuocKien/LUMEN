@@ -33,7 +33,7 @@ crawl:
       - /loai-bai-viet/huong-dan
       - pages
   crawl_delay_s: 10             # from robots.txt; do not lower
-  user_agent: "LUMEN-CS419-UIT student project (contact: <your-email>)"
+  user_agent: "LUMEN-CS419-UIT student project (contact: 24520556@gm.uit.edu.vn)"
   timeout_s: 30
   max_retries: 3
   window_years: 2               # decision pending (plan section 11.1)
