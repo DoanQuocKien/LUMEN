@@ -1,0 +1,29 @@
+qid	source	original_style	original_query	proposed_action	proposed_style	proposed_query
+T083	AI-generated draft	T	Lịch nhận thẻ sinh viên văn bằng hai khóa 2026	KEEP	T	Lịch nhận thẻ sinh viên văn bằng hai khóa 2026
+T084	AI-generated draft	T	Ngày thi Hệ điều hành của lớp liên thông khóa 2025 trong HK1	KEEP	T	Ngày thi Hệ điều hành của lớp liên thông khóa 2025 trong HK1
+T085	AI-generated draft	T	Đợt 2 học kỳ hè 2025–2026 mở đăng ký học phần ngày nào?	EDIT	T	Đợt hiệu chỉnh đăng ký học phần hè 2025–2026 mở lúc nào?
+T086	AI-generated draft	T	Hạn đăng ký pickleball Hội thao ĐHQG năm 2026	KEEP	T	Hạn đăng ký pickleball Hội thao ĐHQG năm 2026
+T087	AI-generated draft	T	HK1 2026–2027 phản hồi sai sót danh sách học bổng KKHT trước ngày nào?	EDIT	T	Theo thông báo số 2, hạn phản hồi danh sách đăng ký học bổng KKHT HK1 2026–2027 là ngày nào?
+T088	AI-generated draft	T	Khi nào sinh viên khóa 2025 học quốc phòng?	KEEP	T	Khi nào sinh viên khóa 2025 học quốc phòng?
+T089	AI-generated draft	T	Mốc cuối bổ sung hồ sơ chính sách HK2 2025–2026	KEEP	T	Mốc cuối bổ sung hồ sơ chính sách HK2 2025–2026
+T090	AI-generated draft	T	Lịch thi Anh văn cuối kỳ HK2 2025–2026	EDIT	A	Trong lịch thi phòng máy HK2 2025–2026, lớp Anh văn ENG01.Q210 thi ngày nào, ca mấy?
+T091	AI-generated draft	T	Ngày tổ chức lễ tốt nghiệp đợt 2 năm 2025	EDIT	T	Lễ tốt nghiệp đợt 2 năm 2025 của UIT diễn ra vào những ngày nào?
+T092	AI-generated draft	T	Kết quả xét gia hạn học phí HK2 2025–2026 có khi nào?	EDIT	T	Thông báo kết quả gia hạn học phí HK2 2025–2026 đầu tháng 2 được đăng ngày nào?
+T093	AI-generated draft	T	Lịch học bù dịp nghỉ Tết Dương lịch 2026	EDIT	T	Các lớp đã được duyệt dạy bù ngày 02 và 03/01/2026 dịp Tết Dương lịch học theo hình thức nào?
+T094	AI-generated draft	T	Hạn đăng ký ký túc xá năm học 2026–2027	EDIT	A	Theo thông báo 505 về KTX năm học 2026–2027, cổng đăng ký đóng lúc mấy giờ và ngày nào?
+T095	AI-generated draft	T	Đợt bổ sung BHYT 2026 nhận phản hồi sai bệnh viện đến ngày nào?	KEEP	T	Đợt bổ sung BHYT 2026 nhận phản hồi sai bệnh viện đến ngày nào?
+T096	AI-generated draft	T	Tháng nào thi bóng rổ nữ ở Hội thao ĐHQG năm 2026?	KEEP	T	Tháng nào thi bóng rổ nữ ở Hội thao ĐHQG năm 2026?
+T097	AI-generated draft	T	Lịch sinh hoạt đầu khóa cho sinh viên khóa 2025	REPLACE	Q	Buổi sinh hoạt công dân đầu khóa 2025 được tổ chức ở hội trường nào của UIT?
+T098	AI-generated draft	T	Thời hạn nộp chứng chỉ đợt 2 miễn Anh văn HK1 2025–2026	KEEP	T	Thời hạn nộp chứng chỉ đợt 2 miễn Anh văn HK1 2025–2026
+T099	AI-generated draft	T	Khi nào công bố thời khóa biểu đợt 2 HK2 2025–2026?	EDIT	T	Thông báo kết quả ĐKHP đợt 2 kèm TKB chính thức HK2 2025–2026 của chương trình chuẩn được đăng ngày nào?
+T100	AI-generated replacement	T	Khi nào bắt đầu khảo sát môn học HK2 2025–2026?	EDIT	T	Theo thông báo đầu tiên, khảo sát ý kiến sinh viên chính quy về giảng dạy HK2 2025–2026 bắt đầu từ ngày nào?
+T101	AI-generated draft	T	HK2 2024–2025 khi nào sinh viên được đánh giá rèn luyện?	EDIT	T	Lớp tổ chức họp xét điểm rèn luyện HK2 2024–2025 trong khoảng nào?
+T102	AI-generated replacement	T	Hạn đăng ký xét tốt nghiệp đợt 1 năm 2026	KEEP	T	Hạn đăng ký xét tốt nghiệp đợt 1 năm 2026
+T103	AI-generated draft	T	Thời hạn bổ sung minh chứng học bổng UIT Global HK1 2025–2026	REPLACE	Q	Kết quả xét bổ sung học bổng UIT Global được công bố theo chu kỳ nào?
+T113	AI-generated draft	A	Nếu sau buổi bảo vệ mới phát hiện thành viên hội đồng là người thân của sinh viên thì kết quả khóa luận xử lý thế nào?	EDIT	A	Nếu sau buổi bảo vệ mới phát hiện anh ruột của sinh viên là thành viên hội đồng khóa luận, kết quả xử lý thế nào?
+T120	AI-generated draft	A	Trong danh mục ngành cấp IV năm 2017, mã ngành An toàn thông tin là gì?	EDIT	K	mã ngành An toàn thông tin UIT
+T126	AI-generated draft	A	Theo quy định ngoại ngữ khóa 2018, được miễn một môn Anh văn thì các môn cấp thấp hơn được xử lý thế nào?	EDIT	A	Theo Quyết định 141 năm 2018 áp dụng từ khóa tuyển 2017, khi được miễn một môn tiếng Anh thì các môn cấp thấp hơn chưa học hoặc chưa đạt được xử lý ra sao?
+T128	AI-generated draft	A	Muốn học vượt môn mới trong kỳ hè cần điểm trung bình chung từ bao nhiêu?	EDIT	A	Khi đăng ký học vượt một học phần mới trong kỳ hè, ngoài thực tập doanh nghiệp và ngoại ngữ, ĐTBC tại thời điểm đăng ký phải đạt bao nhiêu?
+T146	AI-generated draft	T	han nop don hoc lai sau bao luu hk1 26 27	KEEP	T	han nop don hoc lai sau bao luu hk1 26 27
+T147	AI-generated replacement	T	HK1 2025–2026 nhận đơn xin tạm dừng học đến ngày nào?	EDIT	T	HK1 2025–2026, Phòng Đào tạo Đại học nhận đơn bảo lưu kết quả học tập đến ngày nào?
+T148	AI-generated draft	T	Khi nào sinh viên nhận bằng tốt nghiệp đợt 1 năm 2026?	EDIT	T	Đợt 1 năm 2026, sinh viên đăng ký xét tốt nghiệp tháng 3 đến nhận bằng vào các khung giờ nào trong tuần?

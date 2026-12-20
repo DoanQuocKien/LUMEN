@@ -2,9 +2,23 @@
 
 Use the QIDs in the [peer worksheet](../data/eval/test_peer_review.tsv). The notes below support query review only. Keep them separate from retrieval inputs and blind judging. The [protocol proposal](test_protocol_proposal.md) is still pending.
 
+## Follow-up on the 28 CHECK rows
+
+The [proposed revisions](w2_check_proposals.tsv) cover all 24 time-sensitive and four attachment questions marked CHECK by C. The original sheet records C's decisions. The public table contains proposed wording and labels only. The answer key and evidence URLs stay private. Keep proposals out of test runs and blind rating sheets.
+
+| Proposed action | Count | QIDs |
+|---|---:|---|
+| KEEP | 10 | T083, T084, T086, T088, T089, T095, T096, T098, T102, T146 |
+| EDIT | 16 | T085, T087, T090–T094, T099–T101, T113, T120, T126, T128, T147, T148 |
+| REPLACE | 2 | T097, T103 |
+
+T097 points outside the captured 2025 schedule and overlaps D006. T103 asks for a deadline absent from the rollout notice. Both proposed replacements change the information need. The local revision assigns Q to T097 and T103, A to T090 and T094 because the details occur in attachments, and K to T120 because the code occurs in HTML. The [two revised dev queries](w2_dev_revisions.tsv) belong only to the 50-query development pool. All 28 retain generated provenance and remain ineligible under the current rule in #56. The 75 unreviewed rows and 47 KEEP decisions are unchanged.
+
+Evidence uses the 857-post W2 snapshot identified in [the attachment notes](w2_attachment_evidence.md). Each source list starts with the parent page and includes the file link when applicable. The dates describe that snapshot. See also the [separate dev recheck](dev_recheck_w2.md).
+
 ## Attachment questions
 
-For T104–T128 and T150 use the [26 attachment checks](w2_attachment_evidence.md). The six follow-up checks were T111, T112, T117, T123, T125 and T127. Keep T113, T120, T126 and T128 open for clarification. In particular, check whether T120 actually requires the circular when the program page also supplies the code.
+For T104–T128 and T150 use the [26 attachment checks](w2_attachment_evidence.md). The six follow-up checks were T111, T112, T117, T123, T125 and T127. The [proposals](w2_check_proposals.tsv) address T113, T120, T126 and T128 pending human review. The program page also supplies the code requested in T120.
 
 ## Scope checks for X
 
@@ -34,5 +48,5 @@ The original working sheet contains leads for 106 of the other 114 candidates. S
 | T011, T012 | Look for lost-property procedures and grade appeals respectively. The tuition notice and graduate admissions session do not establish those procedures. |
 | T024, T028 | Distinguish award criteria from committee appointments and the hospital directory from the course catalog. |
 | T145 | Verify whether the exam postponement process allows medical certificates to be submitted online. An admissions document checklist does not resolve this. |
-| T146 | Check semester 1 of 2026–27. The previous lead covers semester 2 of 2025–26. |
-| T148 | Check the first graduation round of 2026. The previous lead covers the second round. |
+| T146 | The proposal targets the semester 1 notice for 2026–27. The previous lead covered semester 2 of 2025–26. |
+| T148 | The proposal links the first graduation round of 2026 and asks about collection hours. The previous lead covered the second round. |
