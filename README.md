@@ -47,6 +47,10 @@ pytest
 
 OCR also needs system packages: Tesseract with the `vie` language pack, and Poppler (for `pdf2image`).
 
+## Reproduce the results
+
+Start with the [evaluation guide](docs/reproduction.md) for the public Cranfield benchmark, local UIT runs, paired significance tests and report regeneration. The W2 first-round evaluation uses 50 dev questions and private historical grades. The OCR experiment uses a separate 39-query subset with mapped IDs. Check the required snapshot before scoring.
+
 ## Crawling rules
 
 `robots.txt` sets `Crawl-delay: 10` and disallows `/search/`.
