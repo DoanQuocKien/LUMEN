@@ -25,5 +25,6 @@ scipy>=1.11
 pandas>=2.1
 # config, demo, tests
 pyyaml>=6.0
+matplotlib>=3.8
 streamlit>=1.36
 pytest>=8.0

@@ -1,0 +1,11 @@
+{
+  "data/eval/queries_dev.tsv": "54d441480318ca730df5e75365a5dcc4dbb08609950054c78d3aa3f3c74bab34",
+  "data/eval/qrels_dev.txt": "b64b8f9d6e348720e51dcdd8aca5a786524e21bad1fb172bd26241ad3b181a51",
+  "data/interim/dev_first.txt": "4bd72ca3d5af9356efdc8b3ca4b23268311379a1e544058eb24dac341e5dc710",
+  "data/interim/S0_w2_review.trec": "82b3bd41bc72a8fcf734605d2f34f3106bee15368af8a61ba01c48e285e366f0",
+  "data/interim/S1_w2_review.trec": "b2e53d33b36b53790b1cec68ed65feaf599934b2e2db9e4c7e08e8fa33fc7f4d",
+  "data/interim/S2_w2_review.trec": "7d82538d94788f3705cce8da4499f28f87837303f6be9c4c59ba38794757837a",
+  "data/interim/S4_w2_review.trec": "4bab4dfb4ac04a435e6e4c21ba612c20218e3535c0737dbc3818581318e4a3c9",
+  "data/eval/intent_titles_review.tsv": "b72aa96f2eb154edeb2a615bb14a06fbda855cb2e10565e6588a76bd68a074cd",
+  "data/processed/w2/docs.jsonl": "2c22fdd0138e946c156bc4dc7bcd1acf981d64ab9e2f86faf0d04e8839b50f4b"
+}

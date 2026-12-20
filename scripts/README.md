@@ -46,3 +46,11 @@ to the same model revision, including the PyTorch weights and tokenizer.
 The command evaluates S1–S4 over all 225 queries. See
 `experiments/results/w4_cranfield.md` for the protocol and macro averages and
 `experiments/results/w4_cranfield.json` for per-query metrics and versions.
+
+## Demo (W4-2)
+
+```sh
+streamlit run src/lumen/app/demo.py
+```
+
+Query box, ranked links with date, snippet with highlighted terms, a "from PDF" badge when the snippet comes from attachment text, and side-by-side systems (S0, S2, S5). Student IDs and names are masked. S5 loads bge-m3 on first use.
