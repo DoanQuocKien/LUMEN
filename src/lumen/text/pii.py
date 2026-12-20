@@ -46,3 +46,8 @@ def scrub_student_rows(text: str) -> str:
             line = _NAME.sub("[ten]", MSSV.sub("********", line))
         out.append(line)
     return "\n".join(out)
+
+
+def looks_like_name_row(line: str) -> bool:
+    """A line that is only a person-style name (two or more capitalised words): possible wrapped student-list row."""
+    return _NAME.fullmatch(line.strip()) is not None
