@@ -1,27 +1,26 @@
-# Proposed amendment for the UIT test candidates (#56)
+# UIT mixed-source test protocol (#56, #57)
 
-**Pending team approval.** The [judging guidelines](judging_guidelines.md) still exclude generated drafts from the official test split. This proposal changes neither eligibility nor the frozen data. Keep the [candidate worksheet](../data/eval/test_peer_review.tsv) separate from `queries_test.tsv`.
+**Candidate review only.** B prepared option B for review. The team still needs to confirm course eligibility, approve the wording and record the freeze. Under option A, replace generated questions with independently sourced questions and repeat review.
 
-## What the team needs to decide
+## Audit trail
 
-Option A preserves the existing rule. Replace generated questions with independently sourced student questions, then repeat peer review before running retrieval.
+Start with the [150 original rows](../data/eval/test_peer_review.tsv). Join the [decision ledger](../data/eval/test_candidate_decisions.tsv) by QID, then use the [142 retained rows](../data/eval/test_candidates_142.tsv) for wording review. The source field describes the original row. The action describes what happened to it. All replacements in this version are AI-origin. The group field combines both AI origin tags for reporting.
 
-Option B retains the 150 candidates for a mixed-source evaluation, subject to course requirements and human review. The worksheet contains 12 trimmed student posts, 5 human proposals, 124 AI drafts and 9 AI replacements. Reviewing or editing a generated question does not change its origin. Some candidates were revised against W2 content. This can favor corpus vocabulary and overstate coverage.
+| Action relative to the original worksheet | Count |
+|---|---:|
+| KEEP | 104 |
+| EDIT | 20 |
+| REPLACE | 13 |
+| RELABEL without wording change | 5 |
+| DROP | 8 |
 
-## Proposed safeguards for option B
+- First half (#56) excluded T008, T012, T016, T036, T037, T049, T064 and T071. T004, T009, T011, T014 and T017 became X. T013 stays N.
+- Second half retained the 47 initial KEEP decisions at the peer-review stage. The [28 CHECK decisions](w2_check_proposals.tsv) contributed 10 keeps, 16 edits and two replacements.
+- Follow-up review replaced T019, T031, T045, T063, T068 and T069 and edited T046, T057, T059 and T077. T063 changed from N to A. T001, T025, T026, T035 and T140 stayed unchanged.
+- The latest review replaced T129–T133 with campus questions. T134 and every style in the preceding 142-row version are unchanged. Review these five new phrasings before freeze. The separate #68 rewrites are excluded.
 
-1. Record the team decision, date and reviewers in #56. Confirm that the course permits this change. If adopted, update the decision log, judging guidelines and report together before inspecting test rankings.
-2. Have a human check each candidate against its source, dev overlap, duplicate intent, personal data and assigned style. Verify the date and cohort for T, the HTML and attachment evidence for A, and the search scope for X. Keep relevance grades blind. Resolve CHECK, EDIT and REPLACE rows and record the outcome. KEEP alone cannot establish eligibility.
-3. Preserve a QID-to-source map and the original worksheet. Freeze only accepted queries, recalculate counts and record file hashes and the system configuration. If replacements change a question, verify its source and repeat review. Do not reuse judgments from a different question.
-4. Report the student-post, human-proposed and generated subsets separately with sample sizes. Treat the small human subsets descriptively. Label any combined score as a mixed-source result. Do not infer performance on real student traffic from this mixture. Report unanswerable cases separately from answerable retrieval.
-5. Run the fixed systems once after approval and freeze. Keep the pre-adjudication dev analysis separate. If approval or review is incomplete, report the test evaluation as pending.
+## Release criteria
 
-## Draft decision-log row if adopted
-
-| Date | Decision | Options considered | Reason | Owner |
-|---|---|---|---|---|
-| YYYY-MM-DD | Permit reviewed synthetic candidates for a separately disclosed mixed-source UIT evaluation under #56. Preserve original source tags and report subgroup counts and scores. | Replace all generated candidates with new student questions or retain reviewed candidates with provenance controls. | Independent student questions are scarce. Synthetic wording and corpus-informed edits limit external validity. | Team |
-
-## Draft limitation for the report
-
-The candidate set contained 12 trimmed student posts, 5 human proposals and 133 generated questions. Some generated questions were revised using W2 documents. This process may increase lexical overlap with indexed posts. The mixture does not estimate the distribution of real student searches. Report the final accepted counts and exclusions at freeze.
+1. Record the team decision and reviewers in #56. Individual label review has been reported. Confirm final wording, privacy, source, overlap and [W2 evidence](test_query_review_w2.md) separately. Resolve uncertain scans or diagrams before assigning final grades.
+2. Follow the [judging guidelines](judging_guidelines.md). Archive a manifest with eligible IDs, source counts, file hashes and fixed system configurations. Fourteen texts overlap the 18 legacy questions. Keep releases separate even when QIDs coincide.
+3. Run fixed systems once after freeze. Keep answer keys private. Report the [evaluation method](report_evaluation_section.md#mixed-source-test-design) and recalculate counts on the released version. If approval is incomplete, report test evaluation as pending.

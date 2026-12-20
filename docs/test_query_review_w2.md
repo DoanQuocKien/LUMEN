@@ -22,6 +22,22 @@ For T104–T128 and T150 use the [26 attachment checks](w2_attachment_evidence.m
 
 ## Scope checks for X
 
+### Current T129–T133
+
+The [current questions](../data/eval/test_candidates_142.tsv) retain X. Count distinct parent posts using the normalization below on titles, bodies and extracted attachment text only. These are topic or phrase matches. No direct answer was located in the inspected text. Recheck after OCR changes.
+
+| QID | Search terms | Posts | Why the match falls short |
+|---|---|---:|---|
+| T129 | EAP, eduroam, Wi-Fi, wifi, 802.1X, PEAP | 5 | Wi-Fi mentions omit Android authentication settings. |
+| T130 | mất vé, nhà xe, bãi xe, vé giữ xe, thẻ giữ xe, vé gửi xe | 3 | Parking instructions omit proof required after losing a ticket. |
+| T131 | MATLAB, MathWorks | 2 | Course software lists omit licensing terms. |
+| T132 | cầu lông, mượn vợt, thuê vợt, dụng cụ thể thao | 6 | Events and equipment advice give no racket loan location. |
+| T133 | tủ gửi đồ, tủ đựng đồ, tủ cá nhân, ngăn tủ, locker, gửi đồ qua đêm | 1 | Accent folding matched “thư từ cá nhân”, unrelated to overnight storage. |
+
+### Original worksheet scope checks
+
+The following T129–T133 rows refer only to superseded wording. T134–T138 remain unchanged.
+
 The table counts distinct parent posts in the 857-post W2 snapshot that contain at least one listed phrase. For each post, join the title, body, attachment filenames and extracted texts with spaces. Lowercase, remove accents, map đ to d and replace runs of non-ASCII-alphanumeric characters with a space. Match complete token sequences. Count each post once across the phrases for that row. The worksheet uses a narrower term list and reports individual counts.
 
 Open the numbered posts to check the context. For example, folding can match “nha khoa” inside “nhà khoa học”. A term hit alone cannot determine a relevance grade. Scans without extracted text remain outside this check. Review plausible scans and general rules before concluding that an answer is absent.

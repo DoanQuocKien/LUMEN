@@ -1,0 +1,143 @@
+qid	query	style	source	group
+T001	thủ tục cấp giấy chứng nhận sinh viên	K	AI-generated replacement	AI
+T002	Cho em hỏi 55 đrl thì có đủ để xét học bổng k ạ	N	student post	student post
+T003	Cơ sở dữ liệu cuối kì thực hành thi máy trường hay máy cá nhân	Q	student post	student post
+T004	địa chỉ thường trú thuộc diện an toàn khu (AK) thì có cần đóng bảo hiểm y tế không?	X	student post	student post
+T005	đơn xin miễn giảm học phí và đơn hỗ trợ chính sách giáo dục cho sinh viên người dân tộc thiểu số	K	student post	student post
+T006	kì này mình đc khen thưởng thì việc xét +đrl tính cho kỳ này hay kỳ sau ạ	N	student post	student post
+T007	cho e hỏi là điểm TOEIC, IELTS,VSTEP bao nhiêu đê pass	N	student post	student post
+T009	1012 dgnl + giải nhất tỉnh thì có vào dc tài năng attt ch ạ	X	student post	student post
+T010	Đã có thông tin gì về học bổng 179 đối với diện vi mạch bán dẫn chưa?	T	student post	student post
+T011	thường đồ vật để quên trong phòng hc sẽ đc đem đi đâu	X	student post	student post
+T013	có đc dùng tool khi dkhp ko	N	human proposed	human proposed
+T014	làm sao để đki thi ICPC?	X	human proposed	human proposed
+T015	hạn nộp chứng chỉ tiếng anh để pass tiếng anh đầu vào là khi nào?	T	student post	student post
+T017	Tài khoản thư viện trường kiếm ở đâu?	X	human proposed	human proposed
+T018	ngành Công nghệ Thông tin Việt-Nhật	K	human proposed	human proposed
+T019	mẫu đơn cam kết miễn giảm học phí	K	AI-generated draft	AI
+T020	đăng ký học phần thay thế	K	AI-generated draft	AI
+T021	điều kiện học ngành thứ hai	K	AI-generated draft	AI
+T022	thủ tục chuyển ngành nội bộ	K	AI-generated draft	AI
+T023	bản sao bằng tốt nghiệp	K	AI-generated draft	AI
+T024	tiêu chí sinh viên năm tốt	K	AI-generated draft	AI
+T025	hồ sơ tạm hoãn nghĩa vụ	K	AI-generated draft	AI
+T026	đối tượng vay tín dụng học tập	K	AI-generated draft	AI
+T027	bảo hiểm tai nạn tự nguyện	K	AI-generated draft	AI
+T028	danh mục bệnh viện khám ban đầu	K	AI-generated draft	AI
+T029	hỗ trợ sinh viên bị thiên tai	K	AI-generated draft	AI
+T030	lịch trực phòng đào tạo	K	AI-generated draft	AI
+T031	cự ly chạy việt dã nam nữ UIT	K	AI-generated draft	AI
+T032	hướng dẫn nộp khóa luận	K	AI-generated draft	AI
+T033	quy đổi điểm hệ chữ	K	AI-generated draft	AI
+T034	cách tính tín chỉ tích lũy	K	AI-generated draft	AI
+T035	trợ cấp sinh viên mồ côi	K	AI-generated draft	AI
+T038	điều lệ giải bóng chuyền nữ	K	AI-generated draft	AI
+T039	tiêu chuẩn giấy khen cấp trường	K	AI-generated draft	AI
+T040	cấp lại mật khẩu cổng đào tạo	K	AI-generated draft	AI
+T041	Em chuyển chỗ trọ thì cập nhật địa chỉ ngoại trú ở đâu?	Q	AI-generated draft	AI
+T042	Em có thể nhờ bạn nhận bằng tốt nghiệp hộ không?	Q	AI-generated draft	AI
+T043	Nếu bảng điểm bị sai ngày sinh thì liên hệ ai?	Q	AI-generated draft	AI
+T044	Em có được dùng một chứng chỉ để xin miễn hai môn không?	Q	AI-generated draft	AI
+T045	Hết thời hạn hiệu chỉnh đăng ký học phần, em có được rút môn đã đăng ký không?	Q	AI-generated draft	AI
+T046	Lớp em đăng ký bị hủy vì không đủ sinh viên, em có thể đăng ký lại vào lớp nào trong đợt hiệu chỉnh?	Q	AI-generated draft	AI
+T047	Em muốn chuyển từ làm khóa luận sang học môn thay thế thì nộp đơn ở đâu?	Q	AI-generated draft	AI
+T048	Sinh viên trao đổi xin công nhận tín chỉ ở bước nào?	Q	AI-generated draft	AI
+T050	Em xin học lại sau khi thôi học được không?	Q	AI-generated draft	AI
+T051	Em có được dự lễ tốt nghiệp khác đợt xét của mình không?	Q	AI-generated draft	AI
+T052	Em đổi tên trên căn cước thì sửa hồ sơ ở đâu?	Q	AI-generated draft	AI
+T053	Muốn phản ánh cuộc gọi giả danh công an thì liên hệ bộ phận nào?	Q	AI-generated draft	AI
+T054	Em có cần mua lại BHYT nếu thẻ cũ còn hạn?	Q	AI-generated draft	AI
+T055	Nhà trường xác nhận khoản vay ngân hàng cho sinh viên thế nào?	Q	AI-generated draft	AI
+T056	Đi tình nguyện có cần nộp minh chứng để cộng điểm không?	Q	AI-generated draft	AI
+T057	Khi xét học bổng ngoài ngân sách, hội đồng căn cứ vào tiêu chuẩn do bên nào đưa ra?	Q	AI-generated draft	AI
+T058	Nếu học hai ngành thì khoa nào xét rèn luyện cho em?	Q	AI-generated draft	AI
+T059	Đội bóng rổ 3x3 tại UIT Sports 2026 có được thay vận động viên trong lúc giải đang diễn ra không?	Q	AI-generated draft	AI
+T060	Em nghỉ buổi khám sức khỏe đầu khóa thì khám bổ sung ở đâu?	Q	AI-generated draft	AI
+T061	Thẻ sinh viên mới chưa có ảnh thì phải báo cho ai?	Q	AI-generated draft	AI
+T062	Học kỳ hè có tính vào thời gian đào tạo tối đa không?	Q	AI-generated draft	AI
+T063	Theo tài liệu về chức năng các phòng ban, phòng nào phụ trách dịch bảng điểm do trường cấp sang tiếng Anh?	A	AI-generated replacement	AI
+T065	mat mk mail sv thi hoi ai	N	AI-generated draft	AI
+T066	hk he co dc hoc cai thien ko	N	AI-generated draft	AI
+T067	em rot av1 thi dk av2 dc k	N	AI-generated draft	AI
+T068	muon xin thoi hoc thi nop don o phong nao	N	AI-generated replacement	AI
+T069	sv dang hoc dc dung toi da bao nhieu gb chung cho outlook va onedrive	N	AI-generated replacement	AI
+T070	muon doi lop thuc hanh tren dkhp	N	AI-generated draft	AI
+T072	xin bao luu ket qua trung tuyen dc ko	N	AI-generated replacement	AI
+T073	cap nhat cccd tren web nao v	N	AI-generated draft	AI
+T074	nop tre hp co bi huy lop k	N	AI-generated draft	AI
+T075	xin giay gioi thieu tt o dau	N	AI-generated draft	AI
+T076	co hb ngoai ngan sach cho tan sv ko	N	AI-generated draft	AI
+T077	hd tinh nguyen ngoai truong bi thieu drl thi gui qua form nao	N	AI-generated draft	AI
+T078	bhyt sai ngay sinh thi sua dau	N	AI-generated draft	AI
+T079	xin hoan thi vi benh can gi	N	AI-generated draft	AI
+T080	dk o lai ktx he dc k	N	AI-generated draft	AI
+T081	ctdt nganh khdl co may tc	N	AI-generated draft	AI
+T082	sv vb2 co dc da hoi thao k	N	AI-generated draft	AI
+T083	Lịch nhận thẻ sinh viên văn bằng hai khóa 2026	T	AI-generated draft	AI
+T084	Ngày thi Hệ điều hành của lớp liên thông khóa 2025 trong HK1	T	AI-generated draft	AI
+T085	Đợt hiệu chỉnh đăng ký học phần hè 2025–2026 mở lúc nào?	T	AI-generated draft	AI
+T086	Hạn đăng ký pickleball Hội thao ĐHQG năm 2026	T	AI-generated draft	AI
+T087	Theo thông báo số 2, hạn phản hồi danh sách đăng ký học bổng KKHT HK1 2026–2027 là ngày nào?	T	AI-generated draft	AI
+T088	Khi nào sinh viên khóa 2025 học quốc phòng?	T	AI-generated draft	AI
+T089	Mốc cuối bổ sung hồ sơ chính sách HK2 2025–2026	T	AI-generated draft	AI
+T090	Trong lịch thi phòng máy HK2 2025–2026, lớp Anh văn ENG01.Q210 thi ngày nào, ca mấy?	A	AI-generated draft	AI
+T091	Lễ tốt nghiệp đợt 2 năm 2025 của UIT diễn ra vào những ngày nào?	T	AI-generated draft	AI
+T092	Thông báo kết quả gia hạn học phí HK2 2025–2026 đầu tháng 2 được đăng ngày nào?	T	AI-generated draft	AI
+T093	Các lớp đã được duyệt dạy bù ngày 02 và 03/01/2026 dịp Tết Dương lịch học theo hình thức nào?	T	AI-generated draft	AI
+T094	Theo thông báo 505 về KTX năm học 2026–2027, cổng đăng ký đóng lúc mấy giờ và ngày nào?	A	AI-generated draft	AI
+T095	Đợt bổ sung BHYT 2026 nhận phản hồi sai bệnh viện đến ngày nào?	T	AI-generated draft	AI
+T096	Tháng nào thi bóng rổ nữ ở Hội thao ĐHQG năm 2026?	T	AI-generated draft	AI
+T097	Buổi sinh hoạt công dân đầu khóa 2025 được tổ chức ở hội trường nào của UIT?	Q	AI-generated draft	AI
+T098	Thời hạn nộp chứng chỉ đợt 2 miễn Anh văn HK1 2025–2026	T	AI-generated draft	AI
+T099	Thông báo kết quả ĐKHP đợt 2 kèm TKB chính thức HK2 2025–2026 của chương trình chuẩn được đăng ngày nào?	T	AI-generated draft	AI
+T100	Theo thông báo đầu tiên, khảo sát ý kiến sinh viên chính quy về giảng dạy HK2 2025–2026 bắt đầu từ ngày nào?	T	AI-generated replacement	AI
+T101	Lớp tổ chức họp xét điểm rèn luyện HK2 2024–2025 trong khoảng nào?	T	AI-generated draft	AI
+T102	Hạn đăng ký xét tốt nghiệp đợt 1 năm 2026	T	AI-generated replacement	AI
+T103	Kết quả xét bổ sung học bổng UIT Global được công bố theo chu kỳ nào?	Q	AI-generated draft	AI
+T104	Trong quy chế tín chỉ, học phần tự chọn được định nghĩa thế nào?	A	AI-generated draft	AI
+T105	Khóa 2026 được xét miễn môn tiếng Anh trong mấy học kỳ đầu?	A	AI-generated draft	AI
+T106	Xem xong danh sách lớp đã chọn thì bấm nút đăng ký ở bước mấy?	A	AI-generated draft	AI
+T107	Theo quy chế thi tập trung, ai chịu trách nhiệm nhân đề thi?	A	AI-generated draft	AI
+T108	Theo quy chế tín chỉ, một tín chỉ thực tập doanh nghiệp tương ứng mấy tuần?	A	AI-generated draft	AI
+T109	Một tín chỉ thực hành tại phòng máy gồm bao nhiêu tiết theo quy chế tín chỉ?	A	AI-generated draft	AI
+T110	Một năm đào tạo từ xa được chia thành mấy học kỳ?	A	AI-generated draft	AI
+T111	Theo Bảng 2 cho khóa 2016, TOEIC Nghe và Đọc bao nhiêu điểm thì được miễn Anh văn 1?	A	AI-generated draft	AI
+T112	Theo cẩm nang khóa 2017, muốn làm lại thẻ sinh viên thì vào mục nào trên website CTSV?	A	AI-generated draft	AI
+T113	Nếu sau buổi bảo vệ mới phát hiện anh ruột của sinh viên là thành viên hội đồng khóa luận, kết quả xử lý thế nào?	A	AI-generated draft	AI
+T114	Sinh viên tự xin ra khỏi chương trình tài năng phải hoàn lại bao nhiêu học bổng?	A	AI-generated draft	AI
+T115	Lớp ngoài giờ hành chính thường cần tối thiểu bao nhiêu người đăng ký để được mở?	A	AI-generated draft	AI
+T116	Sinh viên chương trình tiên tiến xem giờ và địa điểm làm việc của cố vấn học tập ở đâu?	A	AI-generated draft	AI
+T117	Bảng chuyển đổi chứng chỉ của hệ tài năng tính TOEFL iBT 115 được mấy điểm?	A	AI-generated draft	AI
+T118	Đơn vị tổ chức thi dùng mẫu nào để lập sổ bàn giao bài thi và bảng điểm?	A	AI-generated draft	AI
+T119	Theo quy định khóa 2019, Trung tâm Ngoại ngữ tổ chức mấy đợt kiểm tra năng lực tiếng Anh mỗi năm?	A	AI-generated draft	AI
+T120	mã ngành An toàn thông tin UIT	K	AI-generated draft	AI
+T121	Hướng dẫn đăng ký học phần ghi sinh viên dùng tài khoản nào để đăng nhập?	A	AI-generated draft	AI
+T122	Nếu bị hủy ĐKHP thì số tín chỉ học kỳ đó được tính thế nào?	A	AI-generated draft	AI
+T123	Trong bảng chuẩn tốt nghiệp khóa 2026, hệ chuẩn cần VSTEP bậc mấy?	A	AI-generated draft	AI
+T124	Nếu thuộc hai diện giảm định mức coi thi thì được cộng hai mức không?	A	AI-generated draft	AI
+T125	Theo quy định áp dụng từ khóa 2017, sinh viên hệ đại trà có IELTS 3.5 được miễn môn Anh văn nào?	A	AI-generated draft	AI
+T126	Theo Quyết định 141 năm 2018 áp dụng từ khóa tuyển 2017, khi được miễn một môn tiếng Anh thì các môn cấp thấp hơn chưa học hoặc chưa đạt được xử lý ra sao?	A	AI-generated draft	AI
+T127	Trong vi học phần Cơ sở toán (LA-MU07) của Đại số tuyến tính, bài trắc nghiệm cuối kỳ chiếm bao nhiêu phần trăm điểm?	A	AI-generated draft	AI
+T128	Khi đăng ký học vượt một học phần mới trong kỳ hè, ngoài thực tập doanh nghiệp và ngoại ngữ, ĐTBC tại thời điểm đăng ký phải đạt bao nhiêu?	A	AI-generated draft	AI
+T129	Em dùng Android thì chọn phương thức EAP nào để kết nối Wi-Fi ở UIT?	X	AI-generated draft	AI
+T130	Em làm mất vé gửi xe máy ở UIT thì cần giấy tờ gì để lấy xe ra?	X	AI-generated draft	AI
+T131	Sinh viên UIT có được trường cấp bản quyền MATLAB miễn phí không?	X	AI-generated draft	AI
+T132	Ở UIT có chỗ nào cho sinh viên mượn vợt cầu lông sau giờ học không?	X	AI-generated draft	AI
+T133	Thư viện UIT có cho sinh viên để đồ trong tủ qua đêm không?	X	AI-generated draft	AI
+T134	Sinh viên thú y phải hoàn thành bao nhiêu ca tiêm thực hành?	X	AI-generated draft	AI
+T135	Nộp portfolio tốt nghiệp ngành điêu khắc cần ảnh mấy góc?	X	AI-generated draft	AI
+T136	Đổi bệnh viện thực tập nha khoa giữa kỳ được không?	X	AI-generated draft	AI
+T137	Xin phúc khảo phần thi thanh nhạc cần bản thu âm không?	X	AI-generated draft	AI
+T138	Đồ án quy hoạch đô thị có bắt buộc nộp mô hình vật lý không?	X	AI-generated draft	AI
+T139	điều kiện đăng ký làm trợ giảng	K	AI-generated draft	AI
+T140	hướng dẫn xử lý mất tài sản trong trường	K	AI-generated draft	AI
+T141	mẫu đơn xin xác nhận hoàn thành chương trình	K	AI-generated draft	AI
+T142	Em đổi ngành thì các môn đã đậu được chuyển điểm thế nào?	Q	AI-generated draft	AI
+T143	Em được xét học bổng hai nơi cùng lúc thì báo trường ra sao?	Q	AI-generated draft	AI
+T144	Học môn thay thế có cần xin ý kiến cố vấn trước không?	Q	AI-generated draft	AI
+T145	co the nop giay kham benh online de hoan thi ko	N	AI-generated draft	AI
+T146	han nop don hoc lai sau bao luu hk1 26 27	T	AI-generated draft	AI
+T147	HK1 2025–2026, Phòng Đào tạo Đại học nhận đơn bảo lưu kết quả học tập đến ngày nào?	T	AI-generated replacement	AI
+T148	Đợt 1 năm 2026, sinh viên đăng ký xét tốt nghiệp tháng 3 đến nhận bằng vào các khung giờ nào trong tuần?	T	AI-generated draft	AI
+T149	Theo quy chế đào tạo 2022, học kỳ hè được đăng ký tối đa bao nhiêu tín chỉ theo mức thông thường?	Q	AI-generated replacement	AI
+T150	Theo quy định tổ chức thi, nội dung đề phải thể hiện yêu cầu nào của đề cương môn học?	A	AI-generated draft	AI
