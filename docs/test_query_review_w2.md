@@ -49,4 +49,4 @@ The original working sheet contains leads for 106 of the other 114 candidates. S
 | T024, T028 | Distinguish award criteria from committee appointments and the hospital directory from the course catalog. |
 | T145 | Verify whether the exam postponement process allows medical certificates to be submitted online. An admissions document checklist does not resolve this. |
 | T146 | The proposal targets the semester 1 notice for 2026–27. The previous lead covered semester 2 of 2025–26. |
-| T148 | The proposal links the first graduation round of 2026 and asks about collection hours. The previous lead covered the second round. |
+| T148 | The proposal targets the first graduation round of 2026 and asks about collection hours. The previous lead covered the second round. |
