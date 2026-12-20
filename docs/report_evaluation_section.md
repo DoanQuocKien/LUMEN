@@ -17,7 +17,7 @@ S4 scored higher than S2 on 21 questions, lower on 19 and tied on 10. The size o
 
 We ranked 857 posts from the 6 December W2 snapshot (622 CTSV and 235 DAA). Matches in attachments map to the parent post. This snapshot uses URL-path IDs and predates the corpus-wide OCR merge. The [separate OCR experiment](../experiments/results/w4_judged_coverage.md) uses mapped IDs and 39 queries with known positives. The two experiments differ in population and judgments as well as indexing.
 
-The development set contains eight keyword phrases (K), ten natural questions (Q), ten informal or unaccented queries (N), nine time-sensitive queries (T), six attachment-dependent queries (A) and seven out-of-scope queries (X). It includes synthetic drafts. The 150 candidate test questions remain separate under the [test eligibility protocol discussion](https://github.com/DoanQuocKien/LUMEN/issues/56). No test rankings enter these results.
+The development set contains eight keyword phrases (K), ten natural questions (Q), ten informal or unaccented queries (N), nine time-sensitive queries (T), six attachment-dependent queries (A) and seven out-of-scope queries (X). It includes synthetic drafts. [PR #57](https://github.com/DoanQuocKien/LUMEN/pull/57) retained 142 of 150 candidates (10 student posts, four human proposals and 128 AI-origin questions). They remain separate under the [test eligibility protocol discussion](https://github.com/DoanQuocKien/LUMEN/issues/56). No test rankings enter these results.
 
 Two queries were replaced and pooled again at depth ten per system. The other 48 retained their text, grades and rankings.
 
@@ -34,7 +34,7 @@ The revised pool contains 48 direct answers (grade 2), 177 partially useful post
 
 B reviewed the original AI-assisted judgments. On 2026-12-20, B approved all 43 AI-assisted replacement grades unchanged for the first round. For D048_v3, OCR of 12 distinct PDFs across four posts confirmed the four provisional zeros. This check informed judging only. The indexed text and saved rankings were unchanged.
 
-The independent sample still covers 240 pairs from ten unchanged queries. [Issue 58](https://github.com/DoanQuocKien/LUMEN/issues/58) tracks the second review. No estimate of independent human agreement is available. Keep the original grades and any suggestions hidden during blind judging, record previous exposure, compute unweighted Cohen’s kappa on aligned ratings before discussion, then adjudicate and rerun the evaluation.
+The second-review sample covers 240 pairs from ten unchanged queries. [Issue 58](https://github.com/DoanQuocKien/LUMEN/issues/58) tracks the second review. No estimate of independent human agreement is available. The reviewer reported a mix of manual ratings, rule-based assignments and AI suggestions with varying levels of human review. Record exposure to prior grades and suggestions, exclude pending pairs and report unweighted Cohen’s kappa by method before adjudication. Preserve the first round and rerun evaluation on a separate adjudicated release.
 
 ## What changed the S2–S4 comparison?
 
