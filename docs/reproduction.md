@@ -36,6 +36,8 @@ python scripts/evaluate_cranfield.py --model-dir data/interim/bge-m3-5617a9f
 
 Use the BGE-M3 revision recorded in [the published JSON](../experiments/results/w4_cranfield.json). The evaluator verifies the weights. Compare the [summary](../experiments/results/w4_cranfield.md) with the JSON means and 225 per-query records for each system. The Cranfield evaluator applies its own relevance convention. Keep the UIT judgments separate.
 
+For the rubric, use each system's mean fields `ap` (MAP), `full_precision`, `full_recall` and `full_f1`. Each search requests 1,400 documents. The denominator for precision is `full_count`, the actual number returned for that query. Recall uses all known grade 1–4 documents. Average the per-query F1 values directly. The `positive_*` and `topK_*` fields describe supplementary selections.
+
 ## 3. Original UIT development runs
 
 For fresh W2 rankings, supply the archived URL-path corpus at `data/processed/w2/docs.jsonl`. The command below stops if it is missing because the retrieval CLI can otherwise fall back to a listing. S4 requires the local model folder in this example. Use an empty output directory to keep new runs distinct from the four historical runs.
