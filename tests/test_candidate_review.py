@@ -55,3 +55,25 @@ def test_candidate_distribution_and_uit_replacements():
         assert rows[qid]["style"] == decisions[qid]["original_style"] == "X"
         assert "UIT" in rows[qid]["query"]
     assert decisions["T134"]["action"] == "KEEP"
+
+
+def test_reviewer_evidence_is_separate_from_current_wording():
+    peer = keyed("test_peer_review.tsv")
+    confirmed = set("T013 T019 T031 T045 T046 T057 T059 T063 T068 T069".split())
+    for qid, row in keyed("test_candidate_decisions.tsv").items():
+        reviewer = peer[qid]["reviewer"]
+        if qid >= "T076":
+            assert reviewer == "Kien"
+        elif qid in confirmed or row["action"] == "DROP" or not row["source"].startswith("AI-"):
+            reviewer = "Hoang"
+        else:
+            reviewer = "unconfirmed"
+        assert row["reviewer"] == reviewer
+        expected = "pending"
+        if row["action"] == "DROP":
+            expected = "n/a"
+        elif qid in confirmed:
+            expected = "Hoang"
+        elif "T129" <= qid <= "T133":
+            expected = "Bao"
+        assert row["wording_confirmed_by"] == expected

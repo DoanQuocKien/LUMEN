@@ -24,3 +24,26 @@ Start with the [150 original rows](../data/eval/test_peer_review.tsv). Join the 
 1. Record the team decision and reviewers in #56. Individual label review has been reported. Confirm final wording, privacy, source, overlap and [W2 evidence](test_query_review_w2.md) separately. Resolve uncertain scans or diagrams before assigning final grades.
 2. Follow the [judging guidelines](judging_guidelines.md). Archive a manifest with eligible IDs, source counts, file hashes and fixed system configurations. Fourteen texts overlap the 18 legacy questions. Keep releases separate even when QIDs coincide.
 3. Run fixed systems once after freeze. Keep answer keys private. Report the [evaluation method](report_test_methodology.md) and recalculate counts on the released version. If approval is incomplete, report test evaluation as pending.
+
+## Reviewer evidence and unresolved wording
+
+The ledger's `reviewer` identifies the person who reviewed the original candidate or decision. It does not confer approval of the final version. Kiên reviewed T076–T150 in the peer worksheet, including 28 CHECK rows. Hoàng [reported the first-half decisions](https://github.com/DoanQuocKien/LUMEN/issues/56#issuecomment-7882896930) for the non-generated entries and drops, then [confirmed T013 and nine revisions](https://github.com/DoanQuocKien/LUMEN/issues/56#issuecomment-7885916071). For 44 retained AI-origin rows, [the group confirmation](https://github.com/DoanQuocKien/LUMEN/issues/56#issuecomment-7883995354) does not name the individual reviewer. These rows say `unconfirmed`. Record a name when evidence becomes available.
+
+`wording_confirmed_by` records explicit confirmations of current text only. Bảo confirmed T129–T133. Other entries without explicit confirmation say `pending`, or `n/a` for drops. Neither field freezes the mixed-source set.
+
+### Comparison with [#68](https://github.com/DoanQuocKien/LUMEN/pull/68)
+
+The eight draft rewrites were compared by QID against the 142-row sheet. No wording changes were applied.
+
+| QID | Recommendation for review |
+|---|---|
+| T045 | Keep #57. The draft asks about refunds instead of withdrawal eligibility after the adjustment deadline. |
+| T046 | Keep #57. The draft omits low enrollment and the adjustment period and asks about switching subjects. |
+| T057 | Keep #57. Applicant eligibility differs from who sets the criteria. |
+| T048 | Equivalent request for the credit recognition step. Optional phrasing change. |
+| T053 | Equivalent contact request for an impersonation call. Optional phrasing change. |
+| T055 | Equivalent request for the university's loan confirmation procedure. Optional phrasing change. |
+| T056 | Equivalent evidence requirement for volunteer credit. Optional phrasing change. |
+| T060 | Equivalent location request for a missed health check. Optional phrasing change. |
+
+Keep AI provenance for any adopted rewrite and obtain fresh confirmation for the new text.
