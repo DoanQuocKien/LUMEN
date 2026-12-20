@@ -7,5 +7,11 @@
   "data/interim/S2_w2_review.trec": "7d82538d94788f3705cce8da4499f28f87837303f6be9c4c59ba38794757837a",
   "data/interim/S4_w2_review.trec": "4bab4dfb4ac04a435e6e4c21ba612c20218e3535c0737dbc3818581318e4a3c9",
   "data/eval/intent_titles_review.tsv": "b72aa96f2eb154edeb2a615bb14a06fbda855cb2e10565e6588a76bd68a074cd",
-  "data/processed/w2/docs.jsonl": "2c22fdd0138e946c156bc4dc7bcd1acf981d64ab9e2f86faf0d04e8839b50f4b"
+  "data/processed/w2/docs.jsonl": "2c22fdd0138e946c156bc4dc7bcd1acf981d64ab9e2f86faf0d04e8839b50f4b",
+  "data/interim/w2_dev/dev50/queries_dev.tsv": "655a82bc6d4bcc4cd7c5b4d01dba82f475bfda13af10578aa6a8db425f0dd0bc",
+  "data/interim/w2_dev/dev50/qrels_dev.txt": "90c2904d7509af813cad111788b2c6cbcc7c7d8347fe99bc87b2d5871df3a143",
+  "data/interim/w2_dev/dev50/S0_dev50.trec": "8adaa51c0d95ccf7d4adfce06da88665f03dcd70f1d6e30335c856c1a5551e58",
+  "data/interim/w2_dev/dev50/S1_dev50.trec": "97fd6634fd64deb946f437378f3b315ff3455ef14c09fec83cf184d5c6b7da66",
+  "data/interim/w2_dev/dev50/S2_dev50.trec": "c6e59cd69695169432e9a3de929b84a494aaea2ccf18aea3e21c4deaeb07ed97",
+  "data/interim/w2_dev/dev50/S4_dev50.trec": "43f98a7459b0d28526e4c23aed586a996cf65a45fd994e724aabde20294c9025"
 }

@@ -7,7 +7,7 @@ Run these commands in PowerShell from the repository root after [setup](../READM
 | Experiment | Required inputs | Population |
 |---|---|---|
 | Standard Cranfield | Public collection and BGE-M3 weights for S4 | 225 English queries |
-| UIT W2 first round | Saved W2 rankings and URL-path judgments | All 50 dev queries |
+| UIT W2 revised development set | Original and revised rankings, queries and URL-path judgments | 50 queries including D040_v2 and D048_v3, 1,135 judgments |
 | UIT rebuilt corpus | OCR-enriched documents, duplicate map and mapped judgments | 39 dev queries with known positives in the published comparison |
 
 The UIT snapshots both contain 857 posts. Their document IDs, attachment text, deduplication and judging coverage differ. An unmatched ID counts as an unjudged hit, so check the IDs before interpreting scores. Do not use the difference between these experiments to estimate the effect of OCR.
@@ -36,7 +36,7 @@ python scripts/evaluate_cranfield.py --model-dir data/interim/bge-m3-5617a9f
 
 Use the BGE-M3 revision recorded in [the published JSON](../experiments/results/w4_cranfield.json). The evaluator verifies the weights. Compare the [summary](../experiments/results/w4_cranfield.md) with the JSON means and 225 per-query records for each system. The Cranfield evaluator applies its own relevance convention. Keep the UIT judgments separate.
 
-## 3. UIT development runs
+## 3. Original UIT development runs
 
 For fresh W2 rankings, supply the archived URL-path corpus at `data/processed/w2/docs.jsonl`. The command below stops if it is missing because the retrieval CLI can otherwise fall back to a listing. S4 requires the local model folder in this example. Use an empty output directory to keep new runs distinct from the four historical runs.
 
@@ -67,15 +67,52 @@ python -m lumen.eval.run --queries $queries --qrels data/eval/qrels_dev.txt --ru
 
 Read the overall and per-style rows. The CLI reports the bootstrap interval for the run mean and the two-sided paired randomization test for S4 minus S2 on nDCG@10. The interval for the paired difference is a separate calculation in the W4 report. Queries missing from the qrels are excluded. A judged query missing from the ranking scores zero.
 
-## 4. Rebuild the exact W2 report
+## 4. Rebuild the revised W2 report
 
-Use the version of [PR #64](https://github.com/DoanQuocKien/LUMEN/pull/64) containing `scripts/w4_inputs.json`. Keep its original queries and 756 judgments. The first judge also needs the private 1,141-pair file `data/interim/dev_first.txt` and the four archived runs `{S0,S1,S2,S4}_w2_review.trec` in the same directory. Do not replace them with fresh rankings. Do not distribute first-round grades to the second judge.
+The [evaluation section](report_evaluation_section.md) and [case analysis](report_error_analysis.md) use the published first round that replaces D040 and D048. The report includes a historical comparison, so keep both input sets. Independent judges should receive only the blank assignment and instructions.
+
+| Directory | Files | Purpose |
+|---|---|---|
+| `data/eval/` | `queries_dev.tsv`, `qrels_dev.txt` | Original 50 queries and 756 judgments |
+| `data/interim/` | `dev_first.txt`, `{S0,S1,S2,S4}_w2_review.trec` | Original 1,141 judgments and fixed rankings |
+| `data/interim/w2_dev/dev50/` | `queries_dev.tsv`, `qrels_dev.txt`, `{S0,S1,S2,S4}_dev50.trec` | Revised 50 queries, 1,135 judgments and matching rankings |
+
+### Check the published first round
+
+The [50 queries](../data/eval/w2_dev_first_round/queries_dev.tsv) and [1,135 judgments](../data/eval/w2_dev_first_round/qrels_dev.txt) are versioned separately from the original inputs. Run `python -m pytest tests/test_report_w4_eval.py` to verify the release without private data. The 43 AI-assisted replacement grades were approved by B. This is the first round, before independent adjudication. Judges should avoid the release until they have submitted their ratings.
+
+### Rebuild the revised dev set locally
+
+For the complete comparison, supply the original first round and four historical runs in the table, `data/interim/private/dev_supplement.tsv` and the private replacement bundle containing `graded.tsv`, `frozen/blind.sheet.tsv` and `frozen/{S0,S1,S2,S4}_v3.trec`. Keep all judging material private. Run in PowerShell at the W4 checkout with project and plotting dependencies. Choose a new output directory each time. Until #57 and #59 merge, pass their locations explicitly.
 
 ```powershell
+./scripts/reproduce_w2_dev.ps1 -Python .venv/Scripts/python.exe -Out data/interim/w2_dev -ToolsRoot ../LUMEN-59 -RevisionFile ../LUMEN-57/docs/w2_dev_revisions.tsv -PoolRoot data/interim/private/replacements
+```
+
+After integration, the default tools and revision paths use this checkout. The script performs these checks.
+
+1. Reconstruct the original 1,141 ratings from 756 plus 385. Verify the original queries, ratings and four runs against the [manifest](../scripts/w4_inputs.json).
+2. Remove all 49 pairs for D040 and D048. Validate the new blind pool and 43 replacement ratings against the new questions. Keep the 1,092 other ratings. Check all 1,124 top-ten pairs and the 11 retained pairs.
+3. Verify SHA-256 for all six revised files, normalizing CRLF to LF. Validate the ungraded 10-query, 240-pair template against 1,135 ratings. Regenerate the main dev report and plot. This step does not compute agreement.
+4. To repeat retrieval for the two changed queries, add `-Retrieve` and choose another output directory. Supply the 857-post W2 corpus at `data/processed/w2/docs.jsonl`, the offline BGE-M3 5617a9f model at `data/interim/bge-m3-5617a9f` (or use `-Model`), and the retrieval dependencies. S0, S1, S2 and S4 use depth 100, pooling depth 10, seed 0 and dense batch size 4. The other 48 rankings stay frozen. Every document and rank must match. Scores may differ by one unit at the sixth decimal. The checked-in hashes always apply to the frozen inputs and rebuilt files, so a floating-point difference cannot silently change the published comparison.
+
+### Regenerate only the report
+
+The public checkout lacks the private files. The [manifest](../scripts/w4_inputs.json) pins each input by SHA-256 after normalizing CRLF to LF. Keep the original queries and qrels in place. The runs have a maximum depth of 100 and use the W2 lexical defaults and local BGE-M3 revision `5617a9f` with batch size 4 and maximum length 512. Use the saved runs to reproduce the exact comparison. OCR for D048_v3 is evidence for grading only.
+
+```powershell
+$env:PYTHONPATH = "src"
 python scripts/report_w4_eval.py --dev-only
 ```
 
-This checks the inputs and writes `w4_dev_first_round.md` and `w4_dev_curves.png` under `experiments/results/`. Expect S2 0.4486 and S4 0.4783 nDCG@10. The paired difference is +0.0296 with 95% bootstrap interval [−0.0786, +0.1433] and p = 0.62044. These are first-round dev results. They do not establish a winner.
+Use `--dev-dir data/interim/w2_dev/dev50` for a fresh build. The default command and `--dev-only` both validate the inputs and write `w4_dev_first_round.md` and `w4_dev_curves.png` under `experiments/results/`. The revised figures are S2 0.4683 and S4 0.4545 nDCG@10. S4 minus S2 is −0.0138 with a paired 95% bootstrap interval [−0.1122, +0.0863] and p = 0.78792. The original 1,141-judgment comparison remains in the table for context.
+
+To check the revised rankings alone, use the matching query and qrels files together.
+
+```powershell
+$dev = "data/interim/w2_dev/dev50"
+python -m lumen.eval.run --queries "$dev/queries_dev.tsv" --qrels "$dev/qrels_dev.txt" --run "$dev/S4_dev50.trec" --baseline "$dev/S2_dev50.trec"
+```
 
 For the title analysis, also supply the W2 corpus and the classifier and reviewed sheet from [PR #61](https://github.com/DoanQuocKien/LUMEN/pull/61). Run `python scripts/report_w4_eval.py --with-intent` to generate both reports, including `w3_intent_evaluation.md` and `w3_intent_confusion.png`. Title macro F1 measures classification. Evaluating the S7 boost requires a separate retrieval comparison.
 
