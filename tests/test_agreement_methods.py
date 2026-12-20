@@ -58,3 +58,23 @@ def test_cli_rejects_other_release(tmp_path, capsys):
     with pytest.raises(SystemExit):
         main([str(path), "unused.tsv"])
     assert "first round from #70" in capsys.readouterr().err
+
+
+def test_issue58_excludes_only_pending_placeholders(sample):
+    first, blank, path, _, _ = sample
+    rows = [("hand", "pending"), ("hand", "final"), ("rule", "final"),
+            ("ai_screen", "ai_screened_confirmed"), ("ai_screen", "ai_screened_unread"),
+            ("hand", "final")]
+    header = "qid\tdoc_key\titem\tgrade\tprovenance\tstatus\tnote\n"
+    body = "".join(f"D\t{i}\t0.{i}\t0\t{m}\t{s}\t\n" for i, (m, s) in enumerate(rows))
+    path.write_text(header + body)
+    report = summarize(first, blank, path, 1, 6, issue58=True)
+    assert report["mixed"]["n"] == 5
+    assert report["manual"]["pending"] == 1
+    assert report["manual"]["exposure"]["ai_seen"] == {"seen": 2}
+    assert report["ai_unread"]["n"] == 1
+    for bad in (body.replace("0.1", "0.0"), body.replace("0\thand\tpending", "1\thand\tpending"),
+                body.replace("ai_screened_unread", "unknown"), body.splitlines(True)[0]):
+        path.write_text(header + bad)
+        with pytest.raises(ValueError):
+            summarize(first, blank, path, 1, 6, issue58=True)
