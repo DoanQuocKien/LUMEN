@@ -1,6 +1,6 @@
 # W2 candidate review notes
 
-Use the QIDs in the [peer worksheet](../data/eval/test_peer_review.tsv). The notes below support query review only. Keep them separate from retrieval inputs and blind judging. The [protocol proposal](test_protocol_proposal.md) is still pending.
+The evidence notes and follow-up questions below describe the [original peer worksheet](../data/eval/test_peer_review.tsv). For the approved wording and labels, use the [142 candidates](../data/eval/test_candidates_142.tsv) and [decision ledger](../data/eval/test_candidate_decisions.tsv). The notes below support query review only. Keep them separate from retrieval inputs and blind judging. The [protocol proposal](test_protocol_proposal.md) is still pending.
 
 ## Follow-up on the 28 CHECK rows
 
@@ -18,7 +18,7 @@ Evidence uses the 857-post W2 snapshot identified in [the attachment notes](w2_a
 
 ## Attachment questions
 
-For T104–T128 and T150 use the [26 attachment checks](w2_attachment_evidence.md). The six follow-up checks were T111, T112, T117, T123, T125 and T127. The [proposals](w2_check_proposals.tsv) address T113, T120, T126 and T128 pending human review. The program page also supplies the code requested in T120.
+For T104–T128 and T150 use the [26 attachment checks](w2_attachment_evidence.md). The six follow-up checks were T111, T112, T117, T123, T125 and T127. The [proposals](w2_check_proposals.tsv) addressed T113, T120, T126 and T128. The final set has 27 A questions, including T063, T090 and T094. T120 is K and T121 is Q because HTML also provides their answers.
 
 ## Scope checks for X
 
@@ -55,9 +55,9 @@ Open the numbered posts to check the context. For example, folding can match “
 | T137 | thanh nhạc, thi hát, thu âm | 1 | [1](https://daa.uit.edu.vn/quy-che-quy-dinh-dao-tao-dai-hoc-cua-bo-gddt) |
 | T138 | quy hoạch đô thị, mô hình vật lý | 2 | [1](https://daa.uit.edu.vn/quy-che-quy-dinh-dao-tao-dai-hoc-cua-dhqg-hcm) · [2](https://daa.uit.edu.vn/content/bang-tom-tat-mon-hoc) |
 
-## Other candidates
+## Historical review prompts
 
-The original working sheet contains leads for 106 of the other 114 candidates. Some leads match generic terms only. Do not treat them as verified answers. The eight replacements T001, T063, T068, T069, T072, T100, T102 and T147 had no source lead in that sheet. Check their current wording and provenance in the peer worksheet.
+The original working sheet contains leads for 106 of the other 114 candidates. Some leads match generic terms only. Do not treat them as verified answers. The eight replacements T001, T063, T068, T069, T072, T100, T102 and T147 had no source lead in that sheet. Consult the current candidate table for later changes. The following table preserves earlier review prompts.
 
 | QID | Follow-up for the reviewer |
 |---|---|

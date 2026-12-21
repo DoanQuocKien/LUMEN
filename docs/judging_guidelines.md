@@ -16,7 +16,7 @@ in #56. The 142 rows in #57 are candidates.
 
 ## W2 candidate review and freeze
 
-Keep the original source and QID through each edit. Record a replacement
+Keep the original source and QID through each edit. For a replacement from a different source, preserve the original in the decision ledger and record the new source on the candidate sheet. Record a replacement
 separately from a label correction. Verify the new wording even when the
 label stays the same. Review personal data, duplicate intent, overlap with
 pilot and dev, dates and cohorts for T, and evidence inside attachments for A.

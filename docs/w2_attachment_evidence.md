@@ -2,6 +2,8 @@
 
 For reviewers of [the candidate worksheet](../data/eval/test_peer_review.tsv) in #56 and #62. Match by QID. Each linked parent has an empty HTML body in W2. The search cues come from the extracted attachment text. Search the linked PDF using the cue or its numeric value. PDF text extraction can change spacing.
 
+T121 now has label Q in the 142 candidates. The same account requirement appears in the HTML of [the registration procedure](https://daa.uit.edu.vn/mot-so-quy-trinh-danh-cho-sinh-vien). The PDF entry below documents the original peer review.
+
 These are evidence notes for reviewers. Keep them out of retrieval inputs and blind judging sheets. The original decisions remain with the reviewers. Eligibility of synthetic questions still requires a team decision.
 
 W2 snapshot: 857 posts, SHA-256 `2c22fdd0138e946c156bc4dc7bcd1acf981d64ab9e2f86faf0d04e8839b50f4b`.

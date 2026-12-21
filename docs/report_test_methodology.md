@@ -1,6 +1,6 @@
 # Mixed-source test design
 
-The original worksheet contained 12 student posts, five human proposals and 133 generated items. Review removed eight items. The remaining 142 candidates include 10 student posts (7.04%), four human proposals (2.82%) and 128 AI-origin questions (90.14%). The primary styles are K 27, Q 28, N 22, T 22, A 28 and X 15. Editing preserves provenance. Some edits used W2 documents, which may increase lexical overlap. The combined score describes this mixture and cannot estimate performance on real student traffic.
+The original worksheet contained 12 student posts, five human proposals and 133 generated items. Review removed eight items. The remaining 142 candidates include 10 student posts (7.04%), four human proposals (2.82%) and 128 AI-origin questions (90.14%). The primary styles are K 27, Q 29, N 22, T 22, A 27 and X 15. T015 replaces a student post with a generated question based on W2 HTML. T055 uses a verbatim student question supplied by B in place of the AI draft. Source counts use the current candidate text. Some edits used W2 documents, which may increase lexical overlap. The combined score describes this mixture and cannot estimate performance on real student traffic.
 
 Five X questions (T129–T133) now ask about UIT services. Related material in the 857 searchable posts did not resolve the specific requests. This finding is limited by missing attachment text. X describes the scope of the corpus. A pool with no grade 2 receives the separate flag `no_answer`, even if some documents earn grade 1.
 
