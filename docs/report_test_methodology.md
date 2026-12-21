@@ -8,7 +8,7 @@ After approval in [#56](https://github.com/DoanQuocKien/LUMEN/issues/56) and fre
 
 ## Versions and interpretation
 
-B approved T129–T133 in [#56](https://github.com/DoanQuocKien/LUMEN/issues/56#issuecomment-7885189354). T134 stayed unchanged. [Team approval and the freeze](test_protocol_proposal.md) remain pending. No test rankings have been inspected.
+B approved three new questions based on W2 HTML (T023, T027 and T044) and kept the original T074. B approved T129–T133 in [#56](https://github.com/DoanQuocKien/LUMEN/issues/56#issuecomment-7885189354). T134 stayed unchanged. [Team approval and the freeze](test_protocol_proposal.md) remain pending. No test rankings have been inspected.
 
 Use all frozen QIDs for macro averages. Empty results and undefined ratios contribute zero. For nDCG use exponential gain and logarithmic discount. Grades 1 and 2 count as relevant for binary metrics. Score at most 100 results and treat unjudged hits as non-relevant for scoring while disclosing judged coverage.
 

@@ -21,11 +21,11 @@ T019	REPLACE	K	K	AI-generated draft	Hoang	Hoang
 T020	KEEP	K	K	AI-generated draft	unconfirmed	pending
 T021	KEEP	K	K	AI-generated draft	unconfirmed	pending
 T022	KEEP	K	K	AI-generated draft	unconfirmed	pending
-T023	KEEP	K	K	AI-generated draft	unconfirmed	pending
+T023	REPLACE	K	K	AI-generated draft	unconfirmed	Bao
 T024	KEEP	K	K	AI-generated draft	unconfirmed	pending
 T025	KEEP	K	K	AI-generated draft	unconfirmed	pending
 T026	KEEP	K	K	AI-generated draft	unconfirmed	pending
-T027	KEEP	K	K	AI-generated draft	unconfirmed	pending
+T027	REPLACE	K	K	AI-generated draft	unconfirmed	Bao
 T028	KEEP	K	K	AI-generated draft	unconfirmed	pending
 T029	KEEP	K	K	AI-generated draft	unconfirmed	pending
 T030	KEEP	K	K	AI-generated draft	unconfirmed	pending
@@ -42,7 +42,7 @@ T040	KEEP	K	K	AI-generated draft	unconfirmed	pending
 T041	KEEP	Q	Q	AI-generated draft	unconfirmed	pending
 T042	KEEP	Q	Q	AI-generated draft	unconfirmed	pending
 T043	KEEP	Q	Q	AI-generated draft	unconfirmed	pending
-T044	KEEP	Q	Q	AI-generated draft	unconfirmed	pending
+T044	REPLACE	Q	Q	AI-generated draft	unconfirmed	Bao
 T045	REPLACE	Q	Q	AI-generated draft	Hoang	Hoang
 T046	EDIT	Q	Q	AI-generated draft	Hoang	Hoang
 T047	KEEP	Q	Q	AI-generated draft	unconfirmed	pending
@@ -72,7 +72,7 @@ T070	KEEP	N	N	AI-generated draft	unconfirmed	pending
 T071	DROP	N		AI-generated draft	Hoang	n/a
 T072	KEEP	N	N	AI-generated replacement	unconfirmed	pending
 T073	KEEP	N	N	AI-generated draft	unconfirmed	pending
-T074	KEEP	N	N	AI-generated draft	unconfirmed	pending
+T074	KEEP	N	N	AI-generated draft	unconfirmed	Bao
 T075	KEEP	N	N	AI-generated draft	unconfirmed	pending
 T076	KEEP	N	N	AI-generated draft	Kien	pending
 T077	EDIT	N	N	AI-generated draft	Kien	pending

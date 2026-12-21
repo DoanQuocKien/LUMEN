@@ -22,7 +22,7 @@ def test_candidate_lineage():
     dropped = set("T008 T012 T016 T036 T037 T049 T064 T071".split())
     assert current.keys() == peer.keys() - dropped
     assert Counter(d["action"] for d in decisions.values()) == dict(
-        KEEP=104, EDIT=20, REPLACE=13, RELABEL=5, DROP=8
+        KEEP=101, EDIT=20, REPLACE=16, RELABEL=5, DROP=8
     )
     for qid, original in peer.items():
         decision = decisions[qid]
@@ -57,6 +57,15 @@ def test_candidate_distribution_and_uit_replacements():
     assert decisions["T134"]["action"] == "KEEP"
 
 
+def test_w2_html_replacements_preserve_styles():
+    rows = keyed("test_candidates_142.tsv")
+    decisions = keyed("test_candidate_decisions.tsv")
+    for qid, style in (("T023", "K"), ("T027", "K"), ("T044", "Q"), ("T074", "N")):
+        assert rows[qid]["style"] == style
+        assert decisions[qid]["action"] == ("KEEP" if qid == "T074" else "REPLACE")
+    assert rows["T074"]["query"] == "nop tre hp co bi huy lop k"
+
+
 def test_reviewer_evidence_is_separate_from_current_wording():
     peer = keyed("test_peer_review.tsv")
     confirmed = set("T013 T019 T031 T045 T046 T057 T059 T063 T068 T069".split())
@@ -74,6 +83,6 @@ def test_reviewer_evidence_is_separate_from_current_wording():
             expected = "n/a"
         elif qid in confirmed:
             expected = "Hoang"
-        elif "T129" <= qid <= "T133":
+        elif "T129" <= qid <= "T133" or qid in {"T023", "T027", "T044", "T074"}:
             expected = "Bao"
         assert row["wording_confirmed_by"] == expected
