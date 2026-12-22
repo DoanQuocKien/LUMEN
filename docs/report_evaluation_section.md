@@ -1,34 +1,62 @@
-# Evaluation setup and first-round results
+# UIT evaluation after adjudication on 50 development queries
 
-## Collections and scope
+**S2 ranked a direct answer in the top ten for 25 of the 26 questions with a known answer. S4 did so for 22.** S2 also had the highest mean nDCG@10 (0.4762), while S4 had the highest precision at five (0.3880) and MAP (0.4241). The paired comparison leaves considerable uncertainty about the difference in nDCG.
 
-The UIT development experiment uses 857 posts from the 6 December W2 snapshot (622 CTSV and 235 DAA). Each ranking returns posts. A match inside an attachment maps back to its parent post. This snapshot uses URL-path IDs and predates the OCR merge for 440 scanned PDFs. Scores from the rebuilt corpus with hashed IDs require separate reporting.
+| System | nDCG@10 | MRR@10 | P@5 | Recall@10 | Recall@100 | MAP |
+|---|---:|---:|---:|---:|---:|---:|
+| S0 Boolean | 0.0986 | 0.1555 | 0.0760 | 0.0869 | 0.1115 | 0.0657 |
+| S1 BM25 | 0.3789 | 0.4974 | 0.2960 | 0.4086 | 0.5512 | 0.2976 |
+| S2 BM25F | **0.4762** | **0.5982** | 0.3440 | **0.5163** | **0.7415** | 0.4017 |
+| S4 BGE-M3 MaxP | 0.4486 | 0.5267 | **0.3880** | 0.5136 | 0.6943 | **0.4241** |
 
-We evaluate the same 50 development questions for every system. Each has one primary style: keyword phrases (K), natural questions (Q), informal or unaccented wording (N), time-sensitive questions (T), attachment-dependent questions (A), and out-of-scope requests (X). The development set includes synthetic drafts. The separate 150 test candidates include 133 AI-generated items. The current protocol restricts synthetic questions to development. Test eligibility and peer review remain open in [issue 56](https://github.com/DoanQuocKien/LUMEN/issues/56). No test rankings enter this analysis.
+S4 scored higher than S2 on 19 questions, lower on 21 and tied on 10. The mean paired difference (S4 minus S2) was **−0.0275** with a 95% paired bootstrap interval of **[−0.1257, +0.0724]** and a two-sided randomization p-value of **0.59464**. These results do not establish a winner. S0 returned no results for 25 of 50 queries.
 
-## Pooling and agreement
+![Precision–recall curves and mean nDCG by style for the 1,135 judgments](../experiments/results/w4_dev_adjudicated.png)
 
-For each query we pooled the top ten posts from S0 (Boolean), S1 (BM25), S2 (BM25F) and S4 (BGE-M3 MaxP). Deduplication by query and post produced 1,130 pairs. We retained 11 earlier judgments outside this union. Adding 385 reviewed pairs to 756 existing judgments gave 1,141 first-round pairs. AI assisted the initial labeling and B reviewed the grades. The independent worksheet hides rank, system and grade.
+## Collection and revisions
 
-Grades are 2 for a direct answer, 1 for partial or related evidence, and 0 for an unhelpful post. Of 50 queries, 41 have at least one positive grade and 26 have a direct answer. The other 15 positive-only cases illustrate why retrieving something related and answering the question must be interpreted separately. An empty pool or a missing scan cannot establish corpus-wide absence.
+We ranked 857 posts from the 6 December W2 snapshot (622 CTSV and 235 DAA). Matches in attachments map to the parent post. This snapshot uses URL-path IDs and predates the corpus-wide OCR merge. The [separate OCR experiment](../experiments/results/w4_judged_coverage.md) uses mapped IDs and 39 queries with known positives. The two experiments differ in population and judgments as well as indexing.
 
-The second-judge sample covers 240 pairs from 10 queries (20%). [Issue 58](https://github.com/DoanQuocKien/LUMEN/issues/58) reports AI proposals awaiting human review. No human agreement estimate is available. Record whether the second reviewer saw those suggestions. For an independent human rating, use a blank worksheet without suggestions or first-round grades. Then align the two original rating sets by query and post, compute unweighted Cohen’s kappa before discussion, and preserve both ratings. Report kappa as undefined when expected agreement is one. Adjudicate disagreements and rerun the evaluation before quoting final results.
+The development set contains eight keyword phrases (K), ten natural questions (Q), ten informal or unaccented queries (N), nine time-sensitive queries (T), six attachment-dependent queries (A) and seven out-of-scope queries (X). It includes synthetic drafts. [PR #57](https://github.com/DoanQuocKien/LUMEN/pull/57) retained 142 of 150 candidates (10 student posts, four human proposals and 128 AI-origin questions). They remain separate under the [test eligibility protocol discussion](https://github.com/DoanQuocKien/LUMEN/issues/56). No test rankings enter these results.
 
-## Measures
+Two queries were replaced and pooled again at depth ten per system. At that stage the other 48 retained their text, grades and rankings.
 
-We macro-average across all 50 queries, including empty rankings and queries with no known positives. The primary metric is nDCG@10 with gain 2^grade − 1 and discount 1/log2(rank + 1). MRR@10, P@5, Recall@10/100 and AP treat grades 1 and 2 as relevant. P@5 always divides by five. AP divides the sum of precision at relevant ranks by all judged positives, using at most 100 returned posts. Undefined per-query ratios contribute zero. Unjudged hits count as non-relevant. At each recall tenth, we average each query’s best precision at or above that recall, assigning zero to unreachable levels.
+| Revision | Reason | Old pairs | New pairs |
+|---|---|---:|---:|
+| D040 → D040_v2 (A → T) | Specify the 2025 cohort and MA003.Q11.LT. The exam slot appears in HTML. | 28 | 17 |
+| D048 → D048_v3 (X → X) | Ask about the maximum group-room booking time at the VNU-HCM Central Library. The original injury question overlapped with general exam deferral rules. | 21 | 26 |
 
-The [first-round tables](../experiments/results/w4_dev_first_round.md) use the same queries and rankings for both judgment sets. The 95% percentile intervals resample queries. Two-sided paired randomization swaps scores within each query. Both use 10,000 draws and seed 0. The three adjacent comparisons in the reported sequence use unadjusted p-values and are exploratory.
+We removed 49 original pairs and added 43 new ones. The resulting **1,135 judgments** cover all 1,124 distinct top-ten pairs and 11 retained pairs outside the current union. We judged both replacement pools independently of the original grades.
 
-## What changed when coverage improved?
+## Judgment quality and agreement
 
-With 756 judgments only 128 of S4’s 500 top-ten hits had labels, compared with 495 for S2. With complete top-ten coverage, S4 rose from 0.3629 to 0.4783 nDCG@10 and S2 fell from 0.5281 to 0.4486. Adding relevant posts can raise the ideal DCG even if the system’s own top ten barely change. S4 scored higher on 23 queries, lower on 18 and tied on nine. The mean paired difference (S4 minus S2) was +0.0296, with a 95% paired bootstrap interval of [−0.0786, +0.1433] and p = 0.62044. Differences use unrounded query scores. There is insufficient evidence to select a winner on this comparison. S2 still has higher MRR@10, while S4 has higher P@5. S0 returned no documents for 23 of 50 queries (46%).
+The adjudicated pool contains 48 direct answers (grade 2), 181 partially useful posts (grade 1) and 906 unhelpful posts (grade 0). At query level, 26 questions have at least one direct answer, 14 have only partial evidence and 10 have no positive judgments. The last group includes all seven X questions and three in-scope queries. Absence of a positive grade in the pool alone cannot establish that a question is out of scope.
 
-Incomplete judgments can bias nDCG in either direction. The main-corpus analysis in [PR #65](https://github.com/DoanQuocKien/LUMEN/pull/65) uses OCR, canonical document IDs, the original 756 judgments and only the 39 queries with known positives. It reports S2 minus S4. Comparing its scores with these W2 results cannot isolate the effect of OCR or pooling.
+B reviewed the original AI-assisted judgments. On 2026-12-20, B approved all 43 AI-assisted replacement grades unchanged for the first round. For D048_v3, OCR of 12 distinct PDFs across four posts confirmed the four provisional zeros. This check informed judging only. The indexed text and saved rankings were unchanged.
 
-Before adjudication, check [D040 and D048](report_error_analysis.md#two-annotation-issues-to-resolve). D040 needs a cohort and an HTML versus attachment check. D048 needs a search for badminton exam deferral because the recorded search concerns dance. These tables preserve both original queries and their first-round grades.
+The [second review](https://github.com/DoanQuocKien/LUMEN/issues/58) covered 240 pairs on ten unchanged queries. Before adjudication, three D016 ratings were pending. Of 26 hand-rated pairs with grades, 18 matched the first round (unweighted κ = 0.538). The small subset was presented in groups that revealed suggested grades. The mixed estimate (237 pairs, κ = 0.703) includes 173 unverified AI zeros and does not measure independent human agreement. See [the method breakdown in #59](https://github.com/DoanQuocKien/LUMEN/pull/59).
 
-![First-round dev curves and style breakdown](../experiments/results/w4_dev_curves.png)
+B reviewed 26 disagreements and three pending cases with AI assistance, changing 14 grades. The follow-up covered 173 AI zeros, six already reviewed, and changed two additional grades for D018. The [ledger](../data/eval/w2_dev_adjudicated/changes.tsv) accounts for all 16 differences from the revised first round. This review left all ranked lists unchanged.
+
+## What changed the S2–S4 comparison?
+
+| Evaluation stage | S2 nDCG@10 | S4 nDCG@10 | S4 − S2 |
+|---|---:|---:|---:|
+| Original 50, 756 judgments | 0.5281 | 0.3629 | −0.1652 |
+| Original 50, 1,141 judgments | 0.4486 | 0.4783 | +0.0296 |
+| Revised first round, 1,135 judgments | 0.4683 | 0.4545 | −0.0138 |
+| After the 29 decisions | 0.4732 | 0.4536 | −0.0195 |
+| After both passes | 0.4762 | 0.4486 | −0.0275 |
+
+**Coverage.** With the original rankings fixed, adding 385 judgments raised S4 coverage from 128 to 500 of its 500 top-ten hits. S2 already had 495 covered. Newly judged positives can change both retrieved gains and the ideal score used to normalize them.
+
+**Question revisions.** The more precise D040_v2 increased S2’s overall mean by 0.0197. S4 lost 0.0040 on that revision and 0.0198 when D048’s partial matches disappeared. These changes reflect the evaluation set. The retrieval algorithms stayed fixed. See the [case analysis](report_error_analysis.md) and [per-style tables](../experiments/results/w4_dev_adjudicated.md) for details. All differences use unrounded values.
+
+## Measures and uncertainty
+
+We macro-average over all 50 queries. Empty rankings and undefined per-query ratios contribute zero. nDCG@10 uses gain 2^grade − 1 and discount 1/log2(rank + 1). MRR@10, P@5, recall and AP credit both positive grades. P@5 always divides by five. AP sums precision at relevant ranks through depth 100 and divides by all judged positives for that query. Unjudged results count as non-relevant, which limits interpretation of MAP and Recall@100 below the pooling depth. The precision–recall curve averages the best precision at or above each recall tenth, with zero for unreachable levels.
+
+The 95% percentile bootstrap intervals resample queries. Difference intervals resample paired score differences. Two-sided paired randomization swaps the two systems’ scores within queries. Both procedures use 10,000 draws with seed 0. The three adjacent comparisons in the results table use unadjusted p-values and are exploratory.
 
 ## Intent classification
 
@@ -38,18 +66,4 @@ The [class report](../experiments/results/w3_intent_evaluation.md) gives 241 cor
 
 ## Reproduction
 
-Run from the repository root after installing the project and its requirements. The default command and the legacy `--dev-only` option both regenerate the development table and figure. No title classifier or corpus is needed to score the saved rankings.
-
-```powershell
-$env:PYTHONPATH = "src"
-python scripts/report_w4_eval.py
-```
-
-Use a separate checkout for this historical experiment. The script overwrites the corresponding reports under `experiments/results/`. It checks each required file against [the SHA-256 manifest](../scripts/w4_inputs.json) before writing. Only CRLF is normalized to LF. A mismatch means the input differs from the archived run. Restore the matching snapshot and keep later adjudications separate.
-
-- Use the original 50 queries and 756 judgments from `data/eval/queries_dev.tsv` and `data/eval/qrels_dev.txt` at commit `77bb9f2`.
-- Place the private 1,141-pair file `dev_first.txt` and the four TREC runs `S0_w2_review.trec`, `S1_w2_review.trec`, `S2_w2_review.trec` and `S4_w2_review.trec` in `data/interim/`. Keep first-round grades private during independent judging. The public checkout alone cannot reproduce this experiment.
-- These runs used depth 100 and the default W2 lexical configuration. S4 used local BGE-M3 revision `5617a9f`, batch size 4 and maximum length 512. The recorded figures used Matplotlib 3.11.2.
-- To regenerate both reports, add the classifier and `data/eval/intent_titles_review.tsv` from [PR #61 at 4121753](https://github.com/DoanQuocKien/LUMEN/tree/4121753), supply the 857-post `data/processed/w2/docs.jsonl` and run `python scripts/report_w4_eval.py --with-intent`. The script checks these extra inputs only in this mode.
-
-See the [UIT cases](report_error_analysis.md) and [standard Cranfield analysis](report_cranfield_analysis.md) for evidence at query level.
+Follow the [W2 reproduction guide](reproduction.md#4-rebuild-the-revised-w2-report) and check the [input hashes](../scripts/w4_inputs.json). Use the [adjudicated release](../data/eval/w2_dev_adjudicated/) for downstream comparisons. The [revised first round](../data/eval/w2_dev_first_round/) is public. Reconstruction also requires private historical judgments and rankings. The [Cranfield analysis](report_cranfield_analysis.md) uses a separate collection and protocol.

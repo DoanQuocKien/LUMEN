@@ -6,7 +6,7 @@
 
 Phòng Công tác Sinh viên (CTSV) và Phòng Đào tạo Đại học (ĐTĐH) của Trường Đại học Công nghệ Thông tin (UIT) đăng thông báo, quyết định, quy chế và biểu mẫu trên `ctsv.uit.edu.vn` và `daa.uit.edu.vn`. Sinh viên tìm bài cần thiết (học bổng học kỳ này, hạn nộp bảo hiểm y tế, quy định học vượt) qua ô tìm kiếm của trang, nhưng công cụ này có ba hạn chế.
 
-1. **Tìm kiếm Boolean AND.** Trang chỉ trả về bài chứa *mọi* từ trong truy vấn, xếp theo ngày. Chỉ cần thêm một từ thừa ("em", "gì"), một lỗi gõ, hoặc viết không dấu, kết quả có thể rỗng; trong khảo sát ban đầu, "học bổng" cho kết quả còn "học bổng glao" thì không (`docs/decisions.md`). Trên bộ dev 50 truy vấn, hệ mô phỏng cách tìm này (S0) chỉ đạt nDCG@10 = 0,115.
+1. **Tìm kiếm Boolean AND.** Trang chỉ trả về bài chứa *mọi* từ trong truy vấn, xếp theo ngày. Chỉ cần thêm một từ thừa ("em", "gì"), một lỗi gõ, hoặc viết không dấu, kết quả có thể rỗng; trong khảo sát ban đầu, "học bổng" cho kết quả còn "học bổng glao" thì không (`docs/decisions.md`). Trên 50 truy vấn dev W2 sau phân xử, hệ mô phỏng cách tìm này (S0) chỉ đạt nDCG@10 = 0,0986.
 2. **Nội dung nằm trong PDF scan.** Nhiều bài chỉ có một câu kèm tệp scan; những thông tin hữu ích (ai, việc gì, hạn nào, số quyết định) không tìm được. Trong corpus của chúng tôi, 80,4% tệp PDF đính kèm là bản scan (mục 3).
 3. **Các thông báo lặp lại theo kỳ và theo số.** "Thông báo số 1, số 2…" của từng học kỳ có nội dung gần giống nhau; công cụ hiện tại không phân biệt đúng kỳ hay bài mới nhất.
 
@@ -16,8 +16,8 @@ Phòng Công tác Sinh viên (CTSV) và Phòng Đào tạo Đại học (ĐTĐH)
 
 **Đóng góp và kết quả chính.**
 - Một corpus 857 bài của hai trang, có metadata, OCR và quy trình tái lập (mục 3).
-- Đánh giá có kiểm soát: qrels theo pooling, bootstrap và kiểm định hoán vị (mục 6). Dự kiến tính Cohen's kappa sau khi hoàn tất chấm độc lập (#58). Chúng tôi cũng chạy cả bộ Cranfield chuẩn (1.400 tài liệu, 225 truy vấn) để so sánh với kết quả đã biết.
-- Trên bộ dev W2, mọi hệ xếp hạng vượt xa S0. Chúng tôi giữ S5 tạm thời cho bản demo dựa trên kết quả dev sơ bộ. Trên các bảng xếp hạng W2 cố định, việc mở rộng phán xét từ 756 lên 1.141 đã đảo thứ tự S2 và S4 (S2 0,5281 → 0,4486; S4 0,3629 → 0,4783); khoảng tin cậy cặp 95% của S4 − S2 chứa 0. Thí nghiệm OCR dùng một tập con riêng. Việc chấm độc lập (#58) và so sánh S7 có/không có ý định (#60) chưa hoàn tất, nên chưa kết luận về S6 và S7.
+- Nhóm gộp kết quả để chấm theo cặp truy vấn và bài đăng. Trong 240 cặp chấm lần hai (#58), 3 cặp chưa có điểm trước phân xử. Nhóm chấm tay khớp 18/26 cặp (κ = 0,538). Hệ số κ gộp 0,703 trên 237 cặp gồm 173 điểm 0 do AI đề xuất chưa được kiểm chứng ở lượt hai. Cách sắp phiếu có thể làm lộ điểm gợi ý nên các hệ số này chỉ có giá trị mô tả. Trên Cranfield chuẩn, nhóm báo cáo MAP, P, R và F1 trên toàn bộ danh sách trả về cho 225 truy vấn và 1.400 tài liệu.
+- Trên [50 truy vấn dev W2 sau phân xử](../experiments/results/w4_dev_adjudicated.md), nhóm dùng 1.135 cặp đã chấm. nDCG@10 của S0, S1, S2 và S4 lần lượt là 0,0986, 0,3789, 0,4762 và 0,4486. Chênh lệch giữa S2 và S4 chưa có ý nghĩa thống kê (p = 0,59464). Thí nghiệm OCR dùng 39 truy vấn và bộ nhãn riêng. Nhóm tạm giữ S5 cho demo theo thí nghiệm sơ bộ. Việc đánh giá S7 khi bật và tắt intent còn chờ #60.
 - So sánh hai cách chọn term, hai mô hình xếp hạng, chỉ mục ngược với chỉ mục vị trí, và tìm vét cạn với HNSW/IVF, đều với ví dụ từ dữ liệu thật (mục 2, 4, 5).
 
 **Cấu trúc báo cáo.** Mục 2 chọn term; mục 3 dữ liệu; mục 4 mô hình xếp hạng; mục 5 chỉ mục và xử lý truy vấn; mục 6 thiết lập đánh giá và kết quả; mục 7 phân tích ca tốt và xấu; mục 8 cài đặt chương trình; phụ lục ghi việc dùng GenAI và cách tái lập.
