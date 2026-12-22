@@ -56,9 +56,48 @@ Tổng khoảng 25 slide. Nếu thời lượng ngắn, gộp phần 2 vào ph�
 - Slide 17: Nhận xét: khi nào dùng loại nào với quy mô 14.154 passage.
 
 ### Phần 6. Đánh giá (Bảo), mục 5
-- Slide 18: Cách đánh giá: Cranfield chuẩn (1.400 tài liệu, 225 truy vấn) và corpus UIT (nDCG@10, pooling qrels, kiểm định bootstrap).
-- Slide 19: **Cranfield: MAP, P, R, F1** của S1 đến S4 (bắt buộc; MAP 0,2746 / 0,2804 / 0,3262 / 0,2747). Báo P/R/F1 theo cả hai quy ước (mọi tài liệu có điểm > 0, và top-N) và giải thích vì sao F1 ở cách đầu rất thấp.
-- Slide 20: Corpus UIT: bảng S0 đến S7, nhãn (thang 0/1/2), độ đồng thuận Cohen kappa giữa người chấm và với AI, nêu rõ nhãn có AI đề xuất và đã được người rà.
+
+#### Slide 18. Hai bộ dữ liệu trả lời hai câu hỏi khác nhau
+
+| | Cranfield chuẩn | UIT W2 sau phân xử |
+|---|---|---|
+| Câu hỏi | Hệ thống xếp tài liệu liên quan ở đâu trong cả danh sách? | Trong 10 kết quả đầu, sinh viên có gặp câu trả lời trực tiếp không? |
+| Dữ liệu | 1.400 tài liệu, 225 truy vấn, 1.837 nhãn | 857 bài, 50 truy vấn dev, 1.135 cặp đã chấm |
+| Cách đo | MAP, P, R, F1 trên toàn bộ danh sách trả về | nDCG@10 và số câu có đáp án trực tiếp trong top 10 |
+
+**Lời trình bày.** Với Cranfield, các mức 1–4 đều tính là liên quan. Với UIT, nhóm gộp kết quả top 10 theo bài gốc, loại cặp trùng và chấm 0 (không liên quan), 1 (liên quan một phần), 2 (trả lời trực tiếp). nDCG@10 ưu tiên đáp án trực tiếp xuất hiện sớm. Mỗi truy vấn có trọng số như nhau, kể cả khi hệ thống trả về danh sách rỗng.
+
+**Ghi chú khi hỏi về nhãn.** Có 906 điểm 0, 181 điểm 1 và 48 điểm 2. Nhóm đã điều chỉnh 16 điểm trên 6 truy vấn. Trước phân xử, 3 trong 240 cặp chấm lần hai còn chờ xác nhận. Cohen’s κ gộp là 0,703 trên 237 cặp, gồm 173 điểm 0 do AI đề xuất chưa được kiểm chứng ở lượt hai. Nhóm chấm tay khớp 18/26 cặp (κ = 0,538). Cách sắp phiếu có thể làm lộ điểm gợi ý nên không dùng κ gộp để kết luận về đồng thuận độc lập giữa hai người.
+
+#### Slide 19. Cranfield — LSI đạt MAP cao nhất trên 225 truy vấn
+
+| Hệ | MAP | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|
+| S1 BM25 | 0,274573 | 0,005269 | 0,995556 | 0,010451 |
+| S2 BM25F | 0,280406 | 0,005269 | 0,995556 | 0,010451 |
+| S3 LSI | **0,326249** | 0,005117 | 1,000000 | 0,010154 |
+| S4 BGE-M3 | 0,274680 | 0,005122 | 0,999739 | 0,010162 |
+
+**Chú thích trên slide.** Tính AP, P, R và F1 trên toàn bộ danh sách thực trả của từng truy vấn, kể cả điểm 0 và âm. Sau đó lấy trung bình từng chỉ số trên 225 truy vấn.
+
+**Lời trình bày.** S1 và S2 trả về cùng tập tài liệu nhưng xếp khác thứ tự, nên MAP thay đổi còn P, R và F1 bằng nhau. S3 trả đủ 1.400 tài liệu nên Recall đạt 1. Mỗi câu chỉ có ít tài liệu liên quan, vì vậy Precision và F1 thấp khi hệ thống trả gần hết kho. MAP giúp phân biệt hệ nào đưa tài liệu liên quan lên trước.
+
+**Ghi chú khi hỏi về S4.** Hai tài liệu 471 và 995 không tạo được đoạn văn bản để lập chỉ mục. S4 trả 1.398 tài liệu mỗi truy vấn và bỏ sót tài liệu 995 liên quan đến câu 125. Các bảng lọc điểm dương và top-N chỉ dùng để tham khảo.
+
+#### Slide 20. UIT — BM25F đưa đáp án trực tiếp vào top 10 cho 25/26 câu có đáp án đã biết
+
+| Hệ | nDCG@10 | MRR@10 | P@5 | Có đáp án trực tiếp trong top 10 |
+|---|---:|---:|---:|---:|
+| S0 Boolean | 0,0986 | 0,1555 | 0,0760 | 9/26 |
+| S1 BM25 | 0,3789 | 0,4974 | 0,2960 | 20/26 |
+| S2 BM25F | **0,4762** | **0,5982** | 0,3440 | **25/26** |
+| S4 BGE-M3 | 0,4486 | 0,5267 | **0,3880** | 22/26 |
+
+**Chú thích trên slide.** Ba chỉ số đầu lấy trung bình trên 50 câu dev W2 sau phân xử. Cột cuối chỉ xét 26 câu có ít nhất một bài được chấm 2. Chênh lệch nDCG@10 giữa S2 và S4 chưa có ý nghĩa thống kê.
+
+**Lời trình bày.** S2 có nDCG@10 cao nhất trong bốn hệ đã đo, còn S4 có P@5 cao nhất. Nếu xét cả hai danh sách top 10, cả 26 câu đều có đáp án trực tiếp. Điều này gợi ý hai hệ bổ sung cho nhau. Cần đo riêng thứ hạng sau khi kết hợp để biết S5 có cải thiện hay không.
+
+**Ghi chú kiểm định và phạm vi.** Với S4 trừ S2, chênh lệch trung bình từ điểm chưa làm tròn là −0,0275. Khoảng tin cậy bootstrap ghép cặp 95% là [−0,1257, +0,0724], kiểm định hoán vị hai phía cho p = 0,59464 (10.000 lần, seed 0). Chỉ dùng các hệ đã đo trên cùng bản W2 ngày 06/12 trước khi gộp OCR. Không ghép số từ thí nghiệm OCR 39 câu hoặc từ bộ 142 câu ứng viên test. Chờ kết quả đồng nhất cho S3, S5, S6 và S7.
 
 ### Phần 7. Ca tốt và ca xấu (Bảo)
 - Slide 21: Ca tốt: 2 đến 3 truy vấn thật, hệ nào thắng và vì sao.
@@ -81,15 +120,14 @@ Tổng khoảng 25 slide. Nếu thời lượng ngắn, gộp phần 2 vào ph�
 
 ## 5. Tình trạng nguồn số liệu (kiểm tra repo 21/12, cập nhật 22/12)
 
-| Nội dung | Nguồn trên main | Trạng thái |
+| Nội dung | Nguồn số liệu | Trạng thái |
 |---|---|---|
-| Cranfield MAP, P, R, F1 (S1 đến S4) | `experiments/results/w4_cranfield.md` (#45 đã đóng) | Đã có |
+| Cranfield toàn danh sách, slide 19 | [Kết quả S1–S4](https://github.com/DoanQuocKien/LUMEN/blob/f697581cf65d17299d22de9870875b45f5cf6ffb/experiments/results/w4_cranfield.md) và [phân tích](https://github.com/DoanQuocKien/LUMEN/blob/f697581cf65d17299d22de9870875b45f5cf6ffb/docs/report_cranfield_analysis.md) | #71 đã gộp vào #70 |
+| UIT W2, slide 18 và 20 | [Nhãn và phương pháp](https://github.com/DoanQuocKien/LUMEN/blob/f697581cf65d17299d22de9870875b45f5cf6ffb/docs/report_evaluation_section.md) và [bảng sau phân xử](https://github.com/DoanQuocKien/LUMEN/blob/f697581cf65d17299d22de9870875b45f5cf6ffb/experiments/results/w4_dev_adjudicated.md) | #70, dev 50 câu |
 | Positional/inverted, brute-force/HNSW/IVF | `experiments/results/w4_index_compare_main.md` (PR #52 đã merge; issue #48 còn mở) | Đã có số |
 | BM25F và dense, ví dụ thật | `w4_model_compare_main.md`, `docs/report_models_index_section.md` (#47 đã đóng) | Đã có |
 | Ca tốt và ca xấu | `docs/report_error_analysis.md`, `docs/report_cranfield_analysis.md` | Có bản nháp |
 | Ví dụ thật cho chọn term (truy vấn chênh lệch giữa A đến D) | `w4_term_ablation.md` | **Đã chạy lại, khớp bảng cũ (D023, D014, D033); còn điền vào slide** |
-
-Số Cranfield cho slide đánh giá (trung bình 225 truy vấn): MAP S1 0,2746 / S2 0,2804 / S3 0,3262 / S4 0,2747. Với mọi tài liệu có điểm > 0: P khoảng 0,005, R khoảng 0,996 đến 0,9997, F1 khoảng 0,010 (gần vô nghĩa vì hệ trả về gần hết 1.400 tài liệu). Top-10: F1 S1 0,258 / S2 0,262 / S3 0,290 / S4 0,246. Slide báo cả hai cách và giải thích.
 
 ## 6. Chi tiết phần 3: Chọn term và lý giải (Hoàng, 5 slide, khoảng 4 đến 5 phút)
 
