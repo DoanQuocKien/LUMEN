@@ -14,6 +14,20 @@ python scripts/evaluate_s7_ablation.py --off data/interim/s7/off.trec --on data/
 
 Read `report.md` and `styles.png`. Positive retrieval differences favor intent. Positive latency changes mean slower results. P95 uses nearest rank. Query changes are sorted from largest gain to largest loss. Only the overall paired nDCG@10 comparison is tested.
 
+### Recorded W2 run on 2026-12-22
+
+The [paired results](../experiments/results/w4_s7_intent/report.md) use commit `1329b8962ae905b8a90a9c439be318f2ef965b54`. The W2 snapshot precedes the OCR merge. Its 857 posts produce 7,401 passages. Use the same local weights in both commands and verify the following SHA-256 digests.
+
+| Input | SHA-256 |
+|---|---|
+| W2 docs.jsonl | `2c22fdd0138e946c156bc4dc7bcd1acf981d64ab9e2f86faf0d04e8839b50f4b` |
+| BAAI/bge-m3, pytorch_model.bin | `b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38` |
+| BAAI/bge-reranker-v2-m3, model.safetensors at revision 953dc6f | `d9e3e081faff1eefb84019509b2f5558fd74c1a05a2c7db22f74174fcedb5286` |
+
+BM25F and BGE-M3 each supply up to 100 posts to RRF (k = 60). S6 replaces the scores of the first 50 with cross-encoder scores (512 tokens, 1,500 characters, batch size 16). S7 normalizes this head and applies metadata weights of 0.10 for recency, 0.30 for sequence and 0.30 for academic year. The snapshot has no populated extracted metadata fields, so only post dates contribute (365-day half-life, reference date 2026-12-06). Ranks 51–100 retain their order. Abbreviation expansion is off.
+
+Each variant ran in a separate process on an NVIDIA GeForce RTX 5050 Laptop GPU with PyTorch 2.8.0+cu128 and sentence-transformers 5.1.2. We set `OMP_NUM_THREADS=4` and `OPENBLAS_NUM_THREADS=1`. The OFF run built the passage cache and ON reused it. Both runs timed searches in file order without warm-up, excluding index and model construction, classifier training and output writes. Each QID has one observation per variant. Run order, initial GPU calls and machine load can affect the difference.
+
 ## Blind mixed-source evaluation (#56)
 
 Use synthetic inputs for rehearsal. Only run the official evaluation after team approval and freeze. The CLI consumes existing runs and never invokes a retriever. Keep the frozen queries separate from the candidate sheet.

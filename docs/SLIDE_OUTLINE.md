@@ -97,7 +97,7 @@ Tổng khoảng 25 slide. Nếu thời lượng ngắn, gộp phần 2 vào ph�
 
 **Lời trình bày.** S2 có nDCG@10 cao nhất trong bốn hệ đã đo, còn S4 có P@5 cao nhất. Nếu xét cả hai danh sách top 10, cả 26 câu đều có đáp án trực tiếp. Điều này gợi ý hai hệ bổ sung cho nhau. Cần đo riêng thứ hạng sau khi kết hợp để biết S5 có cải thiện hay không.
 
-**Ghi chú kiểm định và phạm vi.** Với S4 trừ S2, chênh lệch trung bình từ điểm chưa làm tròn là −0,0275. Khoảng tin cậy bootstrap ghép cặp 95% là [−0,1257, +0,0724], kiểm định hoán vị hai phía cho p = 0,59464 (10.000 lần, seed 0). Chỉ dùng các hệ đã đo trên cùng bản W2 ngày 06/12 trước khi gộp OCR. Không ghép số từ thí nghiệm OCR 39 câu hoặc từ bộ 142 câu ứng viên test. Chờ kết quả đồng nhất cho S3, S5, S6 và S7.
+**Ghi chú kiểm định và phạm vi.** Với S4 trừ S2, chênh lệch trung bình từ điểm chưa làm tròn là −0,0275. Khoảng tin cậy bootstrap ghép cặp 95% là [−0,1257, +0,0724], kiểm định hoán vị hai phía cho p = 0,59464 (10.000 lần, seed 0). Chỉ dùng các hệ đã đo trên cùng bản W2 ngày 06/12 trước khi gộp OCR. Không ghép số từ thí nghiệm OCR 39 câu hoặc từ bộ 142 câu ứng viên test. Chờ kết quả đồng nhất cho S3, S5 và S6 riêng lẻ. [S7 trên cùng 50 câu](../experiments/results/w4_s7_intent/report.md) đạt nDCG@10 là 0,4764 khi tắt và 0,4836 khi bật Intent Boost (p = 0,18268).
 
 ### Phần 7. Ca tốt và ca xấu (Bảo)
 - Slide 21: Ca tốt: 2 đến 3 truy vấn thật, hệ nào thắng và vì sao.

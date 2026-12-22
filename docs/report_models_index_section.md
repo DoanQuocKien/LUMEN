@@ -20,7 +20,7 @@ Hàm bão hoà áp dụng một lần trên tổng, nên một từ lặp ở nh
 
 **S5, RRF [5].** Hợp nhất thứ hạng của S2 và S4: score(d) = Σ_s 1/(60 + rank_s(d)). Không cần chuẩn hoá thang điểm giữa hai hệ. Trong bảng dev sơ bộ, S5 đạt nDCG@10 = 0,544. Nhóm giữ S5 làm cấu hình demo tạm thời. Chưa có kiểm định ghép cặp S5 với S2 trên đúng các bảng xếp hạng đó.
 
-**S6 và S7 (chưa kết luận).** Cross-encoder bge-reranker-v2-m3 ở độ sâu 50 chưa cho thấy cải thiện trên bảng dev sơ bộ (tốt nhất 0,545, p = 0,97, `w3_dev_experiments.md`, PR #37). Các lưới trọng số siêu dữ liệu chạy trên S5 với ảnh chụp chưa có siêu dữ liệu trích xuất, nên chưa thể suy ra tác dụng của nhãn ý định trong S7; kết luận đó dành cho #60.
+**S6 và S7.** Cross-encoder bge-reranker-v2-m3 ở độ sâu 50 chưa cho thấy cải thiện trên bảng dev sơ bộ (tốt nhất 0,545, p = 0,97, `w3_dev_experiments.md`, PR #37). Trong [thí nghiệm S7 trên 50 câu dev sau phân xử](../experiments/results/w4_s7_intent/report.md), nhóm giữ nguyên S6 và điểm siêu dữ liệu. Khi nhãn dự đoán khác `khac` và biên điểm đạt ít nhất 0,3, S7 cộng 0,1 cho bài trùng nhãn trong 50 ứng viên đầu. Thứ tự top 10 thay đổi ở 9 câu. nDCG@10 tăng từ 0,4764 lên 0,4836 (p = 0,18268). Thí nghiệm này chỉ đo tác động của Intent Boost.
 
 ### 4.1 So sánh hai mô hình: BM25F và dense (mục 3 của rubric)
 
