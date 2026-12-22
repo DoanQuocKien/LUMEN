@@ -29,14 +29,14 @@ T044	Q	Em có được dùng một chứng chỉ để xin miễn hai môn khôn
 T045	Q	Rút học phần sau khi đóng tiền thì khoản đã đóng xử lý thế nào?	Em rút học phần sau khi đã đóng tiền thì số tiền đó xử lý sao ạ?	rewrite
 T046	Q	Môn tự chọn bị hủy lớp thì có được đổi sang môn khác không?	Môn tự chọn em đăng ký bị hủy lớp thì có đổi sang môn khác được không ạ?	rewrite
 T047	Q	Em muốn chuyển từ làm khóa luận sang học môn thay thế thì nộp đơn ở đâu?	Em muốn chuyển từ làm khóa luận sang học môn thay thế thì nộp đơn ở đâu?	keep
-T048	Q	Sinh viên trao đổi xin công nhận tín chỉ ở bước nào?	Em đi trao đổi thì xin công nhận tín chỉ ở bước nào ạ?	rewrite
+T048	Q	Sinh viên trao đổi xin công nhận tín chỉ ở bước nào?	Sinh viên trao đổi cần xin công nhận tín chỉ ở bước nào ạ?	rewrite
 T049	Q	Ai ký giấy giới thiệu để em đi thực tập?	Ai ký giấy giới thiệu để em đi thực tập?	keep
 T050	Q	Em xin học lại sau khi thôi học được không?	Em xin học lại sau khi thôi học được không?	keep
 T051	Q	Em có được dự lễ tốt nghiệp khác đợt xét của mình không?	Em có được dự lễ tốt nghiệp khác đợt xét của mình không?	keep
 T052	Q	Em đổi tên trên căn cước thì sửa hồ sơ ở đâu?	Em đổi tên trên căn cước thì sửa hồ sơ ở đâu?	keep
-T053	Q	Muốn phản ánh cuộc gọi giả danh công an thì liên hệ bộ phận nào?	Em bị gọi giả danh công an thì phản ánh với bộ phận nào ạ?	rewrite
+T053	Q	Muốn phản ánh cuộc gọi giả danh công an thì liên hệ bộ phận nào?	Muốn báo cuộc gọi giả danh công an thì liên hệ bộ phận nào ạ?	rewrite
 T054	Q	Em có cần mua lại BHYT nếu thẻ cũ còn hạn?	Em có cần mua lại BHYT nếu thẻ cũ còn hạn?	keep
-T055	Q	Nhà trường xác nhận khoản vay ngân hàng cho sinh viên thế nào?	Em vay ngân hàng thì nhà trường xác nhận khoản vay cho em thế nào ạ?	rewrite
+T055	Q	Nhà trường xác nhận khoản vay ngân hàng cho sinh viên thế nào?	Nhà trường xác nhận khoản vay ngân hàng cho sinh viên như thế nào ạ?	rewrite
 T056	Q	Đi tình nguyện có cần nộp minh chứng để cộng điểm không?	Đi tình nguyện thì có phải nộp minh chứng mới được cộng điểm không ạ?	rewrite
 T057	Q	Ai có thể đăng ký nhận học bổng ngoài ngân sách?	Học bổng ngoài ngân sách thì ai được đăng ký nhận vậy ạ?	rewrite
 T058	Q	Nếu học hai ngành thì khoa nào xét rèn luyện cho em?	Nếu học hai ngành thì khoa nào xét rèn luyện cho em?	keep
