@@ -1,0 +1,134 @@
+qid	style	original_query	humanized_query	action
+T001	K	thủ tục cấp giấy chứng nhận sinh viên	thủ tục cấp giấy chứng nhận sinh viên	keep
+T019	K	mẫu cam kết đóng học phí	mẫu cam kết đóng học phí	keep
+T020	K	đăng ký học phần thay thế	đăng ký học phần thay thế	keep
+T021	K	điều kiện học ngành thứ hai	điều kiện học ngành thứ hai	keep
+T022	K	thủ tục chuyển ngành nội bộ	thủ tục chuyển ngành nội bộ	keep
+T023	K	bản sao bằng tốt nghiệp	bản sao bằng tốt nghiệp	keep
+T024	K	tiêu chí sinh viên năm tốt	tiêu chí sinh viên năm tốt	keep
+T025	K	hồ sơ tạm hoãn nghĩa vụ	hồ sơ tạm hoãn nghĩa vụ	keep
+T026	K	đối tượng vay tín dụng học tập	đối tượng vay tín dụng học tập	keep
+T027	K	bảo hiểm tai nạn tự nguyện	bảo hiểm tai nạn tự nguyện	keep
+T028	K	danh mục bệnh viện khám ban đầu	danh mục bệnh viện khám ban đầu	keep
+T029	K	hỗ trợ sinh viên bị thiên tai	hỗ trợ sinh viên bị thiên tai	keep
+T030	K	lịch trực phòng đào tạo	lịch trực phòng đào tạo	keep
+T031	K	điều kiện miễn giáo dục thể chất	điều kiện miễn giáo dục thể chất	keep
+T032	K	hướng dẫn nộp khóa luận	hướng dẫn nộp khóa luận	keep
+T033	K	quy đổi điểm hệ chữ	quy đổi điểm hệ chữ	keep
+T034	K	cách tính tín chỉ tích lũy	cách tính tín chỉ tích lũy	keep
+T035	K	trợ cấp sinh viên mồ côi	trợ cấp sinh viên mồ côi	keep
+T036	K	đăng ký ngoại trú	đăng ký ngoại trú	keep
+T037	K	kênh phản ánh lừa đảo học phí	kênh phản ánh lừa đảo học phí	keep
+T038	K	điều lệ giải bóng chuyền nữ	điều lệ giải bóng chuyền nữ	keep
+T039	K	tiêu chuẩn giấy khen cấp trường	tiêu chuẩn giấy khen cấp trường	keep
+T040	K	cấp lại mật khẩu cổng đào tạo	cấp lại mật khẩu cổng đào tạo	keep
+T041	Q	Em chuyển chỗ trọ thì cập nhật địa chỉ ngoại trú ở đâu?	Em chuyển chỗ trọ thì cập nhật địa chỉ ngoại trú ở đâu?	keep
+T042	Q	Em có thể nhờ bạn nhận bằng tốt nghiệp hộ không?	Em có thể nhờ bạn nhận bằng tốt nghiệp hộ không?	keep
+T043	Q	Nếu bảng điểm bị sai ngày sinh thì liên hệ ai?	Nếu bảng điểm bị sai ngày sinh thì liên hệ ai?	keep
+T044	Q	Em có được dùng một chứng chỉ để xin miễn hai môn không?	Em có được dùng một chứng chỉ để xin miễn hai môn không?	keep
+T045	Q	Rút học phần sau khi đóng tiền thì khoản đã đóng xử lý thế nào?	Em rút học phần sau khi đã đóng tiền thì số tiền đó xử lý sao ạ?	rewrite
+T046	Q	Môn tự chọn bị hủy lớp thì có được đổi sang môn khác không?	Môn tự chọn em đăng ký bị hủy lớp thì có đổi sang môn khác được không ạ?	rewrite
+T047	Q	Em muốn chuyển từ làm khóa luận sang học môn thay thế thì nộp đơn ở đâu?	Em muốn chuyển từ làm khóa luận sang học môn thay thế thì nộp đơn ở đâu?	keep
+T048	Q	Sinh viên trao đổi xin công nhận tín chỉ ở bước nào?	Sinh viên trao đổi cần xin công nhận tín chỉ ở bước nào ạ?	rewrite
+T049	Q	Ai ký giấy giới thiệu để em đi thực tập?	Ai ký giấy giới thiệu để em đi thực tập?	keep
+T050	Q	Em xin học lại sau khi thôi học được không?	Em xin học lại sau khi thôi học được không?	keep
+T051	Q	Em có được dự lễ tốt nghiệp khác đợt xét của mình không?	Em có được dự lễ tốt nghiệp khác đợt xét của mình không?	keep
+T052	Q	Em đổi tên trên căn cước thì sửa hồ sơ ở đâu?	Em đổi tên trên căn cước thì sửa hồ sơ ở đâu?	keep
+T053	Q	Muốn phản ánh cuộc gọi giả danh công an thì liên hệ bộ phận nào?	Muốn báo cuộc gọi giả danh công an thì liên hệ bộ phận nào ạ?	rewrite
+T054	Q	Em có cần mua lại BHYT nếu thẻ cũ còn hạn?	Em có cần mua lại BHYT nếu thẻ cũ còn hạn?	keep
+T055	Q	Nhà trường xác nhận khoản vay ngân hàng cho sinh viên thế nào?	Nhà trường xác nhận khoản vay ngân hàng cho sinh viên như thế nào ạ?	rewrite
+T056	Q	Đi tình nguyện có cần nộp minh chứng để cộng điểm không?	Đi tình nguyện thì có phải nộp minh chứng mới được cộng điểm không ạ?	rewrite
+T057	Q	Ai có thể đăng ký nhận học bổng ngoài ngân sách?	Học bổng ngoài ngân sách thì ai được đăng ký nhận vậy ạ?	rewrite
+T058	Q	Nếu học hai ngành thì khoa nào xét rèn luyện cho em?	Nếu học hai ngành thì khoa nào xét rèn luyện cho em?	keep
+T059	Q	Có được thay thành viên đội sau khi đăng ký hội thao không?	Có được thay thành viên đội sau khi đăng ký hội thao không?	keep
+T060	Q	Em nghỉ buổi khám sức khỏe đầu khóa thì khám bổ sung ở đâu?	Em nghỉ buổi khám sức khỏe đầu khóa thì đi khám bổ sung ở đâu ạ?	rewrite
+T061	Q	Thẻ sinh viên mới chưa có ảnh thì phải báo cho ai?	Thẻ sinh viên mới chưa có ảnh thì phải báo cho ai?	keep
+T062	Q	Học kỳ hè có tính vào thời gian đào tạo tối đa không?	Học kỳ hè có tính vào thời gian đào tạo tối đa không?	keep
+T063	N	xin bang diem song ngu o dau	xin bang diem song ngu o dau	keep
+T064	N	doi sdt tren daa lam sao	doi sdt tren daa lam sao	keep
+T065	N	mat mk mail sv thi hoi ai	mat mk mail sv thi hoi ai	keep
+T066	N	hk he co dc hoc cai thien ko	hk he co dc hoc cai thien ko	keep
+T067	N	em rot av1 thi dk av2 dc k	em rot av1 thi dk av2 dc k	keep
+T068	N	muon rut ho so nhap hoc thi gap ai	muon rut ho so nhap hoc thi gap ai	keep
+T069	N	sv dc muon toi da may cuon sach	sv dc muon toi da may cuon sach	keep
+T070	N	muon doi lop thuc hanh tren dkhp	muon doi lop thuc hanh tren dkhp	keep
+T071	N	xin mien gdtc vi chan thuong dc ko	xin mien gdtc vi chan thuong dc ko	keep
+T072	N	xin bao luu ket qua trung tuyen dc ko	xin bao luu ket qua trung tuyen dc ko	keep
+T073	N	cap nhat cccd tren web nao v	cap nhat cccd tren web nao v	keep
+T074	N	nop tre hp co bi huy lop k	nop tre hp co bi huy lop k	keep
+T075	N	xin giay gioi thieu tt o dau	xin giay gioi thieu tt o dau	keep
+T076	N	co hb ngoai ngan sach cho tan sv ko	co hb ngoai ngan sach cho tan sv ko	keep
+T077	N	drl bi thieu diem tinh nguyen sua sao	drl bi thieu diem tinh nguyen sua sao	keep
+T078	N	bhyt sai ngay sinh thi sua dau	bhyt sai ngay sinh thi sua dau	keep
+T079	N	xin hoan thi vi benh can gi	xin hoan thi vi benh can gi	keep
+T080	N	dk o lai ktx he dc k	dk o lai ktx he dc k	keep
+T081	N	ctdt nganh khdl co may tc	ctdt nganh khdl co may tc	keep
+T082	N	sv vb2 co dc da hoi thao k	sv vb2 co dc da hoi thao k	keep
+T083	T	Lịch nhận thẻ sinh viên văn bằng hai khóa 2026	Lịch nhận thẻ sinh viên văn bằng hai khóa 2026	keep
+T084	T	Ngày thi Hệ điều hành của lớp liên thông khóa 2025 trong HK1	Ngày thi Hệ điều hành của lớp liên thông khóa 2025 trong HK1	keep
+T085	T	Đợt 2 học kỳ hè 2025–2026 mở đăng ký học phần ngày nào?	Đợt 2 học kỳ hè 2025–2026 mở đăng ký học phần ngày nào?	keep
+T086	T	Hạn đăng ký pickleball Hội thao ĐHQG năm 2026	Hạn đăng ký pickleball Hội thao ĐHQG năm 2026	keep
+T087	T	HK1 2026–2027 phản hồi sai sót danh sách học bổng KKHT trước ngày nào?	HK1 2026–2027 phản hồi sai sót danh sách học bổng KKHT trước ngày nào?	keep
+T088	T	Khi nào sinh viên khóa 2025 học quốc phòng?	Khi nào sinh viên khóa 2025 học quốc phòng?	keep
+T089	T	Mốc cuối bổ sung hồ sơ chính sách HK2 2025–2026	Mốc cuối bổ sung hồ sơ chính sách HK2 2025–2026	keep
+T090	T	Lịch thi Anh văn cuối kỳ HK2 2025–2026	Lịch thi Anh văn cuối kỳ HK2 2025–2026	keep
+T091	T	Ngày tổ chức lễ tốt nghiệp đợt 2 năm 2025	Ngày tổ chức lễ tốt nghiệp đợt 2 năm 2025	keep
+T092	T	Kết quả xét gia hạn học phí HK2 2025–2026 có khi nào?	Kết quả xét gia hạn học phí HK2 2025–2026 có khi nào?	keep
+T093	T	Lịch học bù dịp nghỉ Tết Dương lịch 2026	Lịch học bù dịp nghỉ Tết Dương lịch 2026	keep
+T094	T	Hạn đăng ký ký túc xá năm học 2026–2027	Hạn đăng ký ký túc xá năm học 2026–2027	keep
+T095	T	Đợt bổ sung BHYT 2026 nhận phản hồi sai bệnh viện đến ngày nào?	Đợt bổ sung BHYT 2026 nhận phản hồi sai bệnh viện đến ngày nào?	keep
+T096	T	Tháng nào thi bóng rổ nữ ở Hội thao ĐHQG năm 2026?	Tháng nào thi bóng rổ nữ ở Hội thao ĐHQG năm 2026?	keep
+T097	T	Lịch sinh hoạt đầu khóa cho sinh viên khóa 2025	Lịch sinh hoạt đầu khóa cho sinh viên khóa 2025	keep
+T098	T	Thời hạn nộp chứng chỉ đợt 2 miễn Anh văn HK1 2025–2026	Thời hạn nộp chứng chỉ đợt 2 miễn Anh văn HK1 2025–2026	keep
+T099	T	Khi nào công bố thời khóa biểu đợt 2 HK2 2025–2026?	Khi nào công bố thời khóa biểu đợt 2 HK2 2025–2026?	keep
+T100	T	Khi nào bắt đầu khảo sát môn học HK2 2025–2026?	Khi nào bắt đầu khảo sát môn học HK2 2025–2026?	keep
+T101	T	HK2 2024–2025 khi nào sinh viên được đánh giá rèn luyện?	HK2 2024–2025 khi nào sinh viên được đánh giá rèn luyện?	keep
+T102	T	Hạn đăng ký xét tốt nghiệp đợt 1 năm 2026	Hạn đăng ký xét tốt nghiệp đợt 1 năm 2026	keep
+T103	T	Thời hạn bổ sung minh chứng học bổng UIT Global HK1 2025–2026	Thời hạn bổ sung minh chứng học bổng UIT Global HK1 2025–2026	keep
+T104	A	Trong quy chế tín chỉ, học phần tự chọn được định nghĩa thế nào?	Trong quy chế tín chỉ, học phần tự chọn được định nghĩa thế nào?	keep
+T105	A	Khóa 2026 được xét miễn môn tiếng Anh trong mấy học kỳ đầu?	Khóa 2026 được xét miễn môn tiếng Anh trong mấy học kỳ đầu?	keep
+T106	A	Xem xong danh sách lớp đã chọn thì bấm nút đăng ký ở bước mấy?	Xem xong danh sách lớp đã chọn thì bấm nút đăng ký ở bước mấy?	keep
+T107	A	Theo quy chế thi tập trung, ai chịu trách nhiệm nhân đề thi?	Theo quy chế thi tập trung, ai chịu trách nhiệm nhân đề thi?	keep
+T108	A	Theo quy chế tín chỉ, một tín chỉ thực tập doanh nghiệp tương ứng mấy tuần?	Theo quy chế tín chỉ, một tín chỉ thực tập doanh nghiệp tương ứng mấy tuần?	keep
+T109	A	Một tín chỉ thực hành tại phòng máy gồm bao nhiêu tiết theo quy chế tín chỉ?	Một tín chỉ thực hành tại phòng máy gồm bao nhiêu tiết theo quy chế tín chỉ?	keep
+T110	A	Một năm đào tạo từ xa được chia thành mấy học kỳ?	Một năm đào tạo từ xa được chia thành mấy học kỳ?	keep
+T111	A	Theo Bảng 2 cho khóa 2016, TOEIC Nghe và Đọc bao nhiêu điểm thì được miễn Anh văn 1?	Theo Bảng 2 cho khóa 2016, TOEIC Nghe và Đọc bao nhiêu điểm thì được miễn Anh văn 1?	keep
+T112	A	Theo cẩm nang khóa 2017, muốn làm lại thẻ sinh viên thì vào mục nào trên website CTSV?	Theo cẩm nang khóa 2017, muốn làm lại thẻ sinh viên thì vào mục nào trên website CTSV?	keep
+T113	A	Nếu sau buổi bảo vệ mới phát hiện thành viên hội đồng là người thân của sinh viên thì kết quả khóa luận xử lý thế nào?	Nếu sau buổi bảo vệ mới phát hiện thành viên hội đồng là người thân của sinh viên thì kết quả khóa luận xử lý thế nào?	keep
+T114	A	Sinh viên tự xin ra khỏi chương trình tài năng phải hoàn lại bao nhiêu học bổng?	Sinh viên tự xin ra khỏi chương trình tài năng phải hoàn lại bao nhiêu học bổng?	keep
+T115	A	Lớp ngoài giờ hành chính thường cần tối thiểu bao nhiêu người đăng ký để được mở?	Lớp ngoài giờ hành chính thường cần tối thiểu bao nhiêu người đăng ký để được mở?	keep
+T116	A	Sinh viên chương trình tiên tiến xem giờ và địa điểm làm việc của cố vấn học tập ở đâu?	Sinh viên chương trình tiên tiến xem giờ và địa điểm làm việc của cố vấn học tập ở đâu?	keep
+T117	A	Bảng chuyển đổi chứng chỉ của hệ tài năng tính TOEFL iBT 115 được mấy điểm?	Bảng chuyển đổi chứng chỉ của hệ tài năng tính TOEFL iBT 115 được mấy điểm?	keep
+T118	A	Đơn vị tổ chức thi dùng mẫu nào để lập sổ bàn giao bài thi và bảng điểm?	Đơn vị tổ chức thi dùng mẫu nào để lập sổ bàn giao bài thi và bảng điểm?	keep
+T119	A	Theo quy định khóa 2019, Trung tâm Ngoại ngữ tổ chức mấy đợt kiểm tra năng lực tiếng Anh mỗi năm?	Theo quy định khóa 2019, Trung tâm Ngoại ngữ tổ chức mấy đợt kiểm tra năng lực tiếng Anh mỗi năm?	keep
+T120	A	Trong danh mục ngành cấp IV năm 2017, mã ngành An toàn thông tin là gì?	Trong danh mục ngành cấp IV năm 2017, mã ngành An toàn thông tin là gì?	keep
+T121	A	Hướng dẫn đăng ký học phần ghi sinh viên dùng tài khoản nào để đăng nhập?	Hướng dẫn đăng ký học phần ghi sinh viên dùng tài khoản nào để đăng nhập?	keep
+T122	A	Nếu bị hủy ĐKHP thì số tín chỉ học kỳ đó được tính thế nào?	Nếu bị hủy ĐKHP thì số tín chỉ học kỳ đó được tính thế nào?	keep
+T123	A	Trong bảng chuẩn tốt nghiệp khóa 2026, hệ chuẩn cần VSTEP bậc mấy?	Trong bảng chuẩn tốt nghiệp khóa 2026, hệ chuẩn cần VSTEP bậc mấy?	keep
+T124	A	Nếu thuộc hai diện giảm định mức coi thi thì được cộng hai mức không?	Nếu thuộc hai diện giảm định mức coi thi thì được cộng hai mức không?	keep
+T125	A	Theo quy định áp dụng từ khóa 2017, sinh viên hệ đại trà có IELTS 3.5 được miễn môn Anh văn nào?	Theo quy định áp dụng từ khóa 2017, sinh viên hệ đại trà có IELTS 3.5 được miễn môn Anh văn nào?	keep
+T126	A	Theo quy định ngoại ngữ khóa 2018, được miễn một môn Anh văn thì các môn cấp thấp hơn được xử lý thế nào?	Theo quy định ngoại ngữ khóa 2018, được miễn một môn Anh văn thì các môn cấp thấp hơn được xử lý thế nào?	keep
+T127	A	Trong vi học phần Cơ sở toán (LA-MU07) của Đại số tuyến tính, bài trắc nghiệm cuối kỳ chiếm bao nhiêu phần trăm điểm?	Trong vi học phần Cơ sở toán (LA-MU07) của Đại số tuyến tính, bài trắc nghiệm cuối kỳ chiếm bao nhiêu phần trăm điểm?	keep
+T128	A	Muốn học vượt môn mới trong kỳ hè cần điểm trung bình chung từ bao nhiêu?	Muốn học vượt môn mới trong kỳ hè cần điểm trung bình chung từ bao nhiêu?	keep
+T129	X	Xin đổi ca trực sản khoa phải nộp sổ trực cho ai?	Xin đổi ca trực sản khoa phải nộp sổ trực cho ai?	keep
+T130	X	Thi hòa âm có được mang đàn phím vào phòng không?	Thi hòa âm có được mang đàn phím vào phòng không?	keep
+T131	X	Đăng ký giờ bay thực hành cần giấy khám sức khỏe loại nào?	Đăng ký giờ bay thực hành cần giấy khám sức khỏe loại nào?	keep
+T132	X	Thực tập trên tàu có tính ngày neo cảng vào giờ đi biển không?	Thực tập trên tàu có tính ngày neo cảng vào giờ đi biển không?	keep
+T133	X	Thi thiết kế rập được dùng máy may cá nhân không?	Thi thiết kế rập được dùng máy may cá nhân không?	keep
+T134	X	Sinh viên thú y phải hoàn thành bao nhiêu ca tiêm thực hành?	Sinh viên thú y phải hoàn thành bao nhiêu ca tiêm thực hành?	keep
+T135	X	Nộp portfolio tốt nghiệp ngành điêu khắc cần ảnh mấy góc?	Nộp portfolio tốt nghiệp ngành điêu khắc cần ảnh mấy góc?	keep
+T136	X	Đổi bệnh viện thực tập nha khoa giữa kỳ được không?	Đổi bệnh viện thực tập nha khoa giữa kỳ được không?	keep
+T137	X	Xin phúc khảo phần thi thanh nhạc cần bản thu âm không?	Xin phúc khảo phần thi thanh nhạc cần bản thu âm không?	keep
+T138	X	Đồ án quy hoạch đô thị có bắt buộc nộp mô hình vật lý không?	Đồ án quy hoạch đô thị có bắt buộc nộp mô hình vật lý không?	keep
+T139	K	điều kiện đăng ký làm trợ giảng	điều kiện đăng ký làm trợ giảng	keep
+T140	K	hướng dẫn xử lý mất tài sản trong trường	hướng dẫn xử lý mất tài sản trong trường	keep
+T141	K	mẫu đơn xin xác nhận hoàn thành chương trình	mẫu đơn xin xác nhận hoàn thành chương trình	keep
+T142	Q	Em đổi ngành thì các môn đã đậu được chuyển điểm thế nào?	Em đổi ngành thì các môn đã đậu được chuyển điểm thế nào?	keep
+T143	Q	Em được xét học bổng hai nơi cùng lúc thì báo trường ra sao?	Em được xét học bổng hai nơi cùng lúc thì báo trường ra sao?	keep
+T144	Q	Học môn thay thế có cần xin ý kiến cố vấn trước không?	Học môn thay thế có cần xin ý kiến cố vấn trước không?	keep
+T145	N	co the nop giay kham benh online de hoan thi ko	co the nop giay kham benh online de hoan thi ko	keep
+T146	T	han nop don hoc lai sau bao luu hk1 26 27	han nop don hoc lai sau bao luu hk1 26 27	keep
+T147	T	HK1 2025–2026 nhận đơn xin tạm dừng học đến ngày nào?	HK1 2025–2026 nhận đơn xin tạm dừng học đến ngày nào?	keep
+T148	T	Khi nào sinh viên nhận bằng tốt nghiệp đợt 1 năm 2026?	Khi nào sinh viên nhận bằng tốt nghiệp đợt 1 năm 2026?	keep
+T149	Q	Theo quy chế đào tạo 2022, học kỳ hè được đăng ký tối đa bao nhiêu tín chỉ theo mức thông thường?	Theo quy chế đào tạo 2022, học kỳ hè được đăng ký tối đa bao nhiêu tín chỉ theo mức thông thường?	keep
+T150	A	Theo quy định tổ chức thi, nội dung đề phải thể hiện yêu cầu nào của đề cương môn học?	Theo quy định tổ chức thi, nội dung đề phải thể hiện yêu cầu nào của đề cương môn học?	keep
