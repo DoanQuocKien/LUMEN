@@ -47,11 +47,13 @@ class IntentClassifier:
 
         y = [weak_label(t) for t in titles]
         self.vec = TfidfVectorizer(preprocessor=fold, ngram_range=(1, 2), sublinear_tf=True, min_df=1)
-        self.svm = LinearSVC(C=C, class_weight="balanced").fit(self.vec.fit_transform(titles), y)
+        self.svm = LinearSVC(C=C, class_weight="balanced", random_state=42).fit(self.vec.fit_transform(titles), y)
 
     def predict(self, query: str) -> tuple[str, float]:
         """(label, margin over the runner-up class): a small margin means the query is not clearly one topic."""
         s = self.svm.decision_function(self.vec.transform([query]))[0]
+        if len(self.svm.classes_) == 2:
+            return str(self.svm.classes_[int(s > 0)]), 2 * abs(float(s))
         order = s.argsort()[::-1]
         return str(self.svm.classes_[order[0]]), float(s[order[0]] - s[order[1]])
 

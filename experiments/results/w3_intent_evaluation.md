@@ -21,6 +21,8 @@ Training uses 548 weakly labeled posts. Holding out 300 human-reviewed, AI-assis
 
 ## Most frequent errors
 
+See the [error analysis](w3_intent_errors.md) for worksheet rows, comparisons with the labeling rules and the effect of the current margin cutoff on titles.
+
 - hoat_dong → khac (21 titles)
 - khac → hoat_dong (5 titles)
 - chuong_trinh → quy_che (5 titles)

@@ -45,15 +45,19 @@ def markdown(report):
         "",
         "## Full returned rankings",
         "",
-        "| System | MAP | 11-point MAP | Mean documents scoring above zero |",
-        "|---|---:|---:|---:|",
+        "MAP, precision, recall and F1 use every returned document, with no cutoff or score filter.",
+        "",
+        "| System | MAP | Precision | Recall | F1 | Mean returned | 11-point MAP | Mean scoring above zero |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for system, result in report["systems"].items():
         row = result["mean"]
-        lines.append(f"| {system} | {row['ap']:.6f} | {row['ap11']:.6f} | {row['positive_count']:.2f} |")
+        lines.append(f"| {system} | {row['ap']:.6f} | {row['full_precision']:.6f} | "
+                     f"{row['full_recall']:.6f} | {row['full_f1']:.6f} | {row['full_count']:.2f} | "
+                     f"{row['ap11']:.6f} | {row['positive_count']:.2f} |")
     lines.extend([
         "",
-        "## Set metrics",
+        "## Supplementary thresholds and cutoffs",
         "",
         "| System | Selection | Precision | Recall | F1 |",
         "|---|---|---:|---:|---:|",
@@ -75,7 +79,7 @@ def markdown(report):
         "",
         "Positive-score sets use a strict threshold. Top-N sets take up to N results regardless of sign. "
         "Precision divides by the actual set size. Score scales differ across systems, so a positive "
-        "cosine may select most of the corpus. Both conventions are reported pending rubric clarification.",
+        "cosine may select most of the corpus. These supplementary selections do not affect the full ranking metrics.",
         "",
         "S1–S3 use LUMEN lowercase word tokens on English text without stopword removal. "
         "BM25F uses k1=1.2 and b=0.75 with title/body weights 1/1 (S1) and 3/1 (S2). "

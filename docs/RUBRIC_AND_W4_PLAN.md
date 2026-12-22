@@ -22,10 +22,7 @@ Ràng buộc chung:
 Đã xác nhận trong nhóm (10/12):
 - Phải dùng **bản Cranfield chuẩn**. Bộ `devkit` của IR-Starting-Kit là bộ dữ liệu khác, không dùng cho mục này.
 - Nhóm chọn **tập trung cả mục 2, 3 và 4** (mỗi mục +1,5 điểm).
-- Đánh giá Cranfield chạy trên **toàn bộ tập dữ liệu** (mọi truy vấn), lấy trung bình MAP, P, R, F1. Cần đối chiếu lại với nguyên văn đề.
-
-Câu hỏi còn mở, nên hỏi giảng viên:
-- P, R, F1 của mỗi truy vấn tính trên tập kết quả nào: mọi tài liệu có điểm > 0, hay top-N? Hiện báo cả hai, ghi rõ quy ước.
+- Đánh giá Cranfield trên **toàn bộ 225 truy vấn**. Tính AP, P, R và F1 cho từng truy vấn trên toàn bộ danh sách thực trả, kể cả tài liệu có điểm 0 hoặc âm, rồi lấy trung bình từng chỉ số. Các bảng lọc điểm dương và top-N dùng để phân tích bổ sung.
 
 ## 2. Hiện trạng so với rubric
 
@@ -35,7 +32,7 @@ Câu hỏi còn mở, nên hỏi giảng viên:
 | 2 | Chuẩn hoá: NFC, chữ thường, bỏ dấu, âm tiết, stopword | Chưa có bằng chứng so sánh cách chọn term |
 | 3 | S1 BM25, S2 BM25F, S3 LSI, S4 dense, S5 RRF, S6 rerank | Chưa có ví dụ tính điểm từng bước trên dữ liệu thật |
 | 4 | Chỉ mục ngược tự cài, dense brute-force | Chưa có positional index, HNSW/IVF |
-| 5 | Dev 50 truy vấn, MAP/P@k/R@k/nDCG | Chưa có F1, chưa chạy Cranfield, chưa phân tích ca tốt/xấu |
+| 5 | Dev 50 truy vấn, [MAP, P, R, F1 trên Cranfield cho S1–S4](../experiments/results/w4_cranfield.md), [phân tích từng trường hợp](report_cranfield_analysis.md) | Chờ kết quả test UIT sau khi chốt giao thức |
 | Báo cáo | Phần Dữ liệu | Chương Cài đặt, tài liệu tham khảo |
 
 ## 3. Phân công

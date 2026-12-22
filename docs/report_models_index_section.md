@@ -1,34 +1,34 @@
 # Báo cáo, mục 4 "Mô hình" và mục 5 "Chỉ mục và xử lý truy vấn" (bản nháp, W4-3, phần của C)
 
-> Nháp để nhóm sửa. Số liệu lấy từ `experiments/results/` (nêu rõ tệp). Mục 4 dùng 50 truy vấn dev W2 cho bảng S0–S5. Mục 4.1 trình bày riêng kết quả W2 và thí nghiệm OCR trên 39 truy vấn đủ điều kiện (`*_main.md`, PR #52, ánh xạ id do Hoàng làm). Tài liệu tham khảo: xem `docs/report_introduction.md`.
+> Mục 4 và 4.1 dùng [kết quả W2 sau phân xử](../experiments/results/w4_dev_adjudicated.md) cho S0, S1, S2 và S4. Các số liệu thăm dò trên nhãn cũ và thí nghiệm OCR 39 truy vấn được trình bày riêng. Xem [tài liệu tham khảo](report_introduction.md).
 
 ## 4. Mô hình xếp hạng
 
-Hệ thống xây từ đơn giản đến phức tạp, mỗi tầng được đo trên cùng 50 truy vấn dev (`w2_dev_table.md`).
+Bốn hệ được so sánh trên cùng 50 truy vấn dev W2 và 1.135 cặp đã chấm. Nhóm tính nDCG@10 cho từng truy vấn rồi lấy trung bình, kể cả khi danh sách rỗng. Các lần chạy S3, S5 và S6 trước đây chưa được đánh giá lại trên bộ nhãn này.
 
-**S0, Boolean AND (mô phỏng tìm kiếm của trang).** Một bài khớp khi chứa mọi từ truy vấn; sắp xếp theo ngày. Không có thứ hạng theo độ liên quan, và chỉ một từ lạ làm cả kết quả rỗng. nDCG@10 = 0,115.
+**S0, Boolean AND (mô phỏng tìm kiếm của trang).** Một bài khớp khi chứa mọi từ truy vấn; sắp xếp theo ngày. Không có thứ hạng theo độ liên quan, và chỉ một từ lạ làm cả kết quả rỗng. nDCG@10 = 0,0986.
 
-**S1, BM25 [2].** Cài đặt dùng chung mã với S2 nhưng mọi trọng số trường bằng 1 (`systems.py`, title = body = 1). Mỗi trường được chuẩn hoá độ dài riêng, các đóng góp được cộng lại rồi bão hoà một lần (cùng công thức pseudo-tf của S2 bên dưới, với w_f = 1 và không có hệ số k1+1 ở tử số; hằng số này không đổi thứ tự xếp hạng). Cách này không giống hệt BM25 cổ điển trên văn bản đã gộp trường, vì chuẩn hoá từng trường trước khi gộp có thể đổi thứ tự. k1 = 1,2, b = 0,75, idf(t) = ln(1 + (N − df + 0,5)/(df + 0,5)). nDCG@10 = 0,401 (bảng dev W2 đã lưu).
+**S1, BM25 [2].** Cài đặt dùng chung mã với S2 nhưng mọi trọng số trường bằng 1 (`systems.py`, title = body = 1). Mỗi trường được chuẩn hoá độ dài riêng, các đóng góp được cộng lại rồi bão hoà một lần (cùng công thức pseudo-tf của S2 bên dưới, với w_f = 1 và không có hệ số k1+1 ở tử số; hằng số này không đổi thứ tự xếp hạng). Cách này không giống hệt BM25 cổ điển trên văn bản đã gộp trường, vì chuẩn hoá từng trường trước khi gộp có thể đổi thứ tự. k1 = 1,2, b = 0,75, idf(t) = ln(1 + (N − df + 0,5)/(df + 0,5)). nDCG@10 = 0,3789.
 
 **S2, BM25F [2].** Mỗi trường f (tiêu đề, thân bài, văn bản tệp đính kèm) có tần suất được chuẩn hoá độ dài riêng rồi cộng có trọng số w_f (tiêu đề 3, thân 1, đính kèm 1):
 pseudo-tf = Σ_f w_f · tf_f / (1 − b + b·len_f/avglen_f); điểm = Σ_t idf(t) · pseudo-tf / (k1 + pseudo-tf).
-Hàm bão hoà áp dụng một lần trên tổng, nên một từ lặp ở nhiều trường không được đếm quá mức. nDCG@10 = 0,523. Lưới 48 cấu hình (k1, b, trọng số tiêu đề) cho tối đa 0,542, chênh 0,02, nằm trong khoảng tin cậy (rộng khoảng 0,2) nên giữ tham số mặc định (`tune_s2_dev.json`).
+Hàm bão hoà áp dụng một lần trên tổng, nên một từ lặp ở nhiều trường không được đếm quá mức. nDCG@10 = 0,4762. Trong lần dò 48 cấu hình trên bộ dev cũ, cấu hình dẫn đầu đạt 0,542 và cấu hình mặc định đạt 0,523 (`tune_s2_dev.json`). Nhóm giữ mặc định vì điểm cao nhất được đo ngay trên tập dùng để chọn tham số.
 
-**S3, LSI [3].** TF-IDF rồi SVD cắt còn 200 chiều; truy vấn được chiếu vào cùng không gian và xếp theo cosine. nDCG@10 = 0,265 nhưng Recall@100 = 0,726: LSI tìm được bài liên quan nhưng xếp chưa tốt ở đầu danh sách.
+**S3, LSI [3].** TF-IDF rồi SVD cắt còn 200 chiều; truy vấn được chiếu vào cùng không gian và xếp theo cosine. Trên bộ dev cũ, S3 đạt nDCG@10 = 0,265 và Recall@100 = 0,726 (`w2_dev_table.md`).
 
-**S4, dense bge-m3 [4].** Mỗi bài được cắt thành đoạn (tiêu đề là một đoạn riêng, rồi các cửa sổ 200 âm tiết, chồng 30), mã hoá thành vectơ chuẩn hoá; truy vấn mã hoá cùng mô hình; điểm đoạn là cosine; điểm bài là điểm đoạn tốt nhất (MaxP). nDCG@10 = 0,363.
+**S4, dense bge-m3 [4].** Mỗi bài được cắt thành đoạn (tiêu đề là một đoạn riêng, rồi các cửa sổ 200 âm tiết, chồng 30), mã hoá thành vectơ chuẩn hoá; truy vấn mã hoá cùng mô hình; điểm đoạn là cosine; điểm bài là điểm đoạn tốt nhất (MaxP). nDCG@10 = 0,4486.
 
-**S5, RRF [5].** Hợp nhất thứ hạng của S2 và S4: score(d) = Σ_s 1/(60 + rank_s(d)). Không cần chuẩn hoá thang điểm giữa hai hệ. nDCG@10 = 0,544, cao nhất trong bảng dev đã lưu. Chưa có phép kiểm định cặp S5 so với S2 trên đúng hai bảng xếp hạng này, và việc chấm độc lập (#58) chưa xong, nên chúng tôi chỉ nói rằng S5 được giữ tạm thời làm cấu hình cho bản demo.
+**S5, RRF [5].** Hợp nhất thứ hạng của S2 và S4: score(d) = Σ_s 1/(60 + rank_s(d)). Không cần chuẩn hoá thang điểm giữa hai hệ. Trong bảng dev sơ bộ, S5 đạt nDCG@10 = 0,544. Nhóm giữ S5 làm cấu hình demo tạm thời. Chưa có kiểm định ghép cặp S5 với S2 trên đúng các bảng xếp hạng đó.
 
-**S6 và S7 (chưa kết luận).** Cross-encoder bge-reranker-v2-m3 ở độ sâu 50 chưa cho thấy cải thiện trên bảng dev (tốt nhất 0,545, p = 0,97, `w3_dev_experiments.md`, PR #37). Các lưới trọng số siêu dữ liệu chạy trên S5 với ảnh chụp chưa có siêu dữ liệu trích xuất, nên chưa thể suy ra tác dụng của nhãn ý định trong S7; kết luận đó dành cho #60.
+**S6 và S7 (chưa kết luận).** Cross-encoder bge-reranker-v2-m3 ở độ sâu 50 chưa cho thấy cải thiện trên bảng dev sơ bộ (tốt nhất 0,545, p = 0,97, `w3_dev_experiments.md`, PR #37). Các lưới trọng số siêu dữ liệu chạy trên S5 với ảnh chụp chưa có siêu dữ liệu trích xuất, nên chưa thể suy ra tác dụng của nhãn ý định trong S7; kết luận đó dành cho #60.
 
 ### 4.1 So sánh hai mô hình: BM25F và dense (mục 3 của rubric)
 
-Trên các bảng xếp hạng W2 cố định (50 truy vấn dev, `report_evaluation_section.md`, PR #64), nDCG@10 của S2 là 0,5281 và của S4 là 0,3629 khi mới có 756 phán xét; sau khi mở rộng lên 1.141 phán xét, S2 là 0,4486 và S4 là 0,4783, tức thứ tự đảo lại. Hiệu S4 − S2 = +0,030, khoảng tin cậy 95% bootstrap cặp [−0,079; +0,143], p = 0,62: khoảng chứa 0 nên chưa kết luận hệ nào tốt hơn. Độ phủ chấm của top 10 tăng từ 128/500 lên 500/500 với S4. Đánh giá này không phải là thí nghiệm OCR: thí nghiệm OCR (corpus main 857 bài, 27 bài trùng tính một lần, 39 truy vấn có ít nhất một bài liên quan, ánh xạ id và bộ phán xét khác) cho S2 0,508, S4 0,435 (S2 thắng 20, S4 thắng 13, hoà 6; `w4_model_compare_main.md`, độ phủ chấm 49,0% và 29,5%). Hai đánh giá khác corpus, ánh xạ id, loại trùng, tập truy vấn và phán xét, nên không dùng khoảng cách giữa chúng để suy ra riêng ảnh hưởng của pooling. Việc chấm độc lập (#58) chưa hoàn tất.
+Trên các bảng xếp hạng W2 cố định (50 truy vấn dev, `report_evaluation_section.md`), nDCG@10 của S2 là 0,4762 và của S4 là 0,4486 với 1.135 cặp đã phân xử (`w4_dev_adjudicated.md`, PR #70). Hiệu S4 − S2 = −0,0275, khoảng tin cậy 95% bootstrap cặp [−0,1257; +0,0724], p = 0,59464. Khoảng chứa 0 nên chưa kết luận hệ nào tốt hơn. S4 cao hơn ở câu hỏi tự nhiên (0,6441 so với 0,3735, 10 câu), S2 cao hơn ở câu kiểu chat không dấu (0,5207 so với 0,0774, 10 câu); mỗi kiểu ít câu và chưa kiểm định riêng. Trước khi mở rộng phán xét, thứ tự của hai hệ phụ thuộc mạnh vào độ phủ chấm (S4 chỉ có 128/500 bài top 10 được chấm), nên không dùng các số cũ. Đánh giá này không phải là thí nghiệm OCR: thí nghiệm OCR (corpus main 857 bài, 27 bài trùng tính một lần, 39 truy vấn có ít nhất một bài liên quan, ánh xạ id và bộ phán xét khác) cho S2 0,508, S4 0,435 (S2 thắng 20, S4 thắng 13, hoà 6; `w4_model_compare_main.md`, độ phủ chấm 49,0% và 29,5%). Hai đánh giá khác corpus, ánh xạ id, loại trùng, tập truy vấn và phán xét, nên không dùng khoảng cách giữa chúng để suy ra riêng ảnh hưởng của pooling.
 
 Ví dụ từng bước (đủ từ, df, idf, tf từng trường, điểm từng từ) cho ba truy vấn chọn theo quy tắc cố định (thắng S2 nhiều nhất, thắng S4 nhiều nhất, cả hai yếu) nằm trong `w4_model_compare_main.md`: D021 "bhyt mua o que r co can nop minh chung ko" (S2 thắng; S2 xếp thông báo mua BHYT đúng hạng 1 nhờ các từ hiếm "bhyt", "minh chung", còn S4 đặt Quy chế đào tạo ĐHQG-HCM lên đầu, bài đúng ở hạng >100); D009 "Em nhập sai bệnh viện khi đăng ký BHYT thì sửa ở đâu?" (S4 thắng, 0,972 so với 0,570: câu hỏi tự nhiên, ít từ trùng chính xác); D014 về giấy xác nhận tạm hoãn nghĩa vụ quân sự (cả hai 0: bài liên quan ở hạng 66 và 54, từ vựng không khớp và có thể thiếu dữ liệu).
 
-Trên Cranfield chuẩn (225 truy vấn, `w4_cranfield.md`, PR #55): MAP của S1/S2/S3/S4 lần lượt 0,2746 / 0,2804 / 0,3262 / 0,2747. Ở đây LSI cao nhất; S2 và S4 không khác nhau có ý nghĩa (p = 0,65, `w4_cranfield_s2_s4.md`).
+Trên [Cranfield chuẩn](../experiments/results/w4_cranfield.md), MAP của S1, S2, S3 và S4 lần lượt là 0,2746, 0,2804, 0,3262 và 0,2747. S3 xếp hạng tốt nhất theo MAP. Nhóm tính cả bốn chỉ số MAP, P, R và F1 trên toàn bộ danh sách thực trả cho từng truy vấn rồi lấy trung bình trên 225 truy vấn.
 
 ## 5. Chỉ mục và xử lý truy vấn
 

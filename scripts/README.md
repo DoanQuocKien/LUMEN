@@ -54,3 +54,7 @@ streamlit run src/lumen/app/demo.py
 ```
 
 Query box, ranked links with date, snippet with highlighted terms, a "from PDF" badge when the snippet comes from attachment text, and side-by-side systems (S0, S2, S5). Student IDs and names are masked. S5 loads bge-m3 on first use.
+
+## Paired dev and blind evaluation
+
+See [the evaluation commands and input formats](../docs/paired_and_blind_evaluation.md) for S7 intent ablation and mixed-source pooling, validation and scoring.
