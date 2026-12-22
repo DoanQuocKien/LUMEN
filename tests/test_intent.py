@@ -89,7 +89,8 @@ def test_s7_run_records_effective_settings(monkeypatch, tmp_path):
     monkeypatch.setattr(systems, "build", lambda *args: lambda q, k: [])
     systems.main(["--system", "S7", "--set", f"paths.runs={tmp_path.as_posix()}",
                   "--set", "rerank.depth=7", "--set", "intent.w=0", "--set", "boost.today=2026-12-06"])
-    run = json.loads(next(tmp_path.glob("*.json")).read_text(encoding="utf-8"))
+    path = next(tmp_path.glob("*.trec"))
+    run = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
     assert run["rerank"]["depth"] == 7
     assert run["rerank"]["max_len"] == 512
     assert run["boost"]["today"] == "2026-12-06"

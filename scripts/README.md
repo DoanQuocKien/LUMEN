@@ -1,5 +1,23 @@
 # Pipeline scripts (planned)
 
+## S7 dev runs and timings
+
+Use the same W2 snapshot, query file and hardware for both variants. From a checkout with the adjudicated W2 release and the S7 code, run these commands from the repo root with the package installed. Check that the W2 corpus exists first.
+
+```powershell
+$dev = "data/eval/w2_dev_adjudicated"
+$common = @("--system", "S7", "--queries", "$dev/queries_dev.tsv", "--set", "paths.docs=data/processed/w2/docs.jsonl", "--set", "paths.runs=data/interim/s7", "--set", "intent.min_margin=0.3", "-k", "100")
+$off = (python -m lumen.retrieve.systems @common --tag off --set intent.w=0 | Select-Object -Last 1)
+$on = (python -m lumen.retrieve.systems @common --tag on --set intent.w=0.1 | Select-Object -Last 1)
+python scripts/evaluate_s7_ablation.py --off $off --on $on --off-ms ([IO.Path]::ChangeExtension($off,"ms.json")) --on-ms ([IO.Path]::ChangeExtension($on,"ms.json")) --out data/interim/s7/comparison
+```
+
+Each successful S7 run prints its TREC path last. The matching `.json` holds the settings and `.ms.json` maps every QID to elapsed milliseconds, including zero-hit queries. The timer includes optional abbreviation expansion and search, excluding model construction and output writes. The CLI does no warm-up. Keep timing conditions consistent. If a run file already exists, the whole new set uses a numbered suffix. Choose a fresh comparison directory for each report.
+
+For tuning, use the queries and qrels from the same release. The default check rejects missing or extra QIDs. Use `--allow-partial` only for a deliberate dev subset, never for the paired W2 comparison.
+
+## Pipeline stages
+
 Run them in order. Each one is resumable and reads paths from `configs/default.yaml`.
 
 | Script | Task | Output |
