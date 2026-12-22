@@ -48,7 +48,7 @@ Tổng khoảng 25 slide. Nếu thời lượng ngắn, gộp phần 2 vào ph�
 - Slide 11: BM25: biểu diễn tài liệu/truy vấn là túi từ, công thức, ý nghĩa tf, idf, chuẩn hóa độ dài (Robertson và Zaragoza).
 - Slide 12: BM25F: thêm trọng số theo trường (tiêu đề, nội dung, tệp đính kèm), vì sao cần với bài đăng có tiêu đề ngắn.
 - Slide 13: Dense bge-m3: truy vấn và passage thành vector, độ tương tự cos; khác BM25 ở chỗ khớp theo nghĩa.
-- Slide 14: Ví dụ tính điểm từng bước trên một truy vấn thật; so sánh hai công thức; S2 và S4 trên dev chưa khác biệt có ý nghĩa (p = 0,59, cùng phép kiểm định ở slide 20).
+- Slide 14: Ví dụ tính điểm từng bước trên một truy vấn thật; so sánh hai công thức; S2 và S4 trên dev chưa khác biệt có ý nghĩa (p = 0,59464, cùng phép kiểm định ở slide 20).
 
 ### Phần 5. Chỉ mục và xử lý truy vấn (Kiên), mục 4
 - Slide 15: Chỉ mục ngược tự cài: cấu trúc, các bước xử lý truy vấn (chuẩn hóa, tách term, tra postings, chấm điểm).
@@ -104,7 +104,7 @@ Tổng khoảng 25 slide. Nếu thời lượng ngắn, gộp phần 2 vào ph�
 - Slide 22: Ca xấu: lỗi điển hình (truy vấn không có đáp án trong corpus nhóm X, tài liệu scan OCR kém, học kỳ cũ), phân loại lỗi.
 
 ### Phần 8. Demo, kết luận, hạn chế (Bảo)
-- Slide 23: Demo S0 so với S7 trên cùng truy vấn (không hiện tên hay MSSV).
+- Slide 23: Demo S0 và S5 trên cùng truy vấn với giao diện hiện có trên main. Có thể thay S5 bằng S7 khi tích hợp xong. Không hiện tên hay MSSV.
 - Slide 24: Kết luận và hạn chế: nhãn có AI đề xuất; nDCG với nhãn chưa đầy đủ chỉ là ước lượng; chưa khác biệt có ý nghĩa giữa S2 và S4; bảng term ablation chạy trên nhãn trước phân xử.
 
 ### Phần 9. Tài liệu tham khảo và GenAI (cả nhóm)
@@ -234,7 +234,7 @@ Mục tiêu theo rubric: mục 3 so sánh 2 mô hình và 2 công thức xếp h
 | Theo thời gian | 9 | 0,6029 | 0,5746 |
 | Nội dung trong tệp đính kèm | 6 | 0,7260 | 0,8828 |
 
-- Nhận xét hiện tại: tính chung 50 câu, S2 0,4762 và S4 0,4486, p = 0,59 nên chưa kết luận hệ nào tốt hơn. Hai mô hình mạnh ở những kiểu câu khác nhau, đó là lý do nhóm thử hợp nhất bằng RRF (S5) [5]. S5 chưa được đo lại trên bản nhãn này.
+- Nhận xét hiện tại: tính chung 50 câu, S2 0,4762 và S4 0,4486, p = 0,59464 nên chưa kết luận hệ nào tốt hơn. Hai mô hình mạnh ở những kiểu câu khác nhau, đó là lý do nhóm thử hợp nhất bằng RRF (S5) [5]. S5 chưa được đo lại trên bản nhãn này.
 - Hạn chế: mỗi kiểu chỉ có 6 đến 10 câu và chưa kiểm định riêng. Hai ví dụ lấy từ thí nghiệm OCR 39 câu, là hai câu chênh lệch nhiều nhất, không đại diện cho trung bình.
 - Nguồn: `w4_model_compare_main.md` (ví dụ), `w4_dev_adjudicated.md` (hai hàng số trung bình và bảng theo kiểu).
 
