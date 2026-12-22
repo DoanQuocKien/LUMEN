@@ -254,7 +254,7 @@ Mục tiêu theo rubric: mục 3 so sánh 2 mô hình và 2 công thức xếp h
 
 | Cách tìm | Số bài | Bài trả về |
 |---|---:|---|
-| AND "phuc" và "khao" | 55 | Có cả "Hỏi đáp về bệnh cúm mùa": "phuc" ở vị trí 1242, "khao" (trong "tài liệu tham khảo") ở 1447 |
+| AND "phuc" và "khao" | 55 | Có cả "Hỏi đáp về bệnh cúm mùa": "phuc" (trong "hồi phục") ở vị trí 1242, "khao" (trong "tài liệu tham khảo") ở 1447 |
 | Cụm "phuc khao" | 9 | Thông báo xét học bổng HK 1 – NH 2026-2027: vị trí 1736 và 1737, liền nhau |
 
 - Chi phí và chất lượng trên 15 cụm lấy theo quy tắc cố định:
