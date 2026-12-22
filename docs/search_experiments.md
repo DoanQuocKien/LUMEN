@@ -37,41 +37,49 @@ score (`d7_scores`, title weight 26, body 1, the D7 "focus" decay, no other HTML
 
 ## 2. Method
 
-- Corpus: the 617 ctsv docs in `docs.jsonl` (mostly 2024-11 to 2026-11, plus about 60 older reference pages).
+- Corpus: the 622 ctsv docs in the quick-corpus `docs.jsonl`, sha256 `b2754b4f04671ca2` (rerun 2026-12-22; the first run
+  on 617 docs had the same ok and over rows; mostly 2024-11 to 2026-11, plus about 60 older reference pages).
   daa observations are left out of the scoring: the daa site returns only programme pages, which are not in our corpus.
 - The site indexes everything we have **plus older posts**. So for a variant to fit, its count on our corpus must be
-  **at most** the site count. A site count of `0` must give `0`. `many` (more than one page) sets no limit.
+  **at most** the site count. A site count of `0` must give `0`. `many` (more than one page) sets no limit,
+  so the 8 `many` rows cannot be assessed and are never counted as a fit: the denominator is the other 12.
+- This is a one-sided check. A matcher that always returns zero also passes all 12, so read it together with the
+  known pairs, which are reported in their own column.
 - Known site hits: 14 (query, doc) pairs the human confirmed in our window: P01 (6 docs, "S0 returns the same 6"),
   P05 (1), P07 (7, inferred from "site extras are older"). A variant should find them.
 - Each variant changes one thing in S0 (AND, title+body, diacritics folded with đ->d, dates rewritten to ISO).
 
 ## 3. Matching results (ctsv, 20 queries)
 
-| variant | fits (of 20) | over-matches | excess docs | zeros kept (of 5) | known hits (of 14) | verdict |
-|---|---|---|---|---|---|---|
-| **S0** (current) | 19 | P77 | 2 | 5 | 14 | good except P77 |
-| OR | 8 | 12 queries | 5408 | 0 | 14 | rejected |
-| min-should-match 50% | 9 | 11 queries | 1244 | 1 | 14 | rejected |
-| min-should-match 75% | 12 | 8 queries | 155 | 4 | 14 | rejected |
-| title only | 20 | - | 0 | 5 | **1** | rejected (misses known hits) |
-| body only | 19 | P77 | 2 | 5 | 13 | worse than title+body |
-| + attachment text | 17 | P64, P77, P88 | 11 | 5 | 14 | rejected (see below) |
-| + attachment file name | 19 | P77 | 2 | 5 | 14 | no effect, cannot tell |
-| exact diacritics | 20 | - | 0 | 5 | **6** | rejected (P07 has no accents and the site found it) |
-| fold, keep đ | 19 | P77 | 2 | 5 | 14 | cannot tell |
-| S0s (drop stopwords) | 17 | P05, P04, P77 | 21 | 4 | 14 | rejected |
-| drop words < 3 chars | 18 | P04, P77 | 7 | 4 | 14 | rejected (as found before) |
-| numbers as written (no ISO dates) | 19 | P77 | 2 | 5 | 14 | no effect |
-| phrase (consecutive words) | 20 | - | 0 | 5 | **0** | rejected |
-| **D7 model** (d7 tokens, đ=d) | **20** | - | 0 | 5 | 14 | **best** |
-| D7 model, keep đ | **20** | - | 0 | 5 | 14 | equal best |
-| D7 model + attachment text | 18 | P64, P88 | 2 | 5 | 14 | rejected |
+| variant | ok (of 12 assessable) | over | not assessable ('many') | excess docs | zeros kept (of 5) | known pairs found (of 14) | verdict |
+|---|---|---|---|---|---|---|---|
+| **S0** (current) | 11 | P77 | 8 | 2 | 5 | 14 | good except P77 |
+| OR | 0 | 12 queries | 8 | 5444 | 0 | 14 | rejected |
+| min-should-match 50% | 1 | 11 queries | 8 | 1261 | 1 | 14 | rejected |
+| min-should-match 75% | 4 | 8 queries | 8 | 160 | 4 | 14 | rejected |
+| title only | 12 | - | 8 | 0 | 5 | 1 | rejected (misses known hits) |
+| body only | 11 | P77 | 8 | 2 | 5 | 13 | worse than title+body |
+| + attachment text | 9 | P64, P77, P88 | 8 | 11 | 5 | 14 | rejected (see below) |
+| + attachment file name | 11 | P77 | 8 | 2 | 5 | 14 | no effect, cannot tell |
+| exact diacritics | 12 | - | 8 | 0 | 5 | 6 | rejected (P07 has no accents and the site found it) |
+| fold, keep đ | 11 | P77 | 8 | 2 | 5 | 14 | cannot tell |
+| S0s (drop stopwords) | 9 | P05, P04, P77 | 8 | 21 | 4 | 14 | rejected |
+| drop words < 3 chars | 10 | P04, P77 | 8 | 7 | 4 | 14 | rejected (as found before) |
+| numbers as written (no ISO dates) | 11 | P77 | 8 | 2 | 5 | 14 | no effect |
+| phrase (consecutive words) | 12 | - | 8 | 0 | 5 | 0 | rejected |
+| **D7 model** (d7 tokens, đ=d) | 12 | - | 8 | 0 | 5 | 14 | **best** |
+| D7 model, keep đ | 12 | - | 8 | 0 | 5 | 14 | equal best |
+| D7 model + attachment text | 10 | P64, P88 | 8 | 2 | 5 | 14 | rejected |
 
 Per-query counts (site / S0 / D7): P01 6/6/6, P07 9/7/7, P05 7/1/1, P04 0/0/0, P61 0/0/0, P64 2/0/0, P71 0/0/0,
-P72 0/0/0, P77 **1/3/0**, P85 2/0/0, P88 1/0/0, P89 0/0/0; for the `many` queries D7 returns 0 to 53 (S0 0 to 56; P79 is 0 for both, its site hits are all old).
+P72 0/0/0, P77 **1/3/0**, P85 2/0/0, P88 1/0/0, P89 0/0/0; for the `many` queries D7 returns 0 to 54 (S0 0 to 57; P79 is 0 for both, its site hits are all old).
 The full 17-variant table is printed by the command above.
 
-**P77 is explained.** S0's three P77 hits are tables: "24" and "11" are row numbers, "lê" (folds to "le", matching
+**This depends on the corpus.** On the W2 snapshot (sha256 `2c22fdd0138e946c`, also 622 ctsv docs) two scholarship posts have
+shorter body text. There S0 is also ok on 12 of 12 (P77 returns 1 post), and S0 and D7 both find 12 of the 14 known pairs. The
+preference for D7 over S0 in this table therefore rests on one query on one corpus build.
+
+**P77 is explained on the quick corpus.** S0's three P77 hits are tables: "24" and "11" are row numbers, "lê" (folds to "le", matching
 "lễ") is a surname, and "nghi" is a given name. Under D7 the query token is `2411`, which none of them contain, so
 D7 returns 0 in our window. That fits the site's single 2023 post (outside our window), which presumably writes
 "24/11" without a year. Same problem in another form: S0 also matches words inside URL slugs (daa posts that link to
@@ -118,7 +126,7 @@ BHYT - Chấm điểm rèn luyện" posts high, and the site's top hit is a 2022
 ## 6. Conclusions
 
 1. The site search behaves like stock Drupal 7 core search: AND over title+body, accent-insensitive, no attachment
-   text, digit groups and dashed words joined into single tokens, relevance order. The D7 model is consistent with all 12 assessable observations (the 8 'many' rows cannot be checked), keeps the 14 known hits and fixes P77. S0 is consistent with 11 of 12. The check is a one-sided upper bound, so this is a lead, not proof.
+   text, digit groups and dashed words joined into single tokens, relevance order. The D7 model is consistent with all 12 assessable observations (the 8 'many' rows cannot be checked), keeps the 14 known hits and fixes P77. S0 is consistent with 11 of 12, or 12 of 12 on the W2 snapshot (section 3). The check is a one-sided upper bound, so this is a lead, not proof.
 2. Rejected: OR / min-should-match, title-only, phrase matching, exact diacritics, dropping stopwords, dropping short
    words, indexing attachment text. Date sort (current S0) does not reproduce the site order; D7 relevance does on P01.
 3. Proposed S0 change (separate PR after the hand test, since `retrieve/systems.py` is outside this task): tokenise
