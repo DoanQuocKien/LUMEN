@@ -1,6 +1,6 @@
 # LUMEN: dàn ý slide thuyết trình (bản nháp để nhóm xác nhận)
 
-Cập nhật: 21/12/2026. Bản đề xuất, chưa chốt. Phân công theo vai trò (Hoàng: Dữ liệu và OCR; Bảo: Đánh giá và nhãn; Kiên: Truy hồi) và theo bảng phân công trong `docs/RUBRIC_AND_W4_PLAN.md` mục 3.
+Cập nhật: 22/12/2026. Bản đề xuất, chưa chốt. Phân công theo vai trò (Hoàng: Dữ liệu và OCR; Bảo: Đánh giá và nhãn; Kiên: Truy hồi) và theo bảng phân công trong `docs/RUBRIC_AND_W4_PLAN.md` mục 3, có điều chỉnh ngày 22/12 để tiện thuyết trình: Giới thiệu chuyển cho Hoàng; Demo, kết luận và hạn chế chuyển cho Bảo.
 Quy định chung: tên người đảm nhận chỉ ghi trong file nội bộ này; slide thuyết trình không ghi tên hay MSSV sinh viên (PROJECT_SPECIFICATION, PR2). Ví dụ ở mục 2, 3, 4 phải lấy từ dữ liệu thật của dự án.
 
 ## 1. Yêu cầu của giảng viên áp vào slide (II.1 Thuyết trình)
@@ -15,21 +15,21 @@ Quy định chung: tên người đảm nhận chỉ ghi trong file nội bộ n
 | Phần | Nội dung | Slide | Điểm rubric | Người đảm nhận | Việc/PR liên quan |
 |---|---|---|---|---|---|
 | 0 | Bìa, đề tài, phân công | 1 | | Cả nhóm | |
-| 1 | Giới thiệu | 2 | 1 | Kiên | báo cáo #49 |
+| 1 | Giới thiệu | 2 | 1 | Hoàng | báo cáo #49 |
 | 2 | Dữ liệu làm nền | 2 | (nền cho mục 2) | Hoàng | #65, `report_data_section.md` |
 | 3 | Chọn term và lý giải | 5 | 1,5 + 1,5 | Hoàng | #46, PR #53 |
 | 4 | Mô hình và công thức xếp hạng | 4 | 2 + 1,5 | Kiên | #47 |
 | 5 | Lập chỉ mục và xử lý truy vấn | 3 | 2 + 1,5 | Kiên | #48 |
 | 6 | Đánh giá: Cranfield và corpus UIT | 3 | 2 (cùng mục 5) | Bảo | #45, #70 |
 | 7 | Ca tốt và ca xấu | 2 | | Bảo | phân tích lỗi W4-1 |
-| 8 | Demo, kết luận, hạn chế | 2 | | Kiên + cả nhóm | W4-2 |
+| 8 | Demo, kết luận, hạn chế | 2 | | Bảo | W4-2 |
 | 9 | Tài liệu tham khảo và công bố GenAI | 1 | tránh bị trừ 1 | Cả nhóm | `docs/genai_usage.md` |
 
 Tổng khoảng 25 slide. Nếu thời lượng ngắn, gộp phần 2 vào phần 3 và rút phần 4, 5 còn 2 slide mỗi phần.
 
 ## 3. Nội dung từng phần
 
-### Phần 1. Giới thiệu (Kiên)
+### Phần 1. Giới thiệu (Hoàng)
 - Slide 2: Bài toán: sinh viên cần tìm thông báo, quy định, biểu mẫu trên ctsv.uit.edu.vn và daa.uit.edu.vn; tìm theo từ khóa chính xác (Boolean) hay bỏ sót. Một ví dụ truy vấn thật mà Boolean không trả kết quả đúng.
 - Slide 3: Mục tiêu và các hệ thống S0 đến S7 (S0 Boolean, S1 BM25, S2 BM25F, S3 LSI, S4 dense bge-m3, S5 RRF, S6 cross-encoder, S7 boost theo metadata/ý định). Sơ đồ một dòng.
 
@@ -64,7 +64,7 @@ Tổng khoảng 25 slide. Nếu thời lượng ngắn, gộp phần 2 vào ph�
 - Slide 21: Ca tốt: 2 đến 3 truy vấn thật, hệ nào thắng và vì sao.
 - Slide 22: Ca xấu: lỗi điển hình (truy vấn không có đáp án trong corpus nhóm X, tài liệu scan OCR kém, học kỳ cũ), phân loại lỗi.
 
-### Phần 8. Demo, kết luận, hạn chế (Kiên và cả nhóm)
+### Phần 8. Demo, kết luận, hạn chế (Bảo)
 - Slide 23: Demo S0 so với S7 trên cùng truy vấn (không hiện tên hay MSSV).
 - Slide 24: Kết luận và hạn chế: nhãn có AI đề xuất; nDCG với nhãn chưa đầy đủ chỉ là ước lượng; chưa khác biệt có ý nghĩa giữa S2 và S4; bảng term ablation chạy trên nhãn trước phân xử.
 
@@ -79,7 +79,7 @@ Tổng khoảng 25 slide. Nếu thời lượng ngắn, gộp phần 2 vào ph�
 4. Phần 4, 5 phụ thuộc kết quả của #47, #48 (chưa có trên main); nhóm cần biết khi nào có số.
 5. Bảng term ablation tính trên nhãn trước phân xử (#70): chạy lại hay ghi chú trong slide.
 
-## 5. Tình trạng nguồn số liệu (kiểm tra repo 21/12)
+## 5. Tình trạng nguồn số liệu (kiểm tra repo 21/12, cập nhật 22/12)
 
 | Nội dung | Nguồn trên main | Trạng thái |
 |---|---|---|
@@ -87,13 +87,13 @@ Tổng khoảng 25 slide. Nếu thời lượng ngắn, gộp phần 2 vào ph�
 | Positional/inverted, brute-force/HNSW/IVF | `experiments/results/w4_index_compare_main.md` (PR #52 đã merge; issue #48 còn mở) | Đã có số |
 | BM25F và dense, ví dụ thật | `w4_model_compare_main.md`, `docs/report_models_index_section.md` (#47 đã đóng) | Đã có |
 | Ca tốt và ca xấu | `docs/report_error_analysis.md`, `docs/report_cranfield_analysis.md` | Có bản nháp |
-| Ví dụ thật cho chọn term (truy vấn chênh lệch giữa A đến D) | `w4_term_ablation.md` | **Còn thiếu, Hoàng lấy** |
+| Ví dụ thật cho chọn term (truy vấn chênh lệch giữa A đến D) | `w4_term_ablation.md` | **Đã chạy lại, khớp bảng cũ (D023, D014, D033); còn điền vào slide** |
 
 Số Cranfield cho slide đánh giá (trung bình 225 truy vấn): MAP S1 0,2746 / S2 0,2804 / S3 0,3262 / S4 0,2747. Với mọi tài liệu có điểm > 0: P khoảng 0,005, R khoảng 0,996 đến 0,9997, F1 khoảng 0,010 (gần vô nghĩa vì hệ trả về gần hết 1.400 tài liệu). Top-10: F1 S1 0,258 / S2 0,262 / S3 0,290 / S4 0,246. Slide báo cả hai cách và giải thích.
 
 ## 6. Chi tiết phần 3: Chọn term và lý giải (Hoàng, 5 slide, khoảng 4 đến 5 phút)
 
-Mục tiêu theo rubric: so sánh ít nhất 2 cách chọn term (3 điểm), có lập luận, ví dụ lấy từ dữ liệu thật. Kiến thức nền nói ngắn; trọng tâm là nhận xét và lập luận hiện tại. Mọi chỗ `[VÍ DỤ THẬT]` điền từ kết quả chạy lại `term_ablation` (đang chạy). Câu chữ trong slide do người trình bày tự viết lại bằng lời của mình.
+Mục tiêu theo rubric: so sánh ít nhất 2 cách chọn term (3 điểm), có lập luận, ví dụ lấy từ dữ liệu thật. Kiến thức nền nói ngắn; trọng tâm là nhận xét và lập luận hiện tại. Mọi chỗ `[VÍ DỤ THẬT]` điền từ kết quả chạy lại `term_ablation` (đã chạy xong, số trung bình khớp bảng cũ). Câu chữ trong slide do người trình bày tự viết lại bằng lời của mình.
 
 ### Slide 6. Term là gì và vì sao phải chọn
 - Nền (ngắn): chỉ mục ngược lưu term và danh sách tài liệu chứa term; chọn term quyết định truy vấn khớp được với gì (Manning, Raghavan, Schütze, chương 2).
@@ -132,6 +132,6 @@ Mục tiêu theo rubric: so sánh ít nhất 2 cách chọn term (3 điểm), c�
 - Truy vấn không dấu có hỗ trợ không? (có, vì mặc định bỏ dấu ở cả tài liệu và truy vấn)
 
 ## 7. Tiếp theo
-1. Điền `[VÍ DỤ THẬT]` ở slide 7 và 10 khi có kết quả chạy lại.
+1. Điền `[VÍ DỤ THẬT]` ở slide 7 và 10 từ kết quả chạy lại.
 2. Gửi dàn ý cho nhóm chốt phân công, thời lượng, định dạng (mục 4).
 3. Sau khi chốt, làm slide chi tiết từng phần theo mục 3 và 6.
