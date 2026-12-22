@@ -56,7 +56,8 @@ def from_dataset(dataset) -> Collection:
 
 
 def evaluate_query(results, qrels):
-    """Use the unrounded scores and the complete returned ranking for both APs."""
+    """Score every returned hit for the rubric, including zero and negative scores."""
+    results = list(results)
     ranking = [doc for doc, score in results]
     if len(set(ranking)) != len(ranking) or any(not math.isfinite(s) for _, s in results):
         raise ValueError("Invalid ranking: duplicate document or non-finite score")
@@ -64,9 +65,10 @@ def evaluate_query(results, qrels):
     metrics = {
         "ap": average_precision(ranking, qrels),
         "ap11": interpolated_ap_11(ranking, qrels),
+        "full_count": len(ranking),
         "positive_count": len(positive),
     }
-    selections = {"positive": positive}
+    selections = {"full": ranking, "positive": positive}
     for k in CUTOFFS:
         selections[f"top{k}"] = ranking[:k]
     for label, docs in selections.items():

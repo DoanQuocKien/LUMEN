@@ -1,3 +1,4 @@
+import math
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -45,9 +46,30 @@ def test_all_queries_and_full_depth():
 
     result = evaluate_system(search, data)
     first = result["per_query"]["1"]
+    assert first["full_count"] == 12
+    assert first["full_precision"] == 1 / 12
+    assert first["full_recall"] == 1
+    assert first["full_f1"] == 2 / 13
+    assert result["mean"]["full_f1"] == 1 / 13
+    assert result["mean"]["full_recall"] == 0.5
+    assert all(result["per_query"]["2"]["full_" + key] == 0
+               for key in ("count", "precision", "recall", "f1"))
     assert first["positive_count"] == 1
     assert first["positive_recall"] == first["top10_recall"] == 0
     assert first["top20_recall"] == 1
     assert first["top20_precision"] == first["ap"] == 1 / 12
     assert result["mean"]["ap"] == 1 / 24
     assert result["mean"]["top20_f1"] == 1 / 13
+
+
+def test_full_metrics_use_actual_hits_and_include_nonpositive_scores():
+    from lumen.eval.cranfield import evaluate_query
+
+    # Both relevant hits would be lost by a strict positive-score filter.
+    results = [("a", 1), ("b", 0), ("c", -1), ("unjudged", -2)]
+    row = evaluate_query(results, {"a": -1, "b": 1, "c": 4, "missed": 2})
+    assert row["full_count"] == 4
+    assert row["full_precision"] == 0.5
+    assert row["full_recall"] == 2 / 3
+    assert math.isclose(row["full_f1"], 4 / 7, rel_tol=1e-14)
+    assert row["positive_f1"] == 0

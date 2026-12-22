@@ -14,7 +14,7 @@ import random
 import re
 from pathlib import Path
 
-from lumen.eval.run import read_run
+from lumen.eval.run import read_qrels, read_run
 
 MSSV = re.compile(r"(?<!\d)\d{8}(?!\d)")
 
@@ -46,6 +46,7 @@ def main(argv=None) -> None:
     ap.add_argument("--docs", default="data/processed/docs.jsonl")
     ap.add_argument("--n", type=int, default=10)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--exclude-qrels", help="Only export pairs absent from this previous judging round")
     a = ap.parse_args(argv)
     runs = {Path(p).stem.split("_")[0]: read_run(p) for p in a.runs}
     if len(runs) != len(a.runs):
@@ -58,6 +59,13 @@ def main(argv=None) -> None:
     with open(a.queries, encoding="utf-8", newline="") as f:
         queries = {r["qid"]: r["query"] for r in csv.DictReader(f, delimiter="\t")}
     pool = build_pool(runs, a.n)
+    if set(pool) - set(queries):
+        raise SystemExit("Run contains query IDs outside the supplied query inventory")
+    if a.exclude_qrels:
+        judged = read_qrels(a.exclude_qrels)
+        for qid, pairs in pool.items():
+            for doc_id in judged.get(qid, {}):
+                pairs.pop(doc_id, None)
     unknown = sorted({d for p in pool.values() for d in p} - set(docs))
     if unknown:
         raise SystemExit(f"{len(unknown)} pooled docs are not in {a.docs}, e.g. {unknown[0]}")

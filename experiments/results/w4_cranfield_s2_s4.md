@@ -11,4 +11,4 @@ Relevant = grade >= 1 (binary). Tokenization: the same folded syllable tokenizer
 
 S2 vs S4 MAP: diff +0.0046, paired randomization p = 0.6545; S2 better on 109 queries, S4 on 112.
 nDCG is not reported: Cranfield grades run 1 (best) to 4 (weakest), so graded gain would invert the scale.
-F1 and the two set conventions (score > 0, top-N) are pending in #45.
+For the rubric, use the [S1–S4 evaluation](w4_cranfield.md) with MAP, precision, recall and F1 over complete returned lists. This interim comparison used a separate configuration.

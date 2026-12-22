@@ -1,8 +1,23 @@
 # Standard Cranfield: when the ranking changes
 
-We recomputed every reported mean from the 900 per-query records in [the pinned PR #55 result](https://github.com/DoanQuocKien/LUMEN/blob/3eccd62aaaa30bb8dd7664a85c4ebb8e809e9ab7/experiments/results/w4_cranfield.json). The analysis uses the existing rankings and scores from that experiment. It covers the standard Cranfield collection exported by ir_datasets 0.5.11: 1,400 documents, 225 queries and 1,837 judgments. Grades 1–4 count as relevant. Grade −1 and unjudged documents receive no credit.
+We reran S1–S4 on standard Cranfield using ir_datasets 0.5.11 with 1,400 documents, 225 queries and 1,837 judgments. Grades 1–4 count as relevant. Grade −1 and unjudged documents receive no credit. The [900 per-query records](../experiments/results/w4_cranfield.json) reproduce all previously reported metrics and include full-list precision, recall, F1 and the number of documents returned.
 
-## Ranking quality and the size of the returned set
+## Rubric results over complete returned lists
+
+| System | MAP | Precision | Recall | F1 | Mean returned |
+|---|---:|---:|---:|---:|---:|
+| S1 BM25 | 0.274573 | 0.005269 | 0.995556 | 0.010451 | 1366.31 |
+| S2 BM25F | 0.280406 | 0.005269 | 0.995556 | 0.010451 | 1366.31 |
+| S3 LSI | 0.326249 | 0.005117 | 1.000000 | 0.010154 | 1400.00 |
+| S4 BGE-M3 | 0.274680 | 0.005122 | 0.999739 | 0.010162 | 1398.00 |
+
+Each search requested 1,400 documents. We used every returned document, including zero and negative scores. For each query, let H count relevant hits, N returned documents and R known relevant documents. Precision is H/N, recall is H/R and F1 is 2H/(N+R). Undefined ratios score zero. Each column averages 225 query values, so F1 is the mean of the individual F1 scores. MAP averages AP, which accounts for where the relevant documents appear.
+
+S1 and S2 returned 781–1,398 lexical matches per query. Their field weights changed the order while preserving the set, which explains the different MAP values and identical set metrics. S3 returned all 1,400 documents on every query, guaranteeing full recall. Its MAP is the highest even though its full-list precision is the lowest.
+
+S4 returned 1,398 documents on every query. Documents 471 and 995 yielded no title or abstract passage for dense indexing. Document 995 has grade 3 for query 125, the only relevant judgment lost to this omission. This explains the small gap from perfect recall. Returning almost the whole collection also explains why precision is close to 0.5% for all systems.
+
+## Supplementary ranking and threshold comparisons
 
 | System | MAP | 11-point MAP | P@10 | R@10 | F1@10 | Mean count above zero | F1 above zero |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -11,7 +26,7 @@ We recomputed every reported mean from the 900 per-query records in [the pinned 
 | S3 LSI | 0.326249 | 0.351120 | 0.2551 | 0.4275 | 0.2896 | 1358.51 | 0.01050 |
 | S4 BGE-M3 | 0.274680 | 0.293002 | 0.2160 | 0.3617 | 0.2461 | 1398.00 | 0.01016 |
 
-MAP uses the full returned ranking and divides each query’s precision sum by all known relevant documents. The 11-point variant takes the maximum precision attained at or above each recall tenth, including zero and one. Precision, recall and F1 are computed separately for each query before averaging. The [source tables](https://github.com/DoanQuocKien/LUMEN/blob/3eccd62aaaa30bb8dd7664a85c4ebb8e809e9ab7/experiments/results/w4_cranfield.md) include cutoffs 20, 50 and 100.
+AP divides the sum of precision at relevant ranks by all known relevant documents. The 11-point variant takes the maximum precision attained at or above each recall tenth, including zero and one. The [source tables](../experiments/results/w4_cranfield.md) include cutoffs 20, 50 and 100.
 
 S3 leads S2 by 0.0458 MAP. Across 225 queries it wins 145 AP comparisons, loses 75 and ties five. S3 also wins 139 against S4, loses 83 and ties three. The improvement spans many queries, although a mean cannot predict which model will work for a particular question. The 200-component representation could group co-occurring technical terms. These runs do not isolate that mechanism from weighting and preprocessing differences.
 
