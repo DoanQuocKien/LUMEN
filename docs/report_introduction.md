@@ -16,8 +16,8 @@ Phòng Công tác Sinh viên (CTSV) và Phòng Đào tạo Đại học (ĐTĐH)
 
 **Đóng góp và kết quả chính.**
 - Một corpus 857 bài của hai trang, có metadata, OCR và quy trình tái lập (mục 3).
-- Đánh giá có kiểm soát: qrels theo pooling, bootstrap và kiểm định hoán vị (mục 6). Dự kiến tính Cohen's kappa sau khi hoàn tất chấm độc lập (#58). Chúng tôi cũng chạy cả bộ Cranfield chuẩn (1.400 tài liệu, 225 truy vấn) để so sánh với kết quả đã biết.
-- Trên bộ dev W2, mọi hệ xếp hạng vượt xa S0. Chúng tôi giữ S5 tạm thời cho bản demo dựa trên kết quả dev sơ bộ. Trên các bảng xếp hạng W2 cố định, việc mở rộng phán xét từ 756 lên 1.141 đã đảo thứ tự S2 và S4 (S2 0,5281 → 0,4486; S4 0,3629 → 0,4783); khoảng tin cậy cặp 95% của S4 − S2 chứa 0. Thí nghiệm OCR dùng một tập con riêng. Việc chấm độc lập (#58) và so sánh S7 có/không có ý định (#60) chưa hoàn tất, nên chưa kết luận về S6 và S7.
+- Đánh giá có kiểm soát: qrels theo pooling, bootstrap và kiểm định hoán vị (mục 6). Chấm lại 240 cặp (#58) rồi phân xử; nhóm chấm tay khớp 18/26 cặp (κ = 0,538). κ gộp 0,703 trên 237 cặp chỉ để mô tả vì gồm nhiều điểm do AI đề xuất. Chúng tôi cũng chạy cả bộ Cranfield chuẩn (1.400 tài liệu, 225 truy vấn) để so sánh với kết quả đã biết.
+- Trên bộ dev W2, mọi hệ xếp hạng vượt xa S0. Chúng tôi giữ S5 tạm thời cho bản demo dựa trên kết quả dev sơ bộ. Trên các bảng xếp hạng W2 cố định, với 1.135 cặp đã phân xử, S2 đạt nDCG@10 0,4762 và S4 đạt 0,4486; khoảng tin cậy cặp 95% của S4 − S2 chứa 0 (p = 0,59). Thí nghiệm OCR dùng một tập con riêng. So sánh S7 có/không có ý định (#60) chưa hoàn tất, nên chưa kết luận về S6 và S7.
 - So sánh hai cách chọn term, hai mô hình xếp hạng, chỉ mục ngược với chỉ mục vị trí, và tìm vét cạn với HNSW/IVF, đều với ví dụ từ dữ liệu thật (mục 2, 4, 5).
 
 **Cấu trúc báo cáo.** Mục 2 chọn term; mục 3 dữ liệu; mục 4 mô hình xếp hạng; mục 5 chỉ mục và xử lý truy vấn; mục 6 thiết lập đánh giá và kết quả; mục 7 phân tích ca tốt và xấu; mục 8 cài đặt chương trình; phụ lục ghi việc dùng GenAI và cách tái lập.
