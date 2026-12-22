@@ -1,6 +1,6 @@
 """Grid search on DEV qrels only (plan §10): S2 (k1, b, title boost) and the metadata-boost weights.
 
-  python -m lumen.eval.tune --what s2    --queries data/eval/queries_dev.tsv --qrels data/eval/qrels_dev.txt
+  python -m lumen.eval.tune --what s2 --queries data/eval/w2_dev_adjudicated/queries_dev.tsv --qrels data/eval/w2_dev_adjudicated/qrels_dev.txt
   python -m lumen.eval.tune --what boost --queries ... --qrels ...        (base list = S6 by default, as S7 uses; --base S5 is faster)
 
 Prints every grid point (mean nDCG@10) best first, and writes them to --out. It only chooses; copy the winner

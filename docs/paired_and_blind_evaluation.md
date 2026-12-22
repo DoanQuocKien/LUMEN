@@ -6,10 +6,10 @@ Run from the repository root with the project dependencies installed. PowerShell
 
 Use the same 857-post URL-path snapshot, code revision, hardware, warm-up policy and retrieval settings. Export both runs at depth 100 with the same candidates for each query. Only intent weight changes from 0 to 0.1, with min_margin 0.3. The script checks the LF-normalized hashes of the 50 dev queries and 1,135 adjudicated grades in `data/eval/w2_dev_adjudicated/`.
 
-Supply TREC files with their adjacent #61 configuration JSONs (e.g. `off.trec` and `off.json`). The comparison ignores tag and override history and compares the recorded effective settings. Verify corpus, revision, hardware and actual timing conditions separately. Supply two distinct JSON files of **elapsed milliseconds per QID**, for example `{"D001": 32.6, "D002": 19.2}` extended to every dev QID including D040_v2 and D048_v3. The retrieval CLI alone does not capture these timings.
+Follow the [S7 run commands](../scripts/README.md#s7-dev-runs-and-timings) to generate a TREC file, its adjacent configuration JSON and a `.ms.json` file of elapsed milliseconds per QID for each variant. Keep all 50 QIDs, including `D040_v2` and `D048_v3`. The comparison ignores tag and override history and compares the recorded effective settings. Verify corpus, revision, hardware and actual timing conditions separately. Substitute the generated filenames for the examples below.
 
 ```powershell
-python scripts/evaluate_s7_ablation.py --off data/interim/s7/off.trec --on data/interim/s7/on.trec --off-ms data/interim/s7/off_ms.json --on-ms data/interim/s7/on_ms.json --out data/interim/s7/comparison
+python scripts/evaluate_s7_ablation.py --off data/interim/s7/off.trec --on data/interim/s7/on.trec --off-ms data/interim/s7/off.ms.json --on-ms data/interim/s7/on.ms.json --out data/interim/s7/comparison
 ```
 
 Read `report.md` and `styles.png`. Positive retrieval differences favor intent. Positive latency changes mean slower results. P95 uses nearest rank. Query changes are sorted from largest gain to largest loss. Only the overall paired nDCG@10 comparison is tested.
