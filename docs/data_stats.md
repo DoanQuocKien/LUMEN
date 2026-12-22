@@ -73,7 +73,7 @@ v4 is the sample the target is claimed on (v3 was used to fix, v4 excludes v2 an
 CER also counts reading-order differences, equal for all engines. References were typed from the page images and still need a human check.
 
 ## Known gaps
-- 8 PDFs not cached: 6 on `ctsv.uel.edu.vn` (another university, outside the crawl scope) and 2 on `daa.uit.edu.vn` (not crawled). Not refetched when this was written: `crawl.user_agent` then held a placeholder contact address, since replaced with a real one.
+- 8 PDFs not cached: 6 on `ctsv.uel.edu.vn` (another university, outside the crawl scope) and 2 on `daa.uit.edu.vn` (not crawled). Not refetched: the shared `crawl.user_agent` keeps a placeholder contact, and the crawler refuses to run until it is set (use an address without a student ID).
 - `stsvkhoa2018_0.pdf` (190 pages): MuPDF warns about the page tree, all pages are readable. Page 189 is A0 size and failed at 200/300 dpi ("Overly large image"); OCR at 40 dpi gave a low-confidence page (conf 52.7, a promotional poster).
 - 28 cached binary `.doc` files have no text (no LibreOffice/Word on this machine).
 - 13 low-confidence image OCRs dropped; posters and photos need a vision model if their text matters.
