@@ -1,0 +1,51 @@
+qid	query	style	notes
+D001	thời hạn gia hạn bảo hiểm y tế	K	llm-draft; dev only
+D002	biểu mẫu xác nhận đang học tại trường	K	llm-draft; dev only
+D003	hồ sơ trợ cấp xã hội sinh viên	K	llm-draft; dev only
+D004	quy định bảo lưu kết quả học tập	K	llm-draft; dev only
+D005	điều kiện đăng ký học vượt	K	llm-draft; dev only
+D006	lịch sinh hoạt công dân đầu khóa	K	llm-draft; dev only
+D007	quy trình xin bảng điểm	K	llm-draft; dev only
+D008	học bổng dành cho sinh viên có hoàn cảnh khó khăn	K	llm-draft; dev only
+D009	Em nhập sai bệnh viện khi đăng ký BHYT thì sửa ở đâu?	Q	llm-draft; dev only
+D010	Nếu đã mua BHYT ở địa phương thì báo trường thế nào?	Q	llm-draft; dev only
+D011	Hồ sơ xin bảo lưu cần gửi cho đơn vị nào?	Q	llm-draft; dev only
+D012	Sinh viên quay lại học sau bảo lưu phải làm gì?	Q	llm-draft; dev only
+D013	Em muốn phúc khảo điểm thi thì cần nộp giấy tờ gì?	Q	llm-draft; dev only
+D014	Sinh viên có thể xin giấy xác nhận để tạm hoãn nghĩa vụ quân sự ở đâu?	Q	llm-draft; dev only
+D015	Nếu bỏ lỡ buổi sinh hoạt đầu khóa thì có được học bù không?	Q	llm-draft; dev only
+D016	Làm sao kiểm tra học phần nào là tiên quyết của một môn?	Q	llm-draft; dev only
+D017	Em đổi thông tin liên hệ thì cập nhật ở đâu để nhận thông báo học vụ?	Q	llm-draft; dev only
+D018	Nếu hai môn trùng lịch thi thì em cần báo cho ai?	Q	llm-draft; dev only
+D019	mat the sv xin cap lai o dau	N	llm-draft; dev only
+D020	dkhp xong k thay mon tren tkb	N	llm-draft; dev only
+D021	bhyt mua o que r co can nop minh chung ko	N	llm-draft; dev only
+D022	xin giay xac nhan sv online dc k	N	llm-draft; dev only
+D023	nop don phuc khao o dau v	N	llm-draft; dev only
+D024	bao luu 1 hk can giay to gi	N	llm-draft; dev only
+D025	thieu drl thi lm sao	N	llm-draft; dev only
+D026	sv nam cuoi con no gdqp co xet tn dc ko	N	llm-draft; dev only
+D027	xin bang diem tieng anh mat bao lau	N	llm-draft; dev only
+D028	rot mon tien quyet co dk mon sau dc ko	N	llm-draft; dev only
+D029	hạn cuối đăng ký học phần học kỳ 1 năm học 2026-2027	T	llm-draft; dev only
+D030	lịch thi cuối kỳ học kỳ 2 năm học 2025-2026 lớp liên thông	T	llm-draft; dev only
+D031	thời gian đóng tiền BHYT đợt bổ sung năm 2026	T	llm-draft; dev only
+D032	khi nào nộp minh chứng rèn luyện HK2 2025-2026	T	llm-draft; dev only
+D033	thông báo điều chỉnh lịch sinh hoạt đầu khóa 2026	T	llm-draft; dev only
+D034	đợt xét tốt nghiệp cuối cùng của năm 2025 nhận hồ sơ đến ngày nào	T	llm-draft; dev only
+D035	thời gian đăng ký ở lại ký túc xá dịp Tết 2026	T	llm-draft; dev only
+D036	hạn phản hồi danh sách học bổng dự kiến HK2 2025-2026	T	llm-draft; dev only
+D037	Trong hướng dẫn đăng ký học phần, muốn xóa môn đã chọn thì bấm vào đâu?	A	llm-draft; dev only; Attachment verified. The HTML body of daa/27-huong-dan-dang-ky-hoc-phan-cho-sinh-vien is empty. Section 4, step 3 of dkhp_doc_0.pdf instructs students to click “Xóa” (Delete).
+D038	Trường có chấp nhận bằng VSTEP để xét miễn các môn anh văn và đầu ra không?	A	student post; slightly trimmed; dev only. Verified for the 2026 cohort onward. The HTML body of daa/05-quy-dinh-dao-tao-ngoai-ngu-doi-voi-he-dai-hoc-chinh-quy-cua-truong-dhcntt is empty. See Decision 956, attachment 956-qd-dhcntt_10-8-2026_quy_che_dao_tao_ngoai_ngu_tu_khoa_2026_0.pdf, Table 2 (course exemptions) and Table 5 (graduation requirement).
+D039	Theo phụ lục quy đổi chứng chỉ, IELTS được quy đổi sang mức nào?	A	llm-draft; dev only; Specify the program and IELTS score. Conversion tables vary by program and cohort, including the talent program under Decision 1032 and cohort-specific foreign language regulations.
+D040	Trong bảng lịch thi lớp liên thông, môn Đại số tuyến tính thi vào buổi nào?	A	llm-draft; dev only; Revise the style and specify the cohort. The HTML timetable lists an evening exam for MA003.P11.LT (2024 cohort) and exam slot 5 for MA003.Q11.LT (2025 cohort).
+D041	Có bao nhiêu sinh viên được trao học bổng UIT Global đợt tháng 6 và 7 năm 2025?	A	human proposed; adapted from an AI-suggested rewrite; dev only; verified by the user against the scanned attachment to Decision 987/2025.
+D042	Khi thi ở phòng máy của trường, đề thi phải cho biết những gì về việc dùng mạng và nộp bài?	A	llm-draft; dev only; verified against W2. The HTML body of daa/07-quyet-dinh-ve-viec-ban-hanh-quy-dinh-chuc-thi-tap-trung-cac-mon-hoc-he-dhcq is empty. Decision 1139, 1139_qd-dhcntt_20-12-2022_to_chuc_thi_cac_mon_hoc_he_dai_hoc_chinh_quy.pdf, Article 8(6) specifies internet and LAN rules, the submission folder location and collection instructions for proctors.
+D043	Trong quy chế đính kèm, mục nào quy định cách tính điểm trung bình tích lũy?	A	llm-draft; dev only; Attachment verified. The HTML body of daa/01-quyet-dinh-ve-viec-ban-hanh-quy-che-dao-tao-theo-hoc-che-tin-chi is empty. See Article 24, clause 3 of 790-qd-dhcntt_28-9-22_quy_che_dao_tao.pdf. Specify the full-time program and Decision 790.
+D044	Đổi nhạc cụ chính có phải thi lại không?	X	llm-draft; dev only; Searched the titles, bodies and attachment text of 857 W2 posts after removing diacritics (nhac cu chinh, doi nhac cu, chuyen nganh bieu dien). No relevant post found.
+D045	nghi truc lam sang thi dk truc bu o dau?	X	llm-draft; dev only; unaccented; abbreviations; Searched the titles, bodies and attachment text of 857 W2 posts after removing diacritics (truc lam sang, truc bu\b, ca truc benh vien). No relevant post found.
+D046	Nộp trễ bản vẽ đồ án kiến trúc bị trừ mấy điểm?	X	llm-draft; dev only; Searched the titles, bodies and attachment text of 857 W2 posts after removing diacritics (do an kien truc, ban ve kien truc, nop tre ban ve). The matching passages discuss computer architecture. No relevant post found.
+D047	thuc tap tren tau can ghi gi vao nhat ky?	X	llm-draft; dev only; unaccented; Searched the titles, bodies and attachment text of 857 W2 posts after removing diacritics (thuc tap tren tau, nhat ky di bien, thuc tap di bien). No relevant post found.
+D048	Chấn thương thì xin hoãn thi cầu lông thế nào?	X	llm-draft; dev only; Searched the titles, bodies and attachment text of 857 W2 posts after removing diacritics (mua duong dai, thi mua, thi thuc hanh mua). No relevant post found.
+D049	Muon su dung phong in tranh khac go can dk truoc ko?	X	llm-draft; dev only; unaccented; abbreviations; Searched the titles, bodies and attachment text of 857 W2 posts after removing diacritics (khac go, xuong in tranh, in tranh). No relevant post found.
+D050	Đồ án làm phim có được đổi đạo diễn sau khi duyệt kịch bản ko?	X	llm-draft; dev only; abbreviations; Searched the titles, bodies and attachment text of 857 W2 posts after removing diacritics (do an lam phim, phim tot nghiep, doi dao dien, duyet kich ban). No relevant post found.
