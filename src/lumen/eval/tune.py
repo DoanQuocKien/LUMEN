@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import argparse
 import copy
-import csv
+from collections import Counter
 import itertools
 import json
 import math
@@ -31,23 +31,35 @@ def grid(space: dict[str, list], score) -> list[tuple[float, dict]]:
 
 
 def mean_ndcg(search, queries, qrels, k=100) -> float:
-    qs = [(qid, q) for qid, q in queries if qid in qrels]
-    if not qs:
-        raise SystemExit("no judged query: nothing to tune on")
-    m = mean([METRICS["ndcg@10"]([d for d, _ in search(q, k)], qrels[qid]) for qid, q in qs])
+    """Score the validated selection without silently dropping any query."""
+    m = mean([METRICS["ndcg@10"]([d for d, _ in search(q, k)], qrels[qid]) for qid, q in queries])
     if not math.isfinite(m):
         raise SystemExit(f"non-finite nDCG@10 ({m}): check queries, qrels and corpus ids")
     return m
 
 
-def check_inputs(queries, qrels, doc_ids) -> list:
-    """Judged dev queries only; refuse test query ids, an empty overlap, and any judged doc id missing from the corpus."""
-    judged = [(qid, q) for qid, q in queries if qid in qrels]
-    if not judged:
-        raise SystemExit("no query is both in --queries and --qrels: nothing to tune on")
-    test = [qid for qid, _ in judged if re.match(r"^T\d", qid)]
+def check_inputs(queries, qrels, doc_ids, *, allow_partial=False) -> list:
+    """Match exact versioned QIDs before tuning. Subset selection requires explicit opt-in."""
+    counts = Counter(qid for qid, _ in queries)
+    if any(not qid or qid.split() != [qid] for qid in counts):
+        raise SystemExit("blank or malformed query ID")
+    duplicates = sorted(qid for qid, count in counts.items() if count > 1)
+    if duplicates:
+        raise SystemExit(f"duplicate query IDs: {duplicates}")
+    test = sorted(qid for qid in counts.keys() | qrels.keys() if re.match(r"^T\d", qid, re.I))
     if test:
         raise SystemExit(f"refusing to tune on test query ids: {test[:5]}")
+    queries_only = sorted(counts.keys() - qrels.keys())
+    qrels_only = sorted(qrels.keys() - counts.keys())
+    judged = [(qid, q) for qid, q in queries if qid in qrels]
+    if queries_only or qrels_only:
+        detail = (f"QID mismatch: queries={len(counts)}, qrels={len(qrels)}, matched={len(judged)}; "
+                  f"queries only: {queries_only}; qrels only: {qrels_only}")
+        if not allow_partial:
+            raise SystemExit(detail + ". Use queries and qrels from the same release.")
+        print("WARNING:", detail)
+    if not judged:
+        raise SystemExit("no query is both in --queries and --qrels: nothing to tune on")
     missing = {qid: sorted(set(qrels[qid]) - doc_ids) for qid, _ in judged}
     missing = {qid: ids for qid, ids in missing.items() if ids}
     if missing:
@@ -61,6 +73,8 @@ def main(argv=None) -> None:
     ap.add_argument("--what", required=True, choices=["s2", "boost"])
     ap.add_argument("--queries", required=True)
     ap.add_argument("--qrels", required=True)
+    ap.add_argument("--allow-partial", action="store_true",
+                    help="explicitly tune only the intersection of dev QIDs and report exclusions")
     ap.add_argument("--config", default="configs/default.yaml")
     ap.add_argument("--base", default="S6", choices=["S5", "S6"], help="first-stage list the boost is tuned on")
     ap.add_argument("--out", default="experiments/results/tune.json")
@@ -69,7 +83,8 @@ def main(argv=None) -> None:
         raise SystemExit("refusing to tune on test qrels")
     cfg = yaml.safe_load(open(a.config, encoding="utf-8"))
     docs, queries, qrels = load_docs(cfg), load_queries(a.queries), read_qrels(a.qrels)
-    queries = check_inputs(queries, qrels, {d["doc_id"] for d in docs})   # before any model is loaded
+    queries = check_inputs(queries, qrels, {d["doc_id"] for d in docs}, allow_partial=a.allow_partial)
+    print(f"Tuning on {len(queries)} dev queries")
     if a.what == "s2":
         space = {"k1": [0.9, 1.2, 1.5, 2.0], "b": [0.5, 0.75, 0.9], "title": [1.0, 2.0, 3.0, 5.0]}
 
@@ -82,7 +97,7 @@ def main(argv=None) -> None:
         by_id, s5 = {d["doc_id"]: d for d in docs}, build(a.base, docs, cfg)
         serving = boost_params(cfg)   # date_field, today and the other settings exactly as S7 serves them; the grid overrides four keys
         head = s6_scored_head(cfg) if a.base == "S6" else None
-        base = {qid: (q, s5(q, 100)) for qid, q in queries if qid in qrels}  # searched once, boost re-applied
+        base = {qid: (q, s5(q, 100)) for qid, q in queries}  # searched once, boost re-applied
         space = {"w_recency": [0, 0.05, 0.1, 0.2], "w_seq": [0, 0.15, 0.3], "w_year": [0, 0.15, 0.3],
                  "half_life_days": [180, 365, 730]}
 
