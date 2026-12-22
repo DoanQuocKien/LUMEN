@@ -41,16 +41,18 @@ def mean_ndcg(search, queries, qrels, k=100) -> float:
 
 
 def check_inputs(queries, qrels, doc_ids) -> list:
-    """Judged dev queries only; refuse test query ids, an empty overlap, and qrels whose doc ids are not in the corpus."""
+    """Judged dev queries only; refuse test query ids, an empty overlap, and any judged doc id missing from the corpus."""
     judged = [(qid, q) for qid, q in queries if qid in qrels]
     if not judged:
         raise SystemExit("no query is both in --queries and --qrels: nothing to tune on")
     test = [qid for qid, _ in judged if re.match(r"^T\d", qid)]
     if test:
         raise SystemExit(f"refusing to tune on test query ids: {test[:5]}")
-    hit = [qid for qid, _ in judged if set(qrels[qid]) & doc_ids]
-    if not hit:
-        raise SystemExit("none of the qrels doc ids is in the corpus: the qrels were built on another corpus; map the ids first (lumen.eval.corpus_map)")
+    missing = {qid: sorted(set(qrels[qid]) - doc_ids) for qid, _ in judged}
+    missing = {qid: ids for qid, ids in missing.items() if ids}
+    if missing:
+        detail = "\n".join(f"  {qid}: {len(ids)} of {len(qrels[qid])} missing, e.g. {ids[0]}" for qid, ids in missing.items())
+        raise SystemExit(f"judged doc ids not in the corpus for {len(missing)} queries; map the ids first (lumen.eval.corpus_map):\n{detail}")
     return judged
 
 

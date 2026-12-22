@@ -91,10 +91,10 @@ def build(system: str, docs, cfg):
 
 def s6_scored_head(cfg) -> int | None:
     """How many leading S6 results carry real scores. In replace mode the tail below `depth` has artificial
-    placeholder scores (rerank.py), which must not enter min-max normalisation; rrf mode scores every item."""
+    placeholder scores (rerank.py), which must not enter min-max normalisation; RRF and depth zero retain scores for all items."""
     from lumen.retrieve.rerank import effective
     r = effective(cfg)
-    return None if r.get("mode", "replace") == "rrf" else r["depth"]
+    return None if r.get("mode", "replace") == "rrf" or r["depth"] == 0 else r["depth"]
 
 
 def boost_ranked(ranked, by_id, query, params: dict, head: int | None = None):
