@@ -47,6 +47,10 @@ pytest
 
 OCR also needs system packages: Tesseract with the `vie` language pack, and Poppler (for `pdf2image`).
 
+## Reproduce the results
+
+Start with the [evaluation guide](docs/reproduction.md) for Cranfield, local UIT runs and paired significance tests. The [revised W2 evaluation](docs/report_evaluation_section.md) and [error analysis](docs/report_error_analysis.md) cover [50 development queries and 1,135 adjudicated judgments](data/eval/w2_dev_adjudicated/) with a separate [first round](data/eval/w2_dev_first_round/), including D040_v2 and D048_v3. The OCR experiment uses a separate 39-query subset with mapped IDs. Check the required snapshot before scoring.
+
 ## Crawling rules
 
 `robots.txt` sets `Crawl-delay: 10` and disallows `/search/`.
@@ -58,4 +62,6 @@ and the report.
 
 | # | Member | Role |
 |---|--------|------|
-| 1 | [Doan Quoc Kien](https://github.com/DoanQuocKien) | Team leader |
+| 1 | [Doan Quoc Kien](https://github.com/DoanQuocKien) | Team leader, member C: retrieval |
+| 2 | [Nguyễn Huy Hoàng](https://github.com/PinKem253) | Member A: data and OCR |
+| 3 | [Bùi Diên Gia Bảo](https://github.com/bdgbao) | Member B: evaluation and classification |
