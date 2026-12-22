@@ -10,7 +10,29 @@ retrieval difficulty. Secondary features may be noted when helpful.
 
 Keep the original wording and provenance of real questions. Keep the
 `llm-draft` tag for generated pilot/dev material. Reviewing a query does not
-establish who contributed it. Never promote generated drafts to the test split.
+establish who contributed it. Generated drafts remain excluded from the official test
+split unless the team approves the [mixed-source protocol](test_protocol_proposal.md)
+in #56. The 142 rows in #57 are candidates.
+
+## W2 candidate review and freeze
+
+Keep the original source and QID through each edit. For a replacement from a different source, preserve the original in the decision ledger and record the new source on the candidate sheet. Record a replacement
+separately from a label correction. Verify the new wording even when the
+label stays the same. Review personal data, duplicate intent, overlap with
+pilot and dev, dates and cohorts for T, and evidence inside attachments for A.
+For X, search titles, bodies and available attachment text with synonyms.
+A question about UIT can be X when the indexed snapshot lacks the requested
+fact. Inspect nearby matches and flag plausible unread scans for review.
+Recheck X after changes to OCR or corpus coverage.
+
+If #56 is approved, record reviewers, eligible QIDs, wording, labels, sources,
+corpus and query hashes, and system settings before running retrieval.
+Keep the 18 legacy queries in a separate version. Never transfer judgments
+by QID alone. Pool changed needs afresh. Keep query-review notes, source
+groups, answers, system identities, ranks and previous grades off blind sheets.
+Report sample sizes and metrics by source alongside the combined results.
+
+## W1 pilot scope
 
 For the W1 pilot, use the rows in `data/eval/queries_pilot.tsv` directly;
 the QIDs intentionally have gaps. Corpus evidence refers to the 795-post
