@@ -19,7 +19,8 @@ Classifier: 5-fold CV macro-F1 0.87 against its own weak labels (circular); on t
 predicted topic equals the majority topic of the relevant docs for 54%, mostly queries whose answers fall under the
 regulations/forms rule and are predicted as "khac".
 
-Conclusion on dev: S5 stays the best system. bge-reranker-v2-m3 on title + start of body does not help, either replacing
-or fused; the boosts give no measurable gain here. These are negative results to report, not to hide. Not explored: reranking
+Provisional reading: S5 is kept as the demo configuration, not declared the best system (the paired S5 vs S2 test on these exact
+rankings is pending, see `w2_dev_table.md`). In these runs no S6 variant showed a gain over S5. The boost sweeps used S5 as base and
+empty metadata, so they say nothing about S7 with metadata or intent; that is #60. Run and input hashes were not recorded. Not explored: reranking
 on passages (best MaxP passage instead of the post start), fine-tuning the reranker (W3-STR), re-pooling before concluding.
 Caveat as before: qrels come from an earlier pool, so systems outside that pool are disadvantaged.

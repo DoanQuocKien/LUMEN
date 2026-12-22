@@ -16,8 +16,11 @@ S2 grid (k1 × b × title boost, 48 settings): best 0.5417 at k1 1.5, b 0.75, ti
 The 0.02 gap is inside the CI width (about 0.2), so the defaults stay. Full grid: `tune_s2_dev.json`.
 
 Read with care:
-- The CIs overlap heavily: S5 vs S2 is not a significant difference (run `lumen.eval.run --baseline` for the paired test).
+- Provisional: S5 has the highest mean here, but no paired S5 vs S2 test has been run on these exact rankings, and overlapping
+  marginal CIs do not answer that question. S5 is kept provisionally for the demo until the paired comparison and #60 are done.
+- Run and input hashes were not recorded for this table. A later W2 reconstruction gave S2/S5 = 0.5281/0.5499 instead of
+  0.5227/0.5436, so do not mix these numbers with the fixed W2 rankings (`docs/report_evaluation_section.md`).
 - The qrels were judged from a pool of earlier runs; documents no judged run retrieved count as non-relevant, which can
   penalise S3/S4/S5 and any system not in the pool (a pooling bias). Re-pool with the S2–S5 runs before trusting the S4 vs S2 order.
 - 7 of 50 queries are X (no answer in the corpus) and score 0 for every system by construction.
-- The smoke note (`w2_smoke.md`, 5 hand-graded queries) ranked S4 above S1 and S5 best; this table agrees on S5 > S2 > S1 and S5 best.
+- The smoke note (`w2_smoke.md`, 5 hand-graded queries) ranked S4 above S1 and S5 best; this table has the same order of means (S5 > S2 > S1).

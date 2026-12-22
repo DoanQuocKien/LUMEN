@@ -96,3 +96,39 @@ def test_tune_rejects_bad_inputs():
     with pytest.raises(SystemExit):
         check_inputs([("D1", "q")], {"D1": {"other": 1}}, {"x"})             # qrels on another corpus
     assert check_inputs([("D1", "q"), ("D2", "q")], {"D1": {"x": 1}}, {"x"}) == [("D1", "q")]
+
+
+def test_tune_rejects_partly_mapped_qrels():
+    import pytest
+    from lumen.eval.tune import check_inputs
+    qs = [("D1", "q"), ("D2", "q")]
+    with pytest.raises(SystemExit, match="D2: 1 of 1 missing, e.g. gone"):
+        check_inputs(qs, {"D1": {"x": 2}, "D2": {"gone": 1}}, {"x"})       # one good query must not let the batch through
+    with pytest.raises(SystemExit, match="D1: 1 of 2 missing"):
+        check_inputs(qs, {"D1": {"x": 2, "gone": 1}, "D2": {"x": 1}}, {"x"})
+
+
+def test_depth_zero_is_fully_scored_in_s7_and_tuning(monkeypatch, tmp_path):
+    import json
+    import yaml
+    from lumen.eval import tune
+    from lumen.retrieve import systems
+    docs = [{"doc_id": "a", "title": "a", "date": "2020-01-01"}, {"doc_id": "b", "title": "b", "date": "2026-12-01"}]
+    real = systems.build
+    fake = lambda name, d, cfg: (lambda q, k: [("a", 0.7), ("b", 0.3)][:k]) if name == "S6" else real(name, d, cfg)
+    cfg = {"bm25": {}, "rerank": {"depth": 0}, "boost": {"today": "2026-12-06", "w_recency": 2.0, "w_seq": 0, "w_year": 0}}
+    assert systems.s6_scored_head(cfg) is None
+    monkeypatch.setattr(systems, "build", fake)
+    out = real("S7", docs, cfg)("q", 2)
+    assert [d for d, _ in out] == ["b", "a"] and min(s for _, s in out) >= 0   # boosted, no placeholder scores
+
+    (tmp_path / "c.yaml").write_text(yaml.safe_dump(cfg), encoding="utf-8")
+    (tmp_path / "q.tsv").write_text("qid\tquery\nD1\tq\n", encoding="utf-8")
+    (tmp_path / "rels.txt").write_text("D1 0 b 2\n", encoding="utf-8")
+    monkeypatch.setattr(tune, "load_docs", lambda c: docs)
+    monkeypatch.setattr(tune, "build", fake)
+    monkeypatch.setattr(tune, "grid", lambda space, score: [(score({"w_recency": w}), {"w_recency": w}) for w in (0, 2.0)])
+    tune.main(["--what", "boost", "--queries", str(tmp_path / "q.tsv"), "--qrels", str(tmp_path / "rels.txt"),
+               "--config", str(tmp_path / "c.yaml"), "--out", str(tmp_path / "o.json")])
+    off, on = json.loads((tmp_path / "o.json").read_text(encoding="utf-8"))
+    assert on["ndcg@10"] == 1.0 > off["ndcg@10"]                               # the boost reaches the ranking
