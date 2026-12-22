@@ -40,7 +40,7 @@ For the rubric, use each system's mean fields `ap` (MAP), `full_precision`, `ful
 
 ## 3. Original UIT development runs
 
-For fresh W2 rankings, supply the archived URL-path corpus at `data/processed/w2/docs.jsonl`. The command below stops if it is missing because the retrieval CLI can otherwise fall back to a listing. S4 requires the local model folder in this example. Use an empty output directory to keep new runs distinct from the four historical runs.
+For fresh W2 rankings, supply the archived URL-path corpus at `data/processed/w2/docs.jsonl`. The command below stops if it is missing. S4 requires the local model folder in this example. Use an empty output directory to keep new runs distinct from the four historical runs.
 
 ```powershell
 $docs = "data/processed/w2/docs.jsonl"

@@ -1,3 +1,5 @@
+import pytest
+
 from lumen.index.bm25 import BM25F
 from lumen.index.boolean import BooleanIndex
 from lumen.text.normalize import normalize_numbers, tokens
@@ -32,3 +34,21 @@ def test_bm25_ranks_and_title_boost():
     boosted = BM25F(DOCS, {"title": 5.0, "body": 1.0})
     assert [d for d, _ in boosted.search("khuyến khích")] == ["a"]
     assert plain.search("zzz") == []
+
+
+def test_cli_stops_on_missing_corpus_and_unknown_setting(tmp_path, capsys):
+    from lumen.retrieve.systems import main
+    args = ["--system", "S2", "--set", f"paths.docs={(tmp_path / 'none.jsonl').as_posix()}"]
+    with pytest.raises(FileNotFoundError):        # never a silent title-only run
+        main(args)
+    with pytest.raises(SystemExit):
+        main(args + ["--set", "bm25.k_1=9"])
+    assert "bm25.k_1: no such setting" in capsys.readouterr().err
+
+
+def test_default_config_lists_the_code_defaults():
+    import yaml
+    from lumen.retrieve.rerank import DEFAULTS
+    cfg = yaml.safe_load(open("configs/default.yaml", encoding="utf-8"))
+    assert cfg["rerank"] == {**DEFAULTS, "mode": "replace"}
+    assert (cfg["lsi"]["title_weight"], cfg["lsi"]["attachment"], cfg["dense"]["title_prefix"]) == (1, True, False)

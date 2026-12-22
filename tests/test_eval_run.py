@@ -1,7 +1,7 @@
 import pytest
 from ranx import Qrels, Run, evaluate
 
-from lumen.eval.run import per_query, read_qrels, read_run
+from lumen.eval.run import main, per_query, read_qrels, read_run
 from lumen.eval.significance import bootstrap_ci, paired_randomization
 
 
@@ -45,3 +45,10 @@ def test_significance_validates_samples():
         paired_randomization([0.1, 0.2], [0.1])
     with pytest.raises(ValueError):
         bootstrap_ci([])
+
+
+def test_cli_rejects_ids_that_do_not_match(tmp_path):
+    (tmp_path / "r.trec").write_text("q1 Q0 0f3a 1 9 x\n")
+    (tmp_path / "q.txt").write_text("q1 0 daa/thong-bao 2\n")
+    with pytest.raises(SystemExit, match="ids do not match"):
+        main(["--run", str(tmp_path / "r.trec"), "--qrels", str(tmp_path / "q.txt")])

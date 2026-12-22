@@ -1,4 +1,4 @@
-# Pipeline scripts (planned)
+# Pipeline scripts
 
 Run them in order. Each one is resumable and reads paths from `configs/default.yaml`.
 
@@ -9,9 +9,8 @@ Run them in order. Each one is resumable and reads paths from `configs/default.y
 | `03_parse.py` | W1-A3 | `data/interim/posts.jsonl` |
 | `04_ocr.py` | W2-A1 | `data/interim/ocr/` |
 | `05_build_corpus.py` | W2-A2/A3 | `data/processed/docs.jsonl`, `passages.jsonl` |
-| `06_build_indexes.py` | W1-C2 … W2-C3 | indexes in `data/processed/` |
-| `07_run_systems.py` | W2–W3 | `experiments/runs/*.trec` |
-| `08_evaluate.py` | W1-B2 | `experiments/results/*.csv` |
+| `python -m lumen.retrieve.systems` | W2–W3 | `experiments/runs/*.trec` (indexes are built in memory) |
+| `python -m lumen.eval.run` | W1-B2 | metrics table on screen |
 
 ## Standard Cranfield (#45)
 
@@ -54,6 +53,8 @@ streamlit run src/lumen/app/demo.py
 ```
 
 Query box, ranked links with date, snippet with highlighted terms, a "from PDF" badge when the snippet comes from attachment text, and side-by-side systems (S0, S2, S5). Student IDs and names are masked. S5 loads bge-m3 on first use.
+
+The demo reads `paths.docs`. To show the corpus behind the reported W2 results, set `LUMEN_DOCS` to that file first, for example `$env:LUMEN_DOCS="D:/CS419/docs.jsonl"` in PowerShell.
 
 ## Paired dev and blind evaluation
 

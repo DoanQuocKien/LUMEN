@@ -1,7 +1,7 @@
 """Builds S0, S0s, S1 (more later) from the corpus and writes TREC runs.
 
 Usage: python -m lumen.retrieve.systems --system S1 --queries data/eval/queries_pilot.tsv
-Corpus: data/processed/docs.jsonl if it exists, else the title-only listing index (W1 fallback).
+Corpus: paths.docs in the config; a missing file is an error.
 """
 import argparse
 import csv
@@ -9,7 +9,6 @@ import datetime as dt
 import json
 import time
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import yaml
 
@@ -22,16 +21,11 @@ from lumen.text import abbrev
 
 
 def load_docs(cfg) -> list[dict]:
-    p = cfg["paths"]
-    if Path(p["docs"]).exists():
-        with open(p["docs"], encoding="utf-8") as f:
-            docs = [json.loads(line) for line in f]
-        for d in docs:
-            d["attachment"] = " ".join(a.get("text") or "" for a in d.get("attachments", []))
-        return docs
-    with open(p["listing_index"], encoding="utf-8", newline="") as f:
-        return [{"doc_id": urlsplit(r["url"]).path.strip("/"), "title": r["title"],
-                 "date": r["date"], "body": ""} for r in csv.DictReader(f)]
+    with open(cfg["paths"]["docs"], encoding="utf-8") as f:
+        docs = [json.loads(line) for line in f]
+    for d in docs:
+        d["attachment"] = " ".join(a.get("text") or "" for a in d.get("attachments", []))
+    return docs
 
 
 def load_queries(path) -> list[tuple[str, str]]:
@@ -150,6 +144,8 @@ def main(argv=None) -> None:
         node = cfg
         for part in key.split(".")[:-1]:
             node = node[part]
+        if key.split(".")[-1] not in node:
+            ap.error(f"--set {key}: no such setting in {a.config}")
         node[key.split(".")[-1]] = yaml.safe_load(val)
     docs = load_docs(cfg)
     search = build(a.system, docs, cfg)

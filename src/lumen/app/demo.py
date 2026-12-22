@@ -1,6 +1,7 @@
 """Streamlit demo: query box, ranked links, snippets, attachment-type badge, S0/S2/S5 toggle. [W4-2]
 
 Run: streamlit run src/lumen/app/demo.py   (from the repo root; S4/S5 load bge-m3 on first use)
+Corpus: paths.docs in configs/default.yaml, or the file named by the LUMEN_DOCS environment variable.
 
 Privacy (docs/PROJECT_SPECIFICATION.md PR2). Snippets are built only from lines that are safe to show: each body or
 attachment text is split into lines first, every line holding an MSSV is dropped (not just masked), and so are lines
@@ -9,6 +10,7 @@ boundary. Titles are masked with the same helpers. Limits: a name with no MSSV o
 own (for example inside a sentence) cannot be detected, and lowercase or single-word names are not recognised.
 """
 import html
+import os
 import re
 import sys
 from pathlib import Path
@@ -102,6 +104,7 @@ def _load():
     @st.cache_resource(show_spinner="Loading corpus and indexes")
     def get(system):
         cfg = load_config()
+        cfg["paths"]["docs"] = os.environ.get("LUMEN_DOCS") or cfg["paths"]["docs"]
         docs = load_docs(cfg)
         return build(system, docs, cfg), {d["doc_id"]: d for d in docs}
     return st, get
@@ -115,7 +118,7 @@ def main():
     cols_pick = st.multiselect("Systems to compare", list(SYSTEMS), default=["S0", "S5"], format_func=SYSTEMS.get)
     k = st.slider("Results", 5, 20, 10)
     if not query.strip() or not cols_pick:
-        st.info("Type a query. S0 mimics the site search (all words must match); S5 is the best ranked system on our dev set.")
+        st.info("Type a query. S0 mimics the site search (all words must match); S5 combines BM25F and dense ranking.")
         return
     for col, system in zip(st.columns(len(cols_pick)), cols_pick):
         with col:

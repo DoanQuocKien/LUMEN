@@ -79,7 +79,11 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
     qrels = read_qrels(a.qrels)
     styles = read_styles(a.queries) if a.queries else {}
-    sc = per_query(read_run(a.run), qrels)
+    run = read_run(a.run)
+    if not any(d in qrels[q] for q in qrels for d in run.get(q, [])):
+        raise SystemExit(f"no document in {a.run} has a judgment in {a.qrels}: the query or document ids do not match "
+                         "(lumen.eval.corpus_map maps URL-path ids to the hashed ids of the main corpus)")
+    sc = per_query(run, qrels)
     print(table(sc, styles))
     nd = [sc[q]["ndcg@10"] for q in sc]
     lo, hi = bootstrap_ci(nd)

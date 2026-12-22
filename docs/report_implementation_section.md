@@ -1,6 +1,6 @@
 # Báo cáo, chương "Cài đặt chương trình" (bản nháp, #49)
 
-> Nháp để nhóm sửa. Mô tả mã trên nhánh `main` (commit `78c1c15`, 11/12/2026). Phần chưa merge hoặc chưa viết được ghi rõ. Chỗ cần cập nhật được đánh dấu **[CẬP NHẬT]**.
+> Nháp để nhóm sửa. Mô tả mã trên nhánh `main` (commit `919ff4c`, 22/12/2026).
 
 ## 1. Tổng quan
 
@@ -25,8 +25,10 @@ Bước crawl cần mạng. Ngoài ra, mô hình dense `BAAI/bge-m3` và bộ Cr
 | `meta/` | Trích số văn bản, ngày, năm học, học kỳ, loại văn bản bằng biểu thức chính quy | `extract.py` |
 | `corpus/` | Ghép bài đã parse với văn bản OCR, đánh dấu bản trùng, thống kê | `build.py`, `posts.py`, `cache.py`, `stats.py` |
 | `text/` | Chuẩn hoá tiếng Việt, chọn term, từ viết tắt, che thông tin cá nhân | `normalize.py`, `abbrev.py`, `pii.py`, `dates.py` |
-| `index/` | Chỉ mục Boolean, BM25/BM25F, LSI, dense | `boolean.py`, `bm25.py`, `lsi.py`, `dense.py` |
-| `retrieve/` | Dựng các hệ S0-S5, gộp kết quả, cộng điểm theo metadata | `systems.py`, `fusion.py`, `boost.py` |
+| `index/` | Chỉ mục Boolean, BM25/BM25F, LSI, dense, chỉ mục có vị trí | `boolean.py`, `bm25.py`, `lsi.py`, `dense.py`, `positional.py` |
+| `retrieve/` | Dựng các hệ S0-S7, gộp kết quả, xếp lại bằng cross-encoder, cộng điểm theo metadata | `systems.py`, `fusion.py`, `rerank.py`, `boost.py` |
+| `classify/` | Phân loại chủ đề của truy vấn, cộng điểm cho bài cùng chủ đề | `intent.py` |
+| `app/` | Giao diện demo Streamlit, so sánh S0, S2 và S5 | `demo.py` |
 | `eval/` | Độ đo, kiểm định, gộp ứng viên để chấm, Cranfield, so sánh cách chọn term | `metrics.py`, `significance.py`, `pool.py`, `run.py`, `cranfield.py`, `term_ablation.py` |
 
 ## 3. Các hệ truy hồi
@@ -39,8 +41,10 @@ Bước crawl cần mạng. Ngoài ra, mô hình dense `BAAI/bge-m3` và bộ Cr
 | S3 | LSI [3]: TF-IDF rồi SVD rút còn 200 chiều | `index/lsi.py` |
 | S4 | Dense: `BAAI/bge-m3` [4], đoạn 200 âm tiết chồng 30; điểm bài là điểm đoạn cao nhất (MaxP) | `index/dense.py` |
 | S5 | Reciprocal Rank Fusion [5] của S2 và S4 (k = 60) | `retrieve/fusion.py` |
+| S6 | Xếp lại 50 bài đầu của S5 bằng cross-encoder `BAAI/bge-reranker-v2-m3` | `retrieve/rerank.py` |
+| S7 | S6 cộng điểm theo metadata và theo chủ đề truy vấn (trọng số 0,1, biên tối thiểu 0,3) | `retrieve/boost.py`, `classify/intent.py` |
 
-Chưa có trên `main`: S6 (rerank bằng cross-encoder; `retrieve/rerank.py` mới là khung, mã đang ở PR #36), bộ phân loại ý định (`classify/intent.py` là khung) và giao diện demo (`app/demo.py` là khung). `retrieve/boost.py` đã có mã cộng điểm theo metadata nhưng chưa được nối vào lệnh chạy hệ thống. Chỉ mục có vị trí (positional) và thí nghiệm HNSW [6]/IVF nằm ở PR #52. **[CẬP NHẬT]** theo trạng thái lúc đóng băng code.
+Chỉ mục có vị trí và HNSW [6]/IVF chỉ dùng trong thí nghiệm so sánh chỉ mục (`scripts/index_compare.py`), không nằm trong các hệ trên. Demo chưa có S6 và S7.
 
 ## 4. Một số quyết định cài đặt
 
@@ -88,17 +92,17 @@ python -m lumen.eval.term_ablation      # so sánh cách chọn term
 python scripts/load_cranfield.py        # xuất Cranfield chuẩn (tải về ở lần đầu)
 ```
 
-**Lưu ý:** `data/eval/qrels_dev.txt` dùng đường dẫn URL làm khoá, còn corpus dùng `doc_id`. Đưa thẳng tệp này vào `lumen.eval.run` cho mọi độ đo bằng 0. `term_ablation` tự ánh xạ; bước ánh xạ cho các script so sánh mô hình và chỉ mục nằm ở nhánh `w4-c-main-rerun`, chưa merge. **[CẬP NHẬT]** khi PR #52 merge.
+**Lưu ý:** `data/eval/qrels_dev.txt` dùng đường dẫn URL làm khoá, còn corpus dùng `doc_id`. Đưa thẳng tệp này vào `lumen.eval.run` thì chương trình dừng và báo mã không khớp. `term_ablation` và các script so sánh mô hình, chỉ mục tự ánh xạ (`eval/corpus_map.py`). Kết quả chính dùng bản W2, trong đó corpus và nhãn (`data/eval/w2_dev_adjudicated/`) cùng dùng đường dẫn URL nên không cần ánh xạ.
 
 ## 6. Kiểm thử
 
-Ngày 12/12/2026, với mã của `main` (commit `78c1c15`), `pytest` cho 88 test đạt, 1 test bỏ qua (test OCR, vì không tìm thấy Tesseract). Con số này gồm 4 test trong `tests/test_eval_run.py`, trong đó có phép đối chiếu độ đo với thư viện `ranx`; cần cài đủ `requirements.txt`. Test dùng dữ liệu nhỏ tự tạo, không cần mạng.
+Ngày 22/12/2026, với mã của `main` (commit `919ff4c`), `pytest` cho 214 test đạt, 2 test bỏ qua vì máy chạy chưa cài Tesseract và `pyvi`. Trong đó có phép đối chiếu độ đo với thư viện `ranx`; cần cài đủ `requirements.txt`. Test dùng dữ liệu nhỏ tự tạo, không cần mạng.
 
 ## 7. Giới hạn của phần cài đặt
 
 - Chỉ mục được dựng lại trong bộ nhớ mỗi lần chạy, chưa lưu ra đĩa (trừ embedding).
 - 31 tệp `.doc` nhị phân chưa trích được văn bản.
-- Chưa đo thời gian truy vấn đầu-cuối của hệ hoàn chỉnh. **[CẬP NHẬT]**
+- Thời gian truy vấn của S7 mới đo một lượt cho mỗi cấu hình, không làm nóng máy (PR #76).
 
 ## Tài liệu tham khảo
 

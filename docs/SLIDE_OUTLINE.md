@@ -192,9 +192,10 @@ Mục tiêu theo rubric: mục 3 so sánh 2 mô hình và 2 công thức xếp h
 - Cách làm [2]: chuẩn hóa độ dài riêng từng trường, nhân trọng số, cộng lại rồi mới bão hòa một lần: `tf' = Σ w_f · tf_f / (1 − b + b · len_f / avglen_f)`. Trọng số: tiêu đề 3, nội dung 1, tệp đính kèm 1.
 - Vì sao bão hòa một lần trên tổng: nếu tính BM25 riêng từng trường rồi cộng, một từ lặp ở cả ba trường được tính điểm gần tối đa ba lần.
 - Ví dụ thật, bài "Thông báo mua BHYT 2025 (đợt bổ sung - lần 2)": một lần xuất hiện ở tiêu đề đóng góp 4,52 vào tf', ở nội dung 1,41, ở tệp đính kèm 1,56.
-- Kết quả (UIT W2, 50 câu dev, sau phân xử): nDCG@10 từ 0,3789 (S1) lên 0,4762 (S2), chênh lệch +0,0972, khoảng tin cậy 95% [+0,0280, +0,1735], p = 0,0123. Đây là chênh lệch có ý nghĩa thống kê giữa hai công thức.
+- Kết quả (UIT W2, 50 câu dev, sau phân xử): cùng ba trường, tăng trọng số tiêu đề từ 1 lên 3 đưa nDCG@10 từ 0,4414 lên 0,4762, chênh lệch +0,0348, khoảng tin cậy 95% [+0,0158, +0,0568], p = 0,0005.
+- So với S1 (0,3789), S2 cao hơn 0,0972 (p = 0,0123), nhưng S1 không có văn bản tệp đính kèm. Mức này gồm cả tác dụng của tệp đính kèm, không chỉ của trọng số.
 - Chọn tham số: thử 48 cấu hình trên dev, cao nhất 0,542 so với 0,523 của mặc định (bảng dev cũ, không so trực tiếp với 0,4762). Mức tăng nhỏ và lấy từ chính tập dùng để chọn, nên nhóm giữ mặc định.
-- Nguồn: `w4_dev_adjudicated.md`, `tune_s2_dev.json`.
+- Nguồn: `w4_title_weight.md`, `w4_dev_adjudicated.md`, `tune_s2_dev.json`.
 
 ### Slide 13. Dense bge-m3: so khớp theo nghĩa
 - Biểu diễn: tiêu đề là một đoạn riêng, phần còn lại cắt thành cửa sổ 200 âm tiết, chồng 30. Mỗi đoạn và mỗi truy vấn thành một vectơ 1.024 chiều đã chuẩn hóa [4].

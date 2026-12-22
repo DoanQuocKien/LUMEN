@@ -76,7 +76,9 @@ Các ví dụ này minh họa cơ chế, không phải bằng chứng thống k�
 
 ## 3.7 Bộ nhãn và giới hạn độ phủ
 
-Tập dev có 50 truy vấn, 756 dòng nhãn; 39 truy vấn có ít nhất một tài liệu liên quan và được dùng khi tính trung bình. Nhãn là nhãn nháp, tạo bằng cách gộp (pooling [1]) top 10 của S0/S1/S2 trên một bản corpus cũ và chưa được gán nhãn kép. Khóa của nhãn là đường dẫn URL, nên phải ánh xạ sang `doc_id` và gộp bản trùng trước khi chấm.
+Mục này nói về hai bộ nhãn. Kết quả chính dùng bản W2 sau phân xử (50 truy vấn, 1.135 cặp), trình bày ở cuối mục. Phần ngay dưới đây nói về bộ nhãn nháp ban đầu, chỉ dùng cho thí nghiệm OCR.
+
+Bộ nhãn nháp có 50 truy vấn, 756 dòng nhãn; 39 truy vấn có ít nhất một tài liệu liên quan và được dùng khi tính trung bình. Nhãn là nhãn nháp, tạo bằng cách gộp (pooling [1]) top 10 của S0/S1/S2 trên một bản corpus cũ và chưa được gán nhãn kép. Khóa của nhãn là đường dẫn URL, nên phải ánh xạ sang `doc_id` và gộp bản trùng trước khi chấm.
 
 Trên corpus hiện tại, phần lớn kết quả mới **chưa được chấm** và bị tính là không liên quan:
 
@@ -88,7 +90,7 @@ Trên corpus hiện tại, phần lớn kết quả mới **chưa được chấ
 
 Nguồn: `experiments/results/w4_judged_coverage.md` (39 truy vấn). Cột "chỉ tính tài liệu đã chấm" là kiểm tra độ nhạy (sensitivity check): lọc 100 ứng viên đầu sau khi gộp trùng để chỉ giữ tài liệu đã có nhãn, rồi lấy 10 tài liệu đầu còn lại.
 
-Vì vậy nDCG@10 của S2 và S4 chỉ là ước lượng dưới bộ nhãn chưa đầy đủ, chiều lệch của sai số chưa biết, và so sánh giữa hai hệ chưa kết luận được: chênh lệch 0,073 không có ý nghĩa thống kê (khoảng tin cậy 95% từ -0,024 đến +0,172, kiểm định hoán vị p = 0,16; 10.000 lần lặp, seed 0), còn khi chỉ tính tài liệu đã chấm thì thứ tự đảo lại. Cách tính sau phụ thuộc vào những tài liệu nào đã được chấm, chiều lệch cũng chưa biết, nên không chứng minh điều ngược lại. **[CẬP NHẬT]** sau khi chấm thêm top 10 của S2 và S4.
+Vì vậy nDCG@10 của S2 và S4 chỉ là ước lượng dưới bộ nhãn chưa đầy đủ, chiều lệch của sai số chưa biết, và so sánh giữa hai hệ chưa kết luận được: chênh lệch 0,073 không có ý nghĩa thống kê (khoảng tin cậy 95% từ -0,024 đến +0,172, kiểm định hoán vị p = 0,16; 10.000 lần lặp, seed 0), còn khi chỉ tính tài liệu đã chấm thì thứ tự đảo lại. Cách tính sau phụ thuộc vào những tài liệu nào đã được chấm, chiều lệch cũng chưa biết, nên không chứng minh điều ngược lại. Top 10 của S2 và S4 đã được chấm đủ trên bản W2, xem đoạn dưới.
 
 **Đánh giá W2 sau phân xử.** Bản W2 gồm 857 bài với mã theo đường dẫn, chưa gộp OCR. Sau khi thay D040 và D048, nhóm loại 49 cặp và thêm 43 cặp vào bộ 1.141 cặp của #64. Bản vòng một có 1.135 cặp gồm 1.124 cặp khác nhau trong top 10 của S0/S1/S2/S4 và 11 cặp ngoài pool. Hai đợt rà soát có AI hỗ trợ thay đổi 16 điểm trên sáu câu. Trên cả 50 truy vấn, nDCG@10 sau phân xử của S2 đạt 0,4762 và S4 đạt 0,4486. Chênh lệch S4 trừ S2 là −0,0275 với khoảng tin cậy bootstrap ghép cặp 95% [−0,1257, +0,0724] và p = 0,59464. Chưa đủ bằng chứng kết luận hệ nào tốt hơn. Bảng 39 truy vấn phía trên dùng cấu hình và bộ nhãn khác nên không so sánh trực tiếp.
 
