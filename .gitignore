@@ -4,6 +4,7 @@ data/interim/**
 data/processed/**
 !data/**/.gitkeep
 experiments/runs/*.trec
+experiments/runs/*.ms.json
 # python
 __pycache__/
 *.py[cod]

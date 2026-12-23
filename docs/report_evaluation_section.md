@@ -1,6 +1,6 @@
 # UIT evaluation after adjudication on 50 development queries
 
-**S2 ranked a direct answer in the top ten for 25 of the 26 questions with a known answer. S4 did so for 22.** S2 also had the highest mean nDCG@10 (0.4762), while S4 had the highest precision at five (0.3880) and MAP (0.4241). The paired comparison leaves considerable uncertainty about the difference in nDCG.
+**S2 ranked a direct answer in the top ten for 25 of the 26 questions with a known answer. S4 did so for 22.** Among S0, S1, S2 and S4, S2 had the highest mean nDCG@10 (0.4762), while S4 had the highest precision at five (0.3880) and MAP (0.4241). The paired comparison leaves considerable uncertainty about the difference in nDCG.
 
 | System | nDCG@10 | MRR@10 | P@5 | Recall@10 | Recall@100 | MAP |
 |---|---:|---:|---:|---:|---:|---:|
@@ -62,7 +62,20 @@ The 95% percentile bootstrap intervals resample queries. Difference intervals re
 
 We sampled 300 W2 posts using seed 42 and reviewed AI-assisted topic labels against the titles. The reviewer could see rule suggestions. We removed all training titles matching a reviewed title after case, whitespace and accent normalization. This left 548 training posts. A balanced LinearSVC uses sublinear TF-IDF word unigrams and bigrams, with ordered title rules supplying training labels.
 
-The [class report](../experiments/results/w3_intent_evaluation.md) gives 241 correct predictions out of 300 and macro F1 of 0.8465. Only 22 of 46 activity titles were recognized. Of the 24 misses, 21 went to the catch-all class, including WeTalk sessions and opening ceremonies. The activity rules omit these recurring names, which can teach the classifier to treat them as generic. Review these families on a separate development sample before changing rules. The query-level S7 comparison remains open in [issue 60](https://github.com/DoanQuocKien/LUMEN/issues/60).
+The [class report](../experiments/results/w3_intent_evaluation.md) gives 241 correct predictions out of 300 and macro F1 of 0.8465. Only 22 of 46 activity titles were recognized. Of the 24 misses, 21 went to the catch-all class, including WeTalk sessions and opening ceremonies. The activity rules omit these recurring names, which can teach the classifier to treat them as generic. Review these families on a separate development sample before changing rules.
+
+## S7 with and without Intent Boost
+
+On the same 50 adjudicated W2 dev queries, we ran S6 with BGE-M3 and bge-reranker-v2-m3 at depth 50, then applied the same metadata boost to both runs. For retrieval, the classifier trained on all 857 weakly labeled titles. The comparison used a minimum margin of 0.3 and 100 identical candidates per query.
+
+| S7 | nDCG@10 | MRR@10 | P@5 | Recall@10 | Recall@100 | MAP | Mean ms | Median ms | p95 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| OFF (w = 0) | 0.4764 | 0.5933 | 0.3680 | 0.4924 | 0.8000 | 0.4129 | 3765.35 | 3762.95 | 4003.71 |
+| ON (w = 0.1) | 0.4836 | 0.6033 | 0.3760 | 0.4974 | 0.8000 | 0.4234 | 3824.40 | 3759.73 | 4372.19 |
+
+The mean paired nDCG@10 change was **+0.00722** (95% bootstrap interval [−0.00009, +0.02101], two-sided p = 0.18268). Four queries improved, 45 tied and one declined. D036 alone accounted for about 90% of the net gain. Both variants found a direct answer for 23 of 26 eligible queries in the top ten. Evidence for a consistent benefit remains limited.
+
+Mean latency increased by 59 ms and p95 by 368 ms, while the median fell by 3 ms. Each setting ran once without warm-up, OFF first. This design cannot isolate classifier overhead. See the [per-style and per-query results](../experiments/results/w4_s7_intent/report.md) and [run settings](paired_and_blind_evaluation.md#recorded-w2-run-on-2026-12-22).
 
 ## Reproduction
 
