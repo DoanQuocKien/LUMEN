@@ -57,19 +57,21 @@ Tổng khoảng 25 slide. Nếu thời lượng ngắn, gộp phần 2 vào ph�
 
 ### Phần 6. Đánh giá (Bảo), mục 5
 
-#### Slide 18. Hai bộ dữ liệu trả lời hai câu hỏi khác nhau
+#### Slide 18. Cranfield đo toàn danh sách, UIT tập trung vào 10 kết quả đầu
 
 | | Cranfield chuẩn | UIT W2 sau phân xử |
 |---|---|---|
-| Câu hỏi | Hệ thống xếp tài liệu liên quan ở đâu trong cả danh sách? | Trong 10 kết quả đầu, sinh viên có gặp câu trả lời trực tiếp không? |
+| Câu hỏi | Hệ thống xếp tài liệu liên quan ở đâu trong cả danh sách? | Đáp án trực tiếp xuất hiện sớm đến đâu? Intent Boost có giúp ích không? |
 | Dữ liệu | 1.400 tài liệu, 225 truy vấn, 1.837 nhãn | 857 bài, 50 truy vấn dev, 1.135 cặp đã chấm |
-| Cách đo | MAP, P, R, F1 trên toàn bộ danh sách trả về | nDCG@10 và số câu có đáp án trực tiếp trong top 10 |
+| Cách đo | MAP, P, R, F1 trên toàn bộ danh sách trả về | nDCG@10 trên 50 câu và số câu tìm được đáp án trực tiếp trong 26 câu có đáp án đã biết |
 
 **Lời trình bày.** Với Cranfield, các mức 1–4 đều tính là liên quan. Với UIT, nhóm gộp kết quả top 10 theo bài gốc, loại cặp trùng và chấm 0 (không liên quan), 1 (liên quan một phần), 2 (trả lời trực tiếp). nDCG@10 ưu tiên đáp án trực tiếp xuất hiện sớm. Mỗi truy vấn có trọng số như nhau, kể cả khi hệ thống trả về danh sách rỗng.
 
+**Thiết kế so sánh S7.** Cả hai lượt dùng cùng 857 bài trước khi gộp OCR. S6 dùng BGE reranker v2 M3 để xếp lại 50 bài đầu trong 100 ứng viên của mỗi câu. S7 giữ nguyên điểm cộng theo ngày đăng. Lượt OFF đặt trọng số ý định bằng 0. Lượt ON cộng 0,1 cho bài trùng chủ đề trong 50 bài đầu nếu nhãn truy vấn khác `khac` và chênh lệch giữa hai điểm phân loại cao nhất đạt ít nhất 0,3.
+
 **Ghi chú khi hỏi về nhãn.** Có 906 điểm 0, 181 điểm 1 và 48 điểm 2. Nhóm đã điều chỉnh 16 điểm trên 6 truy vấn. Trước phân xử, 3 trong 240 cặp chấm lần hai còn chờ xác nhận. Cohen’s κ gộp là 0,703 trên 237 cặp, gồm 173 điểm 0 do AI đề xuất chưa được kiểm chứng ở lượt hai. Nhóm chấm tay khớp 18/26 cặp (κ = 0,538). Cách sắp phiếu có thể làm lộ điểm gợi ý nên không dùng κ gộp để kết luận về đồng thuận độc lập giữa hai người.
 
-#### Slide 19. Cranfield — LSI đạt MAP cao nhất trên 225 truy vấn
+#### Slide 19. Cranfield chuẩn · LSI đạt MAP cao nhất trên toàn danh sách
 
 | Hệ | MAP | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
@@ -78,26 +80,33 @@ Tổng khoảng 25 slide. Nếu thời lượng ngắn, gộp phần 2 vào ph�
 | S3 LSI | **0,326249** | 0,005117 | 1,000000 | 0,010154 |
 | S4 BGE-M3 | 0,274680 | 0,005122 | 0,999739 | 0,010162 |
 
-**Chú thích trên slide.** Tính AP, P, R và F1 trên toàn bộ danh sách thực trả của từng truy vấn, kể cả điểm 0 và âm. Sau đó lấy trung bình từng chỉ số trên 225 truy vấn.
+**Chú thích trên slide.** Tính AP, Precision, Recall và F1 trên toàn bộ danh sách trả về cho từng câu, kể cả tài liệu có điểm 0 hoặc âm. Lấy trung bình từng chỉ số trên 225 câu. Trung bình AP là MAP.
 
 **Lời trình bày.** S1 và S2 trả về cùng tập tài liệu nhưng xếp khác thứ tự, nên MAP thay đổi còn P, R và F1 bằng nhau. S3 trả đủ 1.400 tài liệu nên Recall đạt 1. Mỗi câu chỉ có ít tài liệu liên quan, vì vậy Precision và F1 thấp khi hệ thống trả gần hết kho. MAP giúp phân biệt hệ nào đưa tài liệu liên quan lên trước.
 
 **Ghi chú khi hỏi về S4.** Hai tài liệu 471 và 995 không tạo được đoạn văn bản để lập chỉ mục. S4 trả 1.398 tài liệu mỗi truy vấn và bỏ sót tài liệu 995 liên quan đến câu 125. Các bảng lọc điểm dương và top-N chỉ dùng để tham khảo.
 
-#### Slide 20. UIT — BM25F đưa đáp án trực tiếp vào top 10 cho 25/26 câu có đáp án đã biết
+#### Slide 20. UIT · Intent Boost tăng nhẹ nDCG@10, chưa có ý nghĩa thống kê
 
 | Hệ | nDCG@10 | MRR@10 | P@5 | Có đáp án trực tiếp trong top 10 |
 |---|---:|---:|---:|---:|
 | S0 Boolean | 0,0986 | 0,1555 | 0,0760 | 9/26 |
 | S1 BM25 | 0,3789 | 0,4974 | 0,2960 | 20/26 |
-| S2 BM25F | **0,4762** | **0,5982** | 0,3440 | **25/26** |
+| S2 BM25F | 0,4762 | 0,5982 | 0,3440 | **25/26** |
 | S4 BGE-M3 | 0,4486 | 0,5267 | **0,3880** | 22/26 |
+| S7 Intent OFF | 0,4764 | 0,5933 | 0,3680 | 23/26 |
+| S7 Intent ON | **0,4836** | **0,6033** | 0,3760 | 23/26 |
 
-**Chú thích trên slide.** Ba chỉ số đầu lấy trung bình trên 50 câu dev W2 sau phân xử. Cột cuối chỉ xét 26 câu có ít nhất một bài được chấm 2. Chênh lệch nDCG@10 giữa S2 và S4 chưa có ý nghĩa thống kê.
+**Trên 50 câu dev, nDCG@10 tăng ở 4 câu, giảm ở 1 câu và giữ nguyên ở 45 câu.** Chênh lệch trung bình ON trừ OFF là +0,00722 (p = 0,18268). Cột cuối chỉ tính 26 câu có ít nhất một đáp án được chấm 2.
 
-**Lời trình bày.** S2 có nDCG@10 cao nhất trong bốn hệ đã đo, còn S4 có P@5 cao nhất. Nếu xét cả hai danh sách top 10, cả 26 câu đều có đáp án trực tiếp. Điều này gợi ý hai hệ bổ sung cho nhau. Cần đo riêng thứ hạng sau khi kết hợp để biết S5 có cải thiện hay không.
+**Lời trình bày.** S7 khi bật Intent Boost có nDCG@10 cao nhất trong bảng, còn BM25F tìm được đáp án trực tiếp cho nhiều câu nhất. Trong 17 câu đủ điều kiện cộng điểm, 9 câu thay đổi thứ tự top 10. Chỉ 5 câu thay đổi nDCG@10 vì có những bài đổi chỗ nhưng cùng mức liên quan.
 
-**Ghi chú kiểm định và phạm vi.** Với S4 trừ S2, chênh lệch trung bình từ điểm chưa làm tròn là −0,0275. Khoảng tin cậy bootstrap ghép cặp 95% là [−0,1257, +0,0724], kiểm định hoán vị hai phía cho p = 0,59464 (10.000 lần, seed 0). Chỉ dùng các hệ đã đo trên cùng bản W2 ngày 06/12 trước khi gộp OCR. Không ghép số từ thí nghiệm OCR 39 câu hoặc từ bộ 142 câu ứng viên test. Chờ kết quả đồng nhất cho S3, S5, S6 và S7.
+- **D036, hạn phản hồi danh sách học bổng.** Đáp án trực tiếp từ hạng 2 lên hạng 1. nDCG@10 tăng 0,32437, chiếm gần 90% mức tăng ròng của cả tập.
+- **D007, quy trình xin bảng điểm.** Đáp án trực tiếp vẫn đứng đầu. Bài liên quan một phần từ hạng 6 xuống 21, một bài khác cùng mức vào hạng 8. nDCG@10 giảm 0,00823.
+
+**Ghi chú về độ trễ.** Từ OFF sang ON, thời gian trung bình mỗi câu tăng từ 3,765 lên 3,824 giây, trung vị từ 3,763 xuống 3,760 giây và p95 từ 4,004 lên 4,372 giây. Mỗi cấu hình chạy một lượt trên RTX 5050 Laptop, OFF trước, không chạy làm nóng. Chưa thể quy mức tăng 59 ms cho riêng bộ phân loại.
+
+**Ghi chú về kiểm định.** Khoảng tin cậy bootstrap ghép cặp 95% của chênh lệch nDCG@10 giữa ON và OFF là [−0,00009, +0,02101]. Với S4 trừ S2, chênh lệch là −0,0275, khoảng tin cậy [−0,1257, +0,0724] và p = 0,59464. Cả hai so sánh dùng kiểm định hoán vị ghép cặp hai phía, 10.000 lần, seed 0. Các giá trị p này không kiểm định S7 với S2.
 
 ### Phần 7. Ca tốt và ca xấu (Bảo)
 - Slide 21: Ca tốt: 2 đến 3 truy vấn thật, hệ nào thắng và vì sao.
@@ -124,6 +133,7 @@ Tổng khoảng 25 slide. Nếu thời lượng ngắn, gộp phần 2 vào ph�
 |---|---|---|
 | Cranfield toàn danh sách, slide 19 | [Kết quả S1–S4](https://github.com/DoanQuocKien/LUMEN/blob/f697581cf65d17299d22de9870875b45f5cf6ffb/experiments/results/w4_cranfield.md) và [phân tích](https://github.com/DoanQuocKien/LUMEN/blob/f697581cf65d17299d22de9870875b45f5cf6ffb/docs/report_cranfield_analysis.md) | #71 đã gộp vào #70 |
 | UIT W2, slide 18 và 20 | [Nhãn và phương pháp](https://github.com/DoanQuocKien/LUMEN/blob/f697581cf65d17299d22de9870875b45f5cf6ffb/docs/report_evaluation_section.md) và [bảng sau phân xử](https://github.com/DoanQuocKien/LUMEN/blob/f697581cf65d17299d22de9870875b45f5cf6ffb/experiments/results/w4_dev_adjudicated.md) | #70, dev 50 câu |
+| S7 OFF và ON, slide 18 và 20 | [Kết quả theo câu và kiểm định](../experiments/results/w4_s7_intent/report.md), [độ trễ](../experiments/results/w4_s7_intent/latency.tsv) và [cấu hình](paired_and_blind_evaluation.md#recorded-w2-run-on-2026-12-22) | #76, 50 câu dev W2 sau phân xử |
 | Positional/inverted, brute-force/HNSW/IVF | `experiments/results/w4_index_compare_main.md` (PR #52 đã merge; issue #48 còn mở) | Đã có số |
 | BM25F và dense, ví dụ thật | `w4_model_compare_main.md`, `docs/report_models_index_section.md` (#47 đã đóng) | Đã có |
 | Ca tốt và ca xấu | `docs/report_error_analysis.md`, `docs/report_cranfield_analysis.md` | Có bản nháp |

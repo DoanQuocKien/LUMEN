@@ -1,4 +1,4 @@
-"""Builds S0, S0s, S1 (more later) from the corpus and writes TREC runs.
+"""Build retrieval systems and write TREC runs. S7 also writes per-query latency in .ms.json.
 
 Usage: python -m lumen.retrieve.systems --system S1 --queries data/eval/queries_pilot.tsv
 Corpus: data/processed/docs.jsonl if it exists, else the title-only listing index (W1 fallback).
@@ -8,6 +8,8 @@ import csv
 import datetime as dt
 import json
 import time
+from contextlib import ExitStack
+from itertools import count
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -127,10 +129,36 @@ def effective_rerank(cfg):
 
 
 def write_trec(path, results: dict[str, list[tuple[str, float]]], run_id: str) -> None:
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        for qid, hits in results.items():
-            for rank, (doc, score) in enumerate(hits, start=1):
-                f.write(f"{qid} Q0 {doc} {rank} {score:.6f} {run_id}\n")
+    with ExitStack() as cleanup:
+        with Path(path).open("x", encoding="utf-8", newline="\n") as f:
+            cleanup.callback(Path(path).unlink, missing_ok=True)
+            for qid, hits in results.items():
+                for rank, (doc, score) in enumerate(hits, start=1):
+                    f.write(f"{qid} Q0 {doc} {rank} {score:.6f} {run_id}\n")
+        cleanup.pop_all()
+
+
+def save_run(folder, stem, results, settings, timings):
+    """Claim a new basename exclusively, including when two runs start in the same second."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for index in count():
+        run_id = f"{stem}-{index}" if index else stem
+        out = folder / f"{run_id}.trec"
+        with ExitStack() as cleanup:
+            try:
+                # Publish the TREC file last. Never remove a file owned by a previous run.
+                for suffix, data in ((".json", settings), (".ms.json", timings)):
+                    if data is None:
+                        continue
+                    path = out.with_suffix(suffix)
+                    with path.open("x", encoding="utf-8") as stream:
+                        cleanup.callback(path.unlink, missing_ok=True)
+                        json.dump(data, stream, indent=1, allow_nan=False)
+                write_trec(out, results, run_id)
+            except FileExistsError:
+                continue
+            cleanup.pop_all()
+            return out
 
 
 def main(argv=None) -> None:
@@ -151,20 +179,35 @@ def main(argv=None) -> None:
         for part in key.split(".")[:-1]:
             node = node[part]
         node[key.split(".")[-1]] = yaml.safe_load(val)
+    queries = load_queries(a.queries)
+    seen = set()
+    for qid, _ in queries:
+        if not qid or qid.split() != [qid] or qid in seen:
+            ap.error(f"invalid or duplicate query ID: {qid!r}")
+        seen.add(qid)
+    if not queries:
+        ap.error("empty query set")
     docs = load_docs(cfg)
     search = build(a.system, docs, cfg)
     table = abbrev.learn(docs) if a.expand_abbrev else {}
-    run_id = f"{a.system}{'-' + a.tag if a.tag else ''}_{time.strftime('%Y%m%d-%H%M')}"
-    out = Path(cfg["paths"]["runs"]) / f"{run_id}.trec"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    write_trec(out, {qid: search(abbrev.expand(q, table) if table else q, a.k) for qid, q in load_queries(a.queries)}, run_id)
-    extra = {"rerank": effective_rerank(cfg)}
+    stem = f"{a.system}{'-' + a.tag if a.tag else ''}_{time.strftime('%Y%m%d-%H%M%S')}"
+    results = {}
+    timings = {} if a.system == "S7" else None
+    for qid, q in queries:
+        if timings is not None:
+            start = time.perf_counter()
+        hits = search(abbrev.expand(q, table) if table else q, a.k)
+        if timings is not None:
+            timings[qid] = (time.perf_counter() - start) * 1000
+        results[qid] = hits
+    extra = {"rerank": effective_rerank(cfg), "k": a.k}
     if a.system == "S7":
         extra["boost"] = {**cfg.get("boost", {}), "today": str(boost_params(cfg).get("today") or dt.date.today())}
         extra["intent"] = cfg.get("intent", {})
-    out.with_suffix(".json").write_text(json.dumps({"system": a.system, "queries": a.queries, **extra,
-                                                    "bm25": cfg["bm25"], "lsi": cfg["lsi"], "dense": cfg["dense"], "fusion": cfg["fusion"],
-                                                    "tag": a.tag, "overrides": a.set, "expand_abbrev": a.expand_abbrev}, indent=1), encoding="utf-8")
+    settings = {"system": a.system, "queries": a.queries, **extra,
+                "bm25": cfg["bm25"], "lsi": cfg["lsi"], "dense": cfg["dense"], "fusion": cfg["fusion"],
+                "tag": a.tag, "overrides": a.set, "expand_abbrev": a.expand_abbrev}
+    out = save_run(Path(cfg["paths"]["runs"]), stem, results, settings, timings)
     print(out)
 
 
