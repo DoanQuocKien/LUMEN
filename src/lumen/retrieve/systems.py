@@ -67,7 +67,8 @@ def build(system: str, docs, cfg):
     elif system == "S6":
         from lumen.retrieve.rerank import Reranker, effective
         s5, r = build("S5", docs, cfg), effective(cfg)
-        rr = Reranker(docs, r["model"], r["depth"], r["max_len"], r["chars"], r["short_body"])
+        rr = Reranker(docs, r["model"], r["depth"], r["max_len"], r["chars"], r["short_body"],
+                      half=r.get("half", False))
         if r.get("mode", "replace") == "rrf":  # keep the first-stage rank in the vote: a weak reranker cannot demote it alone
             def search(q, k):
                 base = s5(q, max(k, r["depth"]))

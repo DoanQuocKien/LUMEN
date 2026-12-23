@@ -28,7 +28,7 @@ Bước crawl cần mạng. Ngoài ra, mô hình dense `BAAI/bge-m3` và bộ Cr
 | `index/` | Chỉ mục Boolean, BM25/BM25F, LSI, dense, chỉ mục có vị trí | `boolean.py`, `bm25.py`, `lsi.py`, `dense.py`, `positional.py` |
 | `retrieve/` | Dựng các hệ S0-S7, gộp kết quả, xếp lại bằng cross-encoder, cộng điểm theo metadata | `systems.py`, `fusion.py`, `rerank.py`, `boost.py` |
 | `classify/` | Phân loại chủ đề của truy vấn, cộng điểm cho bài cùng chủ đề | `intent.py` |
-| `app/` | Giao diện demo Streamlit, so sánh S0, S2 và S5 | `demo.py` |
+| `app/` | Giao diện demo Streamlit, đặt hai hệ cạnh nhau trên cùng truy vấn (S0, S2, S5, S7) | `demo.py` |
 | `eval/` | Độ đo, kiểm định, gộp ứng viên để chấm, Cranfield, so sánh cách chọn term | `metrics.py`, `significance.py`, `pool.py`, `run.py`, `cranfield.py`, `term_ablation.py` |
 
 ## 3. Các hệ truy hồi
@@ -44,7 +44,7 @@ Bước crawl cần mạng. Ngoài ra, mô hình dense `BAAI/bge-m3` và bộ Cr
 | S6 | Xếp lại 50 bài đầu của S5 bằng cross-encoder `BAAI/bge-reranker-v2-m3` | `retrieve/rerank.py` |
 | S7 | S6 cộng điểm theo metadata và theo chủ đề truy vấn (trọng số 0,1, biên tối thiểu 0,3) | `retrieve/boost.py`, `classify/intent.py` |
 
-Chỉ mục có vị trí và HNSW [6]/IVF chỉ dùng trong thí nghiệm so sánh chỉ mục (`scripts/index_compare.py`), không nằm trong các hệ trên. Demo chưa có S6 và S7.
+Chỉ mục có vị trí và HNSW [6]/IVF chỉ dùng trong thí nghiệm so sánh chỉ mục (`scripts/index_compare.py`), không nằm trong các hệ trên. Trong demo, cross-encoder của S7 chạy ở half precision để giảm bộ nhớ GPU, nên thứ tự bài có thể lệch nhẹ so với các lượt chạy trong báo cáo.
 
 ## 4. Một số quyết định cài đặt
 

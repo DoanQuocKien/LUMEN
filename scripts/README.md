@@ -48,13 +48,20 @@ The command evaluates S1–S4 over all 225 queries. See
 
 ## Demo (W4-2)
 
-```sh
-streamlit run src/lumen/app/demo.py
+From the repo root, in PowerShell, with the Python that has `requirements.txt` installed:
+
+```powershell
+$env:LUMEN_DOCS="D:/CS419/docs.jsonl"; $env:HF_HUB_OFFLINE="1"; python -m streamlit run src/lumen/app/demo.py
 ```
 
-Query box, ranked links with date, snippet with highlighted terms, a "from PDF" badge when the snippet comes from attachment text, and side-by-side systems (S0, S2, S5). Student IDs and names are masked. S5 loads bge-m3 on first use.
+The page puts two systems side by side for one query, S0 and S7 by default (S2 and S5 can be chosen). Each result has a link to the post, the date, a passage with the query words highlighted, a "Trích từ PDF" tag when the passage comes from an attachment, and the adjudicated W2 grade when the query is a dev query. Five buttons fill in dev queries. Student IDs and names are masked.
 
-The demo reads `paths.docs`. To show the corpus behind the reported W2 results, set `LUMEN_DOCS` to that file first, for example `$env:LUMEN_DOCS="D:/CS419/docs.jsonl"` in PowerShell.
+- `LUMEN_DOCS` names the corpus. Without it the demo reads `paths.docs`; the reported W2 results need the W2 snapshot. That file is not to be republished, so `.streamlit/config.toml` keeps the server on localhost.
+- `HF_HUB_OFFLINE` uses the models already downloaded. Leave it out on the first run on a new machine.
+- Open the page before presenting and wait for the two columns to stop loading: S7 loads bge-m3 and the reranker. On a corpus without cached embeddings the first load also encodes every passage.
+- S7 needs a GPU to answer in seconds. Close other GPU programs first.
+- Results are saved on disk per corpus, settings, system and query, and the page marks saved ones. Run the queries once in rehearsal and they show at once later, even without a GPU. `python -m streamlit cache clear` removes them; do that after changing the code of a system.
+- The reranker runs in half precision here to save GPU memory (`rerank.half`, off everywhere else), so the order can differ slightly from the reported runs.
 
 ## Paired dev and blind evaluation
 

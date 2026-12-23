@@ -1,0 +1,22 @@
+# Look and safety of the demo (src/lumen/app/demo.py)
+[server]
+address = "localhost"          # the corpus must not be served to the network
+showEmailPrompt = false        # the first run would otherwise wait for an email address
+
+[browser]
+gatherUsageStats = false
+
+[logger]
+hideWelcomeMessage = true      # also hides Streamlit's "install agent skills" card, which covers the page
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#0A6F69"
+textColor = "#17282D"
+secondaryBackgroundColor = "#EAF3F2"
+font = "Calibri, 'Segoe UI', sans-serif"
+headingFont = "Cambria, Georgia, serif"
+baseFontSize = 18
