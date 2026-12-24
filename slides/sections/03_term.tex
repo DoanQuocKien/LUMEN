@@ -1,0 +1,144 @@
+% Slide 6-10
+\section{Chọn term và lý giải}
+\begin{frame}{Chọn term cho tiếng Việt}
+  \owner{Hoàng}
+  \begin{itemize}
+    \item Term là đơn vị được lưu trong chỉ mục ngược, mỗi term đi kèm danh sách các bài chứa nó [1]. Một bài chỉ được tìm thấy khi có chung term với câu hỏi
+    \item Trong tiếng Việt, dấu cách ngăn các âm tiết chứ không ngăn các từ. Chẳng hạn, ``học phần'' là một từ nhưng có hai âm tiết
+    \item Sinh viên cũng thường gõ không dấu, ví dụ ``nop don phuc khao o dau v''
+  \end{itemize}
+  \bigskip
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    1 & Nên lấy \alert{âm tiết} hay \alert{từ ghép} làm term? \\
+    2 & Nên \alert{giữ dấu} hay \alert{bỏ dấu}? \\
+    \bottomrule
+  \end{tabular}
+  \src{[1] Manning, Raghavan, Schütze, \emph{Introduction to Information Retrieval}, 2008, chương 2.}
+\end{frame}
+
+\begin{frame}{Bốn cách chọn term}
+  \owner{Hoàng}
+  Ví dụ với câu ``thông báo điều chỉnh lịch sinh hoạt đầu khóa 2026'' (D033)
+  \medskip
+
+  \centering\small
+  \begin{tabular}{llp{0.62\textwidth}}
+    \toprule
+    Cách & Mô tả & Term thu được \\
+    \midrule
+    \textbf{A} & âm tiết, bỏ dấu & \texttt{thong bao dieu chinh lich sinh hoat dau khoa 2026} \\
+    B & âm tiết, giữ dấu & \texttt{thông báo điều chỉnh lịch sinh hoạt đầu khóa 2026} \\
+    C & từ ghép, giữ dấu & \texttt{thông\_báo điều\_chỉnh lịch sinh\_hoạt đầu khóa 2026} \\
+    D & từ ghép, bỏ dấu & \texttt{thong\_bao dieu\_chinh lich sinh\_hoat dau khoa 2026} \\
+    \bottomrule
+  \end{tabular}
+  \medskip
+
+  \raggedright\normalsize
+  \begin{itemize}
+    \item Hệ thống hiện dùng cách A. Ở cách C và D, từ ghép được tách bằng thư viện \texttt{pyvi}
+    \item Cả bốn cách đều chuẩn hóa NFC, đổi về chữ thường và giữ stopword. Các tham số khác giống nhau
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Mỗi cách có ưu và nhược điểm riêng}
+  \owner{Hoàng}
+  \centering\small
+  Thứ hạng của bài liên quan đầu tiên khi dùng S1 (BM25)
+  \smallskip
+
+  \begin{tabular}{lp{0.47\textwidth}cccc}
+    \toprule
+    & Câu hỏi & A & B & C & D \\
+    \midrule
+    D023 & nop don phuc khao o dau v & \textbf{1} & $>$100 & $>$100 & 8 \\
+    D014 & Sinh viên có thể xin giấy xác nhận để tạm hoãn nghĩa vụ quân sự ở đâu? & 3 & \textbf{1} & \textbf{1} & \textbf{1} \\
+    D016 & Làm sao kiểm tra học phần nào là tiên quyết của một môn? & \textbf{1} & \textbf{1} & 4 & 11 \\
+    \bottomrule
+  \end{tabular}
+  \medskip
+
+  \raggedright\normalsize
+  \begin{itemize}
+    \item \textbf{D023:} nếu giữ dấu, \emph{phuc khao} trong câu hỏi không khớp với \emph{phúc khảo} trong bài
+    \item \textbf{D014:} khi bỏ dấu, \emph{tạm} và \emph{tâm} thành cùng một term. Bài cảnh báo ``thao túng tâm lý'' vì vậy lên hạng 2
+    \item \textbf{D016:} \texttt{pyvi} tách nhầm thành \texttt{học\_phần\_nào} nên không khớp với \texttt{học\_phần}
+  \end{itemize}
+  \src{\texttt{w4\_term\_ablation.md}. Ba câu này được chọn sau khi xem kết quả, chỉ dùng để minh họa.}
+\end{frame}
+
+\begin{frame}{Kết quả so sánh bốn cách}
+  \owner{Hoàng}
+  {\small nDCG@10 đánh giá 10 kết quả đầu tiên. Bài liên quan được xếp càng cao thì điểm càng gần 1.\par}
+  \medskip
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering\small
+      nDCG@10 trung bình\\[3pt]
+      \begin{tabular}{lcccc}
+        \toprule
+        Hệ & A & B & C & D \\
+        \midrule
+        S1 BM25  & 0,509 & 0,440 & 0,432 & \textbf{0,514} \\
+        S2 BM25F & 0,508 & 0,455 & 0,508 & \textbf{0,551} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering\small
+      Giá trị p khi so với A\\[3pt]
+      \begin{tabular}{lccc}
+        \toprule
+        Hệ & A--B & A--C & A--D \\
+        \midrule
+        S1 BM25  & 0,097 & 0,166 & 0,928 \\
+        S2 BM25F & 0,220 & 0,997 & 0,351 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \bigskip
+  \begin{itemize}
+    \item Cách D có điểm cao nhất ở cả hai hệ thống, nhưng chênh lệch so với A chưa có ý nghĩa thống kê ($p > 0{,}05$)
+    \item Thí nghiệm chỉ có 39 câu hỏi nên nhóm chưa thể kết luận D tốt hơn A
+  \end{itemize}
+  \src{Tính trên 39 câu dev có bài liên quan, corpus đã OCR, nhãn trước phân xử nên không so trực tiếp với slide 20. Kiểm định hoán vị ghép cặp. PR \#53.}
+\end{frame}
+
+\begin{frame}{Lý do nhóm chọn cách A}
+  \owner{Hoàng}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Bỏ dấu giúp ích khi gõ không dấu}\\[4pt]
+      \centering\small
+      \begin{tabular}{lcc}
+        \toprule
+        nDCG@10, S1 & A & B \\
+        \midrule
+        Không dấu (9 câu) & \textbf{0,516} & 0,136 \\
+        Có dấu (30 câu) & 0,507 & 0,532 \\
+        \bottomrule
+      \end{tabular}
+
+      \raggedright\smallskip
+      Với câu có dấu, điểm của A thấp hơn B một chút. Với câu không dấu, A cao hơn hẳn.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Tách âm tiết đơn giản và nhanh}
+      \begin{itemize}
+        \item Dựng chỉ mục S2 mất 6,8 giây với cách A và 615 giây với cách C, vì \texttt{pyvi} phải tách từ cả tệp đính kèm
+        \item Không bị ảnh hưởng khi \texttt{pyvi} tách từ sai
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \bigskip
+  \textbf{Hạn chế}
+  \begin{itemize}
+    \item Số câu hỏi còn ít. Việc chia nhóm có dấu và không dấu được làm sau khi xem kết quả nên chỉ để tham khảo
+    \item Nhãn được chấm trên kết quả của S0, S1, S2 nên có thể có lợi cho các hệ thống dựa trên từ khóa
+    \item Cách D nên được thử lại khi có thêm câu hỏi và nhãn
+  \end{itemize}
+  \src{\texttt{w4\_term\_ablation.md}. 615 giây là thời gian chạy lần đầu, các lần sau dùng lại kết quả tách từ đã lưu.}
+\end{frame}

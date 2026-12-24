@@ -1,0 +1,62 @@
+% Slide 4-5
+\section{Dữ liệu}
+\begin{frame}{Dữ liệu: 857 bài đăng từ ctsv và daa}
+  \owner{Hoàng}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item ctsv có các bài về học bổng, bảo hiểm, chính sách
+        \item daa có các bài về học vụ. Khoảng 1/3 trong 30 câu hỏi thật của sinh viên thuộc mảng này
+        \item Nhóm lấy các bài từ 22/11/2024; riêng quy định và biểu mẫu thì lấy của mọi năm
+        \item Khi thu thập, nhóm tuân thủ \texttt{robots.txt}: mỗi lần tải cách nhau ít nhất 10 giây
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering\small
+      \begin{tabular}{lr}
+        \toprule
+        Bài trong corpus & 857 \\
+        \quad ctsv / daa & 622 / 235 \\
+        \quad trong đó bản trùng & 27 \\
+        Bài có PDF đính kèm & 46,4\% \\
+        PDF là bản scan & \textbf{80,4\%} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \medskip
+  Các bài trùng được gộp lại thành một khi tính điểm.
+  \src{\texttt{docs/data\_stats.md}, corpus dựng ngày 06/12/2026.}
+\end{frame}
+
+\begin{frame}{OCR để đọc nội dung tệp đính kèm}
+  \owner{Hoàng}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item Đã OCR 2.429 trang, trung bình 2,7 giây một trang
+        \item Độ tin cậy trung bình là 81,8/100
+        \item Toàn bộ corpus chia thành 14.154 đoạn
+        \item MSSV trong tệp được che trước khi lập chỉ mục
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering\small
+      \begin{tabular}{lr}
+        \toprule
+        Trường & Độ dài TB (âm tiết) \\
+        \midrule
+        Tiêu đề & 18,1 \\
+        Nội dung bài & 633,5 \\
+        Tệp đính kèm & \textbf{1.808} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \medskip
+  Ví dụ với câu ``bhyt mua o que r co can nop minh chung ko'' (D021), bài cần tìm là thông báo mua BHYT 2025. Các từ \emph{can}, \emph{minh}, \emph{chung} chỉ xuất hiện trong tệp đính kèm của bài này.
+  \medskip
+
+  Hiện còn 28 tệp \texttt{.doc} chưa đọc được và 13 ảnh cho kết quả OCR kém.
+  \src{\texttt{docs/data\_stats.md}; \texttt{docs/report\_data\_section.md}, mục 3.6.}
+\end{frame}
