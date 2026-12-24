@@ -7,7 +7,7 @@ Source: `lumen_crawl_cache.zip` from Kiên (ctsv `data/raw/html`, daa `data/raw/
 | Item | Value |
 |---|---|
 | Listed posts / fetched with status 200 | ctsv 2,502 / 622; daa 1,234 / 235 (rest outside the narrow window or failed) |
-| Posts in corpus | **857** (27 duplicates, not indexed; 830 canonical) |
+| Posts in corpus | **857** (27 duplicates, not split into passages; they stay in `docs.jsonl` and are merged when scoring; 830 canonical) |
 | Posts with a PDF attachment | **46.4%** (398 posts; 568 PDF links, 557 downloaded) |
 | Scanned PDFs (OCR used) | **80.4%** of downloaded PDF attachments (448 / 557, `corpus_stats.py`). Counted by unique URL the route detector gives 80.9% (ocr 411 + mixed 18 of 530; text 101; 8 more not cached) |
 | content_source | html 428, both (html + attachment text) 429, pdf-only 0 |
@@ -15,7 +15,7 @@ Source: `lumen_crawl_cache.zip` from Kiên (ctsv `data/raw/html`, daa `data/raw/
 | OCR pages (images) | 48 files (49 attachments, 1 identical pair) |
 | OCR mean confidence (scanned PDFs) | **81.8** |
 | OCR time | **0.87 h wall clock** (00:37 to 01:29 on 29/11, 2 processes in parallel); 1.82 h of summed per-page time (about 2.7 s/page) |
-| Passages | **14,154** (duplicate docs are not indexed) |
+| Passages | **14,154** (duplicate docs are not split into passages) |
 | Docs with an MSSV-like id | **0** (31 before `scrub_student_rows`: ID masked, names removed) |
 
 ## Metadata coverage (regex, 857 docs; after the W2-A2 fix and the v5 fixes, corpus rebuilt 06/12/2026)
@@ -82,4 +82,4 @@ CER also counts reading-order differences, equal for all engines. References wer
 - Posts listed by the crawler but missing from the cache are in `data/interim/posts_missing.txt` (2,879: outside the narrow crawl window or non-200).
 
 ## Ids and duplicates
-`doc_id = sha1(url)[:12]`, fixed from now on; key qrels on `url` (or on this id) and never on the URL path. Duplicates stay in `docs.jsonl` but are not indexed: `dup_map.json` maps each duplicate id to its canonical id, so map retrieved ids and judged-relevant ids through it before scoring.
+`doc_id = sha1(url)[:12]`, fixed from now on; key qrels on `url` (or on this id) and never on the URL path. Duplicates stay in `docs.jsonl` but are not split into passages: `dup_map.json` maps each duplicate id to its canonical id, so map retrieved ids and judged-relevant ids through it before scoring.

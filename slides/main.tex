@@ -1,0 +1,41 @@
+% LUMEN - slide thuyết trình (Beamer). Biên dịch: latexmk -xelatex main.tex
+% Mỗi phần nằm trong một tệp riêng (sections/*.tex) để mỗi người sửa phần của mình.
+% Quy định: không ghi tên hay MSSV sinh viên trên slide.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\usepackage{booktabs,array,tikz}
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\usepackage{xcolor}
+
+% --- dấu hiệu cho chỗ chưa có nội dung ---
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[CẦN ĐIỀN: #1]}}}
+% Tên người phụ trách chỉ hiện khi soạn: đổi \ownerfalse thành \ownertrue. Bản nộp phải để \ownerfalse.
+\newif\ifowner \ownerfalse
+\newcommand{\owner}[1]{\ifowner{\footnotesize\textcolor{gray}{Phụ trách: #1}}\par\medskip\fi}
+\newcommand{\src}[1]{\par\vspace{3pt}{\scriptsize\textcolor{gray}{#1}\par}}
+\usetikzlibrary{arrows.meta,positioning}
+
+\title{LUMEN: tìm kiếm thông báo và quy định sinh viên UIT}
+\subtitle{CS419 --- Truy xuất thông tin}
+\author{Nhóm LUMEN}
+\date{Tháng 12/2026}
+
+\begin{document}
+
+\input{sections/00_title}
+\input{sections/01_intro}
+\input{sections/02_data}
+\input{sections/03_term}
+\input{sections/04_models}
+\input{sections/05_index}
+\input{sections/06_eval}
+\input{sections/07_cases}
+\input{sections/08_conclusion}
+\input{sections/09_refs}
+
+\end{document}

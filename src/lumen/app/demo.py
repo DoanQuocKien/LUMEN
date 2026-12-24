@@ -36,18 +36,19 @@ from lumen.index.boolean import BooleanIndex
 from lumen.text.normalize import fold, tokens
 from lumen.text.pii import has_mssv, looks_like_name_row, mask_mssv, scrub_student_rows
 
+# Names as on the slides: S0 Boolean, S2 BM25F, S5 Hybrid, S7 Rerank+.
 SYSTEMS = {
-    "S0": ("Boolean AND", "Bài phải có đủ mọi từ trong câu, giống ô tìm kiếm trên trang của trường. Bài mới xếp trước."),
+    "S0": ("Boolean", "Bài phải có đủ mọi từ trong câu, giống ô tìm kiếm trên trang của trường. Bài mới xếp trước."),
     "S2": ("BM25F", "Chấm điểm theo từng từ, từ nằm ở tiêu đề được tính nặng hơn."),
-    "S5": ("BM25F + dense", "Hợp nhất hai bảng xếp hạng: theo từ và theo nghĩa."),
-    "S7": ("Hệ đầy đủ", "Lấy kết quả S5, chấm lại 50 bài đầu bằng cross-encoder, rồi cộng điểm theo ngày đăng và chủ đề."),
+    "S5": ("Hybrid", "Hợp nhất hai bảng xếp hạng: theo từ (BM25F) và theo nghĩa (Dense)."),
+    "S7": ("Rerank+", "Lấy kết quả của Hybrid, chấm lại 50 bài đầu bằng cross-encoder, rồi cộng điểm theo ngày đăng và chủ đề."),
 }
 # From the W2 dev set, chosen to show different cases: abbreviations, an answer inside a PDF, a query where S0 also works, no answer.
 EXAMPLES = {
     "Viết tắt, không dấu": "bao luu 1 hk can giay to gi",
     "Câu hỏi đầy đủ": "Em muốn phúc khảo điểm thi thì cần nộp giấy tờ gì?",
     "Đáp án trong PDF": "Trong hướng dẫn đăng ký học phần, muốn xóa môn đã chọn thì bấm vào đâu?",
-    "S0 cũng tìm được": "thời gian đăng ký ở lại ký túc xá dịp Tết 2026",
+    "Boolean cũng tìm được": "thời gian đăng ký ở lại ký túc xá dịp Tết 2026",
     "Không có đáp án": "Muon su dung phong in tranh khac go can dk truoc ko?",
 }
 GRADES = {2: "Trả lời đúng câu hỏi", 1: "Có liên quan"}
@@ -280,7 +281,7 @@ def main():
     for col, side, default in zip(columns, ("trái", "phải"), ("S0", "S7")):
         with col:
             system = st.selectbox(f"Hệ bên {side}", list(SYSTEMS), index=list(SYSTEMS).index(default),
-                                  format_func=lambda s: f"{s} · {SYSTEMS[s][0]}")
+                                  format_func=lambda s: SYSTEMS[s][0])
             st.html(f'<p class="how">{SYSTEMS[system][1]}</p>')
             picked.append(system)
     slots = [col.empty() for col in columns]
