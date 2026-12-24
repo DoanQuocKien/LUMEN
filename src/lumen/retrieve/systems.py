@@ -1,7 +1,7 @@
 """Build retrieval systems and write TREC runs. S7 also writes per-query latency in .ms.json.
 
 Usage: python -m lumen.retrieve.systems --system S1 --queries data/eval/queries_pilot.tsv
-Corpus: data/processed/docs.jsonl if it exists, else the title-only listing index (W1 fallback).
+Corpus: paths.docs in the config; a missing file is an error.
 """
 import argparse
 import csv
@@ -11,7 +11,6 @@ import time
 from contextlib import ExitStack
 from itertools import count
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import yaml
 
@@ -24,16 +23,11 @@ from lumen.text import abbrev
 
 
 def load_docs(cfg) -> list[dict]:
-    p = cfg["paths"]
-    if Path(p["docs"]).exists():
-        with open(p["docs"], encoding="utf-8") as f:
-            docs = [json.loads(line) for line in f]
-        for d in docs:
-            d["attachment"] = " ".join(a.get("text") or "" for a in d.get("attachments", []))
-        return docs
-    with open(p["listing_index"], encoding="utf-8", newline="") as f:
-        return [{"doc_id": urlsplit(r["url"]).path.strip("/"), "title": r["title"],
-                 "date": r["date"], "body": ""} for r in csv.DictReader(f)]
+    with open(cfg["paths"]["docs"], encoding="utf-8") as f:
+        docs = [json.loads(line) for line in f]
+    for d in docs:
+        d["attachment"] = " ".join(a.get("text") or "" for a in d.get("attachments", []))
+    return docs
 
 
 def load_queries(path) -> list[tuple[str, str]]:
@@ -75,7 +69,8 @@ def build(system: str, docs, cfg):
     elif system == "S6":
         from lumen.retrieve.rerank import Reranker, effective
         s5, r = build("S5", docs, cfg), effective(cfg)
-        rr = Reranker(docs, r["model"], r["depth"], r["max_len"], r["chars"], r["short_body"])
+        rr = Reranker(docs, r["model"], r["depth"], r["max_len"], r["chars"], r["short_body"],
+                      half=r.get("half", False))
         if r.get("mode", "replace") == "rrf":  # keep the first-stage rank in the vote: a weak reranker cannot demote it alone
             def search(q, k):
                 base = s5(q, max(k, r["depth"]))
@@ -178,6 +173,8 @@ def main(argv=None) -> None:
         node = cfg
         for part in key.split(".")[:-1]:
             node = node[part]
+        if key.split(".")[-1] not in node:
+            ap.error(f"--set {key}: no such setting in {a.config}")
         node[key.split(".")[-1]] = yaml.safe_load(val)
     queries = load_queries(a.queries)
     seen = set()

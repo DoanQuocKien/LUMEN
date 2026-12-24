@@ -66,10 +66,13 @@ bm25:
 
 lsi:
   n_components: 200
+  title_weight: 1
+  attachment: true
 
 dense:
   model: BAAI/bge-m3
   batch_size: 32
+  title_prefix: false
   top_k: 100
 
 fusion:
@@ -79,6 +82,10 @@ fusion:
 rerank:
   model: BAAI/bge-reranker-v2-m3
   depth: 50
+  max_len: 512
+  chars: 1500
+  short_body: 0
+  mode: replace                 # replace | rrf
 
 eval:
   cutoffs: [5, 10, 100]

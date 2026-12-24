@@ -30,7 +30,7 @@ def doc_passage(doc: dict, chars: int = 1500, short_body: int = 0) -> str:
 
 class Reranker:
     def __init__(self, docs, model: str = "BAAI/bge-reranker-v2-m3", depth: int = 50,
-                 max_len: int = 512, chars: int = 1500, short_body: int = 0, scorer=None):
+                 max_len: int = 512, chars: int = 1500, short_body: int = 0, scorer=None, half: bool = False):
         self.docs = {d["doc_id"]: d for d in docs}
         if depth < 0:
             raise ValueError(f"depth must be >= 0, got {depth}")
@@ -38,6 +38,10 @@ class Reranker:
         if scorer is None:  # scorer(list[(query, passage)]) -> list[float]; injectable for tests
             from sentence_transformers import CrossEncoder
             ce = CrossEncoder(model, max_length=max_len)
+            if half and ce.model.device.type == "cuda":
+                import torch
+                ce.model.half()
+                torch.cuda.empty_cache()   # hand back the full-precision copy, else it stays reserved
             scorer = lambda pairs: ce.predict(pairs, batch_size=16, show_progress_bar=False).tolist()
         self.scorer = scorer
 

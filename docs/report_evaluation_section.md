@@ -64,6 +64,18 @@ We sampled 300 W2 posts using seed 42 and reviewed AI-assisted topic labels agai
 
 The [class report](../experiments/results/w3_intent_evaluation.md) gives 241 correct predictions out of 300 and macro F1 of 0.8465. Only 22 of 46 activity titles were recognized. Of the 24 misses, 21 went to the catch-all class, including WeTalk sessions and opening ceremonies. The activity rules omit these recurring names, which can teach the classifier to treat them as generic. Review these families on a separate development sample before changing rules.
 
+## S3 (LSI), S5 (RRF) and S6 (rerank) on adjudicated W2
+
+To complete the S0–S7 pipeline on the same 857-post W2 snapshot and 1,135 adjudicated judgments, we also ran S3 (LSI, 200 components), S5 (RRF of S2 and S4, k = 60) and S6 (bge-reranker-v2-m3, replace mode at depth 50, 1,500 chars) with the pinned local BGE weights. Because none of S3, S5 or S6 belonged to the judging pool (`S0, S1, S2, S4`), unjudged top-ten promotions score zero and top-ten judged coverage is reported explicitly.
+
+| System | nDCG@10 | MRR@10 | P@5 | Recall@10 | Recall@100 | MAP | Direct by 10 | Judged@10 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| S3 LSI | 0.3123 | 0.4954 | 0.2720 | 0.3516 | 0.7079 | 0.3120 | 14/26 | 242/500 |
+| S5 RRF (Hybrid) | **0.5443** | **0.6340** | **0.4160** | **0.5928** | **0.8000** | **0.4979** | 24/26 | 410/500 |
+| S6 Rerank (depth 50) | 0.4872 | 0.6052 | 0.3880 | 0.5043 | **0.8000** | 0.4396 | 24/26 | 328/500 |
+
+S5 achieves the highest nDCG@10 (`0.5443`), MRR@10 (`0.6340`), P@5 (`0.4160`) and MAP (`0.4979`) across all systems, outperforming S4 significantly (`+0.09566`, 95% CI `[+0.03751, +0.15609]`, `p = 0.00370`) and edging above S2 (`+0.06811`, `[+0.00141, +0.13551]`, `p = 0.05639`) despite lower coverage (`410/500` vs `500/500`). S3 trails the lexical and dense systems (`0.3123`, `242/500` judged), confirming why LSI is excluded from fusion on UIT. S6 scores `0.4872` (`−0.05714` vs S5, `p = 0.13669`) as top-ten coverage drops to `328/500`, although it improves informal queries (`N`) from `0.3300` to `0.4476`. See [full per-style tables and SHA-256 hashes](../experiments/results/w4_dev_s3_s5_s6.md).
+
 ## S7 with and without Intent Boost
 
 On the same 50 adjudicated W2 dev queries, we ran S6 with BGE-M3 and bge-reranker-v2-m3 at depth 50, then applied the same metadata boost to both runs. For retrieval, the classifier trained on all 857 weakly labeled titles. The comparison used a minimum margin of 0.3 and 100 identical candidates per query.
