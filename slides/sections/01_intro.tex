@@ -1,0 +1,57 @@
+% Slide 2-3
+\section{Giới thiệu}
+\begin{frame}{Bài toán: tìm thông báo của trường không dễ}
+  \owner{Hoàng}
+  Sinh viên UIT tra cứu thông báo, quy định và biểu mẫu trên \texttt{ctsv.uit.edu.vn} và \texttt{daa.uit.edu.vn}.
+  Ô tìm kiếm ở đây hoạt động gần giống Boolean AND: bài phải chứa \alert{tất cả các từ} đã gõ thì mới hiện ra.
+  \medskip
+
+  \centering\small
+  \begin{tabular}{lr}
+    \toprule
+    Từ khóa gõ trên ctsv & Số kết quả \\
+    \midrule
+    học bổng khuyến khích học tập HK1 2026-2027 & 6 \\
+    Em cần nộp giấy tờ gì để xét miễn giảm học phí? & \textbf{0} \\
+    \bottomrule
+  \end{tabular}
+  \medskip
+
+  \raggedright\normalsize
+  \begin{itemize}
+    \item Trong khi đó, trang có đăng bài ``Hướng dẫn thực hiện chế độ miễn, giảm học phí theo Nghị định 238/2025/NĐ-CP''
+    \item Nhóm mô phỏng lại cách tìm này (hệ S0) và thử 50 câu hỏi: 25 câu không ra kết quả nào
+    \item 80,4\% tệp PDF đính kèm là bản scan, muốn tìm được nội dung bên trong thì phải OCR
+  \end{itemize}
+  \src{Gõ tay trên trang ngày 26/11/2026 (\texttt{docs/s0\_site\_check.md}); S0: \texttt{docs/report\_evaluation\_section.md}.}
+\end{frame}
+
+\begin{frame}{Mục tiêu và các hệ thống đã xây dựng}
+  \owner{Hoàng}
+  \centering
+  \begin{tikzpicture}[node distance=5mm, every node/.style={font=\small},
+      b/.style={draw=structure, rounded corners, fill=structure!8, align=center, minimum height=10mm, inner xsep=5pt}]
+    \node[b] (a) {Thu thập\\ctsv, daa};
+    \node[b, right=of a] (b) {Tách nội dung\\OCR bản scan};
+    \node[b, right=of b] (c) {Chọn term\\lập chỉ mục};
+    \node[b, right=of c] (d) {Xếp hạng\\S0--S7};
+    \node[b, right=of d] (e) {Đánh giá\\UIT, Cranfield};
+    \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[-{Stealth}, thick, structure] (\x)--(\y);
+  \end{tikzpicture}
+  \medskip
+
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Nhóm & Hệ thống & Ý tưởng chính \\
+    \midrule
+    Baseline & S0 Boolean AND & mô phỏng ô tìm kiếm của trang \\
+    Theo từ khóa & S1 BM25, S2 BM25F & từ hiếm được điểm cao; S2 ưu tiên thêm tiêu đề \\
+    Theo ngữ nghĩa & S3 LSI, S4 dense (bge-m3) & so sánh vectơ của câu hỏi và văn bản \\
+    Kết hợp & S5 RRF, S6 cross-encoder, S7 & gộp S2 với S4, xếp hạng lại, cộng điểm ưu tiên \\
+    \bottomrule
+  \end{tabular}
+  \medskip
+
+  \normalsize Kết quả là danh sách bài đăng đã xếp hạng. Hệ thống không tự sinh câu trả lời.
+\end{frame}

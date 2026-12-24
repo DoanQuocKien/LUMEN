@@ -95,7 +95,8 @@ def test_tune_rejects_bad_inputs():
         check_inputs([("T001", "q")], {"T001": {"x": 1}}, {"x"})             # test query id
     with pytest.raises(SystemExit):
         check_inputs([("D1", "q")], {"D1": {"other": 1}}, {"x"})             # qrels on another corpus
-    assert check_inputs([("D1", "q"), ("D2", "q")], {"D1": {"x": 1}}, {"x"}) == [("D1", "q")]
+    with pytest.raises(SystemExit, match="QID mismatch"):
+        check_inputs([("D1", "q"), ("D2", "q")], {"D1": {"x": 1}}, {"x"})
 
 
 def test_tune_rejects_partly_mapped_qrels():

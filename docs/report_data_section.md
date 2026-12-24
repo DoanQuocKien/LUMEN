@@ -13,7 +13,7 @@ Phạm vi corpus (chốt ngày 10/12/2026, ghi trong `docs/decisions.md`): các 
 | Chỉ số | Giá trị |
 |---|---|
 | Bài liệt kê / tải thành công (HTTP 200) | ctsv 2.502 / 622; daa 1.234 / 235 (phần còn lại ngoài cửa sổ hoặc lỗi) |
-| Bài trong corpus | **857** (27 bản trùng không được lập chỉ mục, còn 830 bài chính): ctsv 622, daa 235 |
+| Bài trong corpus | **857** (27 bản trùng không được chia đoạn; vẫn nằm trong `docs.jsonl` và được gộp khi chấm điểm; còn 830 bài chính): ctsv 622, daa 235 |
 | Bài có tệp PDF đính kèm | **46,4%** (398 bài; 568 liên kết PDF, 557 tải được) |
 | PDF là bản scan (cần OCR) | **80,4%** số tệp đính kèm PDF tải được (448/557)[^scan] |
 | Nguồn nội dung | chỉ HTML 428, HTML + tệp đính kèm 429 |
@@ -76,7 +76,7 @@ Các ví dụ này minh họa cơ chế, không phải bằng chứng thống k�
 
 ## 3.7 Bộ nhãn và giới hạn độ phủ
 
-Mục này nói về hai bộ nhãn. Kết quả chính dùng bản W2 sau phân xử (50 truy vấn, 1.135 cặp), trình bày ở cuối mục. Phần ngay dưới đây nói về bộ nhãn nháp ban đầu, chỉ dùng cho thí nghiệm OCR.
+Mục này nói về hai bộ nhãn. Kết quả chính dùng bản W2 sau phân xử (50 truy vấn, 1.135 cặp), trình bày ở cuối mục. Phần ngay dưới đây nói về bộ nhãn nháp ban đầu, dùng cho thí nghiệm OCR, so sánh cách chọn term (`w4_term_ablation.md`), so sánh chỉ mục (`w4_index_compare_main.md`) và so sánh mô hình trên corpus đã OCR (`w4_model_compare_main.md`).
 
 Bộ nhãn nháp có 50 truy vấn, 756 dòng nhãn; 39 truy vấn có ít nhất một tài liệu liên quan và được dùng khi tính trung bình. Nhãn là nhãn nháp, tạo bằng cách gộp (pooling [1]) top 10 của S0/S1/S2 trên một bản corpus cũ và chưa được gán nhãn kép. Khóa của nhãn là đường dẫn URL, nên phải ánh xạ sang `doc_id` và gộp bản trùng trước khi chấm.
 
