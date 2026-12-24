@@ -86,20 +86,23 @@ Tổng khoảng 25 slide. Nếu thời lượng ngắn, gộp phần 2 vào ph�
 
 **Ghi chú khi hỏi về S4.** Hai tài liệu 471 và 995 không tạo được đoạn văn bản để lập chỉ mục. S4 trả 1.398 tài liệu mỗi truy vấn và bỏ sót tài liệu 995 liên quan đến câu 125. Các bảng lọc điểm dương và top-N chỉ dùng để tham khảo.
 
-#### Slide 20. UIT · Intent Boost tăng nhẹ nDCG@10, chưa có ý nghĩa thống kê
+#### Slide 20. UIT · Hybrid dẫn đầu nDCG@10, Intent Boost tăng nhẹ chưa có ý nghĩa thống kê
 
 | Hệ | nDCG@10 | MRR@10 | P@5 | Có đáp án trực tiếp trong top 10 |
 |---|---:|---:|---:|---:|
 | S0 Boolean | 0,0986 | 0,1555 | 0,0760 | 9/26 |
 | S1 BM25 | 0,3789 | 0,4974 | 0,2960 | 20/26 |
 | S2 BM25F | 0,4762 | 0,5982 | 0,3440 | **25/26** |
-| S4 BGE-M3 | 0,4486 | 0,5267 | **0,3880** | 22/26 |
+| S3 LSI | 0,3123 | 0,4954 | 0,2720 | 14/26 |
+| S4 BGE-M3 | 0,4486 | 0,5267 | 0,3880 | 22/26 |
+| S5 Hybrid (RRF) | **0,5443** | **0,6340** | **0,4160** | 24/26 |
+| S6 Rerank | 0,4872 | 0,6052 | 0,3880 | 24/26 |
 | S7 Intent OFF | 0,4764 | 0,5933 | 0,3680 | 23/26 |
-| S7 Intent ON | **0,4836** | **0,6033** | 0,3760 | 23/26 |
+| S7 Intent ON | 0,4836 | 0,6033 | 0,3760 | 23/26 |
 
-**Trên 50 câu dev, nDCG@10 tăng ở 4 câu, giảm ở 1 câu và giữ nguyên ở 45 câu.** Chênh lệch trung bình ON trừ OFF là +0,00722 (p = 0,18268). Cột cuối chỉ tính 26 câu có ít nhất một đáp án được chấm 2.
+**Trên 50 câu dev, S5 Hybrid đạt nDCG@10 cao nhất bảng (`0,5443`, `p = 0,0037` so với S4, `p = 0,0564` so với S2), còn BM25F tìm được đáp án trực tiếp cho nhiều câu nhất (`25/26`).** Khi chỉ thay đổi Intent Boost trên S7, nDCG@10 tăng ở 4 câu, giảm ở 1 câu và giữ nguyên ở 45 câu; chênh lệch trung bình ON trừ OFF là +0,00722 (`p = 0,18268`). Cột cuối chỉ tính 26 câu có ít nhất một đáp án được chấm 2. Lưu ý: S3 (`242/500`), S5 (`410/500`), S6 (`328/500`) và S7 (`332–334/500`) không nằm trong 4 hệ tạo pool ban đầu nên có bài chưa chấm tính 0.
 
-**Lời trình bày.** S7 khi bật Intent Boost có nDCG@10 cao nhất trong bảng, còn BM25F tìm được đáp án trực tiếp cho nhiều câu nhất. Trong 17 câu đủ điều kiện cộng điểm, 9 câu thay đổi thứ tự top 10. Chỉ 5 câu thay đổi nDCG@10 vì có những bài đổi chỗ nhưng cùng mức liên quan.
+**Lời trình bày.** Hợp nhất BM25F và Dense bằng RRF (S5) giúp nDCG@10 nhảy lên 0,5443 và MRR@10 lên 0,6340, vượt rõ S4 dù độ phủ nhãn thấp hơn. S3 LSI chỉ đạt 0,3123 nên không đưa vào hợp nhất trên UIT. S6 Rerank đạt 0,4872 (thấp hơn S5 nhưng chưa có ý nghĩa thống kê, `p = 0,1367`, đồng thời độ phủ nhãn tụt xuống `328/500`). Riêng trên S7, trong 17 câu đủ điều kiện cộng điểm Intent, 9 câu thay đổi thứ tự top 10 nhưng chỉ 5 câu đổi nDCG@10 vì có những bài đổi chỗ cùng mức liên quan.
 
 - **D036, hạn phản hồi danh sách học bổng.** Đáp án trực tiếp từ hạng 2 lên hạng 1. nDCG@10 tăng 0,32437, chiếm gần 90% mức tăng ròng của cả tập.
 - **D007, quy trình xin bảng điểm.** Đáp án trực tiếp vẫn đứng đầu. Bài liên quan một phần từ hạng 6 xuống 21, một bài khác cùng mức vào hạng 8. nDCG@10 giảm 0,00823.
